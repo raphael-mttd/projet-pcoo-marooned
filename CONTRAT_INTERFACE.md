@@ -1,0 +1,277 @@
+# Contrat d'Interface — Marooned: The Castaway's Escape
+
+Ce document définit le contrat technique partagé entre les trois membres du trinôme :
+- **Développeur 1 (`fr.uca.marooned.engine`)** : Chargement des cartes Tiled (`.tmx`), lecture des configurations externes (`.json`), instanciation dynamique des entités (`Factory`) et gestion des exceptions.
+- **Développeur 2 (`fr.uca.marooned.model`)** : Logique métier des entités, inventaire, interactions, combats et stratégies de déplacement (IA).
+- **Développeur 3 (`fr.uca.marooned.view` & `fr.uca.marooned.controller`)** : Rendu graphique LibGDX, animations, caméra, interface utilisateur et gestion des entrées.
+
+> **Règles d'architecture (UE PCOO) :**
+> - **Séparation MVC stricte :** Le package `engine` et le package `model` ne doivent contenir **aucun** appel graphique LibGDX (`SpriteBatch`, `Texture`, `ShapeRenderer`, etc.).
+> - **Extensibilité sans recompilation (*Data-Driven*) :** Aucun `enum` rigide ni gros `switch/case` pour les types d'entités, d'objets ou de stratégies. Tous les identifiants discriminants sont des `String` résolus dynamiquement via des registres (`Map<String, ...>`) et le polymorphisme.
+> - **Encapsulation :** Tous les attributs d'instance des classes du modèle sont `private` (ou `protected` lorsque l'héritage le justifie), exposés via des accesseurs contrôlés.
+
+---
+
+## 1. Conventions des calques Tiled (`.tmx`)
+
+Chaque carte Tiled doit respecter exactement la nomenclature de calques suivante (sensible à la casse) :
+
+| Nom du calque | Type Tiled | Rôle | Consommation |
+| :--- | :--- | :--- | :--- |
+| `Ground` | *Tile Layer* (Calque de tuiles) | Sol et décor de base (sable, eau, rochers, planches, végétation). | Rendu visuel (`view`) et éventuellement propriétés de terrain. |
+| `Collisions` | *Object Layer* (Calque d'objets) | Zones rectangulaires ou géométriques infranchissables (falaises, murs, récifs, coques d'épave). | Extrait par `engine` sous forme de boîtes englobantes (rectangles) dans `GameWorldData` pour la détection de collisions (`model`). |
+| `Entities` | *Object Layer* (Calque d'objets) | Points d'apparition et objets interactifs instanciés dynamiquement par la `Factory`. | Lu par `engine`, converti en instances concrètes de `Entity` dans `GameWorldData`. |
+
+### Règles générales sur les objets Tiled (`Entities`)
+- Les coordonnées `x`, `y`, `width` et `height` définissent la position et la boîte de collision initiale de l'entité.
+- Le champ natif **`type`** (ou **`class`** selon la version de Tiled ≥ 1.9) détermine la clé utilisée par la `Factory` pour instancier la classe correspondante.
+- Des calques de tuiles décoratifs supplémentaires (ex. `Foreground`, `Shadows`) peuvent être ajoutés librement dans Tiled pour le rendu, sans modifier le code de `engine`.
+
+---
+
+## 2. Propriétés personnalisées des objets (`Entities`)
+
+Les noms de types et de propriétés ci-dessous doivent être saisis à l'identique dans l'éditeur Tiled.
+
+### 2.1 `PlayerSpawn`
+Point d'apparition du joueur sur la carte.
+
+| Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `spawnId` | `string` | Non | `"default"` | Identifiant du point d'apparition (utile lors des transitions entre cartes via un `Portal`). |
+| `maxHp` | `int` | Non | `100` | Points de vie initiaux/maximums si nouvelle partie. |
+| `speed` | `float` | Non | `150.0` | Vitesse de déplacement de base (en pixels/seconde ou unités monde/seconde). |
+
+### 2.2 `Monster`
+Créature hostile peuplant l'île (ex. crabe géant, squelette pirate).
+
+| Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `monsterType` | `string` | **Oui** | — | Identifiant du type de monstre (ex. `"skeleton"`, `"giant_crab"`). |
+| `hp` | `int` | **Oui** | — | Points de vie de départ et maximums. |
+| `speed` | `float` | **Oui** | — | Vitesse de déplacement. |
+| `damage` | `int` | **Oui** | — | Dégâts infligés par attaque. |
+| `strategy` | `string` | **Oui** | — | Clé de la `MoveStrategy` enregistrée (ex. `"patrol"`, `"chase"`, `"stationary"`). |
+| `patrolRadius` | `float` | Non | `64.0` | Rayon de patrouille autour du point d'apparition. |
+| `aggroRadius` | `float` | Non | `128.0` | Distance de détection du joueur. |
+
+### 2.3 `NPC`
+Personnage non-joueur avec lequel le joueur peut dialoguer (ex. Barnaby).
+
+| Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `npcId` | `string` | **Oui** | — | Identifiant unique du PNJ (ex. `"barnaby"`), relié à `assets/data/dialogues.json`. |
+| `displayName` | `string` | **Oui** | — | Nom affiché dans l'interface de dialogue (ex. `"Barnaby"`). |
+| `dialogueId` | `string` | Non | `npcId` | Identifiant de la séquence de dialogue initiale dans `dialogues.json`. |
+| `strategy` | `string` | Non | `"stationary"` | Clé de la `MoveStrategy` du PNJ (ex. `"stationary"`, `"wander"`). |
+
+### 2.4 `Item`
+Objet ramassable posé dans le monde (instancié en `WorldItem`).
+
+| Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `itemId` | `string` | **Oui** | — | Identifiant de l'objet dans `assets/data/items.json` (ex. `"coconut"`, `"bone_key"`, `"cutlass"`, `"ship_plank"`). |
+| `quantity` | `int` | Non | `1` | Quantité ajoutée à l'inventaire lors du ramassage. |
+| `respawn` | `bool` | Non | `false` | Indique si l'objet peut réapparaître après rechargement de la carte. |
+
+### 2.5 `Door`
+Passage ou obstacle ouvrable, potentiellement verrouillé par un objet clé.
+
+| Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `doorId` | `string` | **Oui** | — | Identifiant unique de la porte (ex. `"fort_gate"`, `"cabin_door"`). |
+| `locked` | `bool` | Non | `false` | Indique si la porte est initialement verrouillée. |
+| `requiredItemId` | `string` | Conditionnel | `""` | Obligatoire si `locked == true`. Identifiant de l'objet requis (ex. `"bone_key"`). |
+| `consumeKey` | `bool` | Non | `true` | Indique si l'objet requis est consommé lors du déverrouillage. |
+
+### 2.6 `Portal`
+Zone de transition permettant de changer de carte `.tmx`.
+
+| Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `targetMap` | `string` | **Oui** | — | Chemin relatif de la carte cible (ex. `"assets/maps/cave.tmx"`). |
+| `targetSpawnId` | `string` | **Oui** | — | Valeur de `spawnId` visée sur la carte cible (ex. `"cave_entrance"`). |
+| `requiresInteraction` | `bool` | Non | `false` | `false` = déclenchement au contact ; `true` = déclenchement sur action du joueur. |
+
+---
+
+## 3. Signatures minimales du package `fr.uca.marooned.model`
+
+Les signatures ci-dessous constituent l'interface contractuelle que le Développeur 2 doit respecter et que le Développeur 1 utilise pour construire les entités depuis la `Factory`.
+
+### 3.1 Interfaces de capacités et patron Stratégie
+
+```java
+package fr.uca.marooned.model;
+
+/**
+ * Contrat pour toute entité capable de se déplacer.
+ */
+public interface Movable {
+    void move(float dx, float dy);
+    float getSpeed();
+    void setSpeed(float speed);
+    MoveStrategy getMoveStrategy();
+    void setMoveStrategy(MoveStrategy strategy);
+}
+
+/**
+ * Contrat pour toute entité avec laquelle le joueur peut interagir.
+ */
+public interface Interactable {
+    void interact(Player player);
+    boolean canInteract(Player player);
+    String getInteractionPrompt();
+}
+
+/**
+ * Contrat pour toute entité possédant des points de vie.
+ */
+public interface Damageable {
+    void takeDamage(int amount);
+    void heal(int amount);
+    int getHp();
+    int getMaxHp();
+    boolean isAlive();
+}
+
+/**
+ * Patron Strategy pour le comportement de déplacement (IA ou joueur).
+ */
+public interface MoveStrategy {
+    void updatePosition(Entity entity, float delta);
+}
+```
+
+### 3.2 Classe de base `Entity`
+
+```java
+package fr.uca.marooned.model;
+
+public abstract class Entity {
+    // Attributs encapsulés (private / protected) :
+    // id (String), type (String), x, y, width, height (float)
+
+    protected Entity(String id, String type, float x, float y, float width, float height);
+
+    public abstract void update(float delta);
+
+    public String getId();
+    public String getType();
+    public float getX();
+    public float getY();
+    public float getWidth();
+    public float getHeight();
+    public void setPosition(float x, float y);
+}
+```
+
+### 3.3 Entités concrètes du modèle
+
+#### `Player`
+```java
+package fr.uca.marooned.model;
+
+public class Player extends Entity implements Movable, Damageable {
+    public Player(String id, float x, float y, float width, float height, int maxHp, float speed);
+
+    // Implémentations de Entity, Movable, Damageable
+    // Gestion d'inventaire (clés par itemId : String)
+    public void addItem(String itemId, int quantity);
+    public boolean hasItem(String itemId);
+    public boolean removeItem(String itemId, int quantity);
+    public int getItemQuantity(String itemId);
+}
+```
+
+#### `Monster`
+```java
+package fr.uca.marooned.model;
+
+public class Monster extends Entity implements Movable, Damageable {
+    public Monster(String id, String monsterType, float x, float y, float width, float height,
+                   int maxHp, float speed, int damage, MoveStrategy moveStrategy);
+
+    public String getMonsterType();
+    public int getDamage();
+    public float getPatrolRadius();
+    public void setPatrolRadius(float patrolRadius);
+    public float getAggroRadius();
+    public void setAggroRadius(float aggroRadius);
+}
+```
+
+#### `NPC`
+```java
+package fr.uca.marooned.model;
+
+public class NPC extends Entity implements Interactable {
+    public NPC(String id, String npcId, String displayName, String dialogueId,
+               float x, float y, float width, float height, MoveStrategy moveStrategy);
+
+    public String getNpcId();
+    public String getDisplayName();
+    public String getDialogueId();
+    public MoveStrategy getMoveStrategy();
+}
+```
+
+#### `Door`
+```java
+package fr.uca.marooned.model;
+
+public class Door extends Entity implements Interactable {
+    public Door(String id, String doorId, float x, float y, float width, float height,
+                boolean locked, String requiredItemId, boolean consumeKey);
+
+    public String getDoorId();
+    public boolean isLocked();
+    public boolean isOpen();
+    public String getRequiredItemId();
+    public boolean isConsumeKey();
+    public boolean unlock(Player player);
+}
+```
+
+#### `Portal`
+```java
+package fr.uca.marooned.model;
+
+public class Portal extends Entity implements Interactable {
+    public Portal(String id, float x, float y, float width, float height,
+                  String targetMap, String targetSpawnId, boolean requiresInteraction);
+
+    public String getTargetMap();
+    public String getTargetSpawnId();
+    public boolean isRequiresInteraction();
+}
+```
+
+#### `WorldItem`
+```java
+package fr.uca.marooned.model;
+
+public class WorldItem extends Entity implements Interactable {
+    public WorldItem(String id, String itemId, int quantity, boolean respawn,
+                     float x, float y, float width, float height);
+
+    public String getItemId();
+    public int getQuantity();
+    public boolean isRespawn();
+    public boolean isCollected();
+}
+```
+
+---
+
+## 4. Sortie du moteur (`fr.uca.marooned.engine`)
+
+Le moteur (`engine`) expose un conteneur de données pur (sans logique de rendu) ainsi que des exceptions vérifiées (*checked exceptions*) :
+
+- **`GameWorldData`** : Conteneur encapsulant les données chargées d'une carte :
+  - le joueur ou les points d'apparition (`PlayerSpawn`),
+  - la liste des entités instanciées (`List<Entity>`),
+  - la liste des zones de collision extraites du calque `Collisions`,
+  - les métadonnées de la carte (largeur, hauteur, taille des tuiles).
+- **`MapLoadingException extends Exception`** : Levée lors d'un échec de chargement d'un fichier `.tmx`, d'un calque obligatoire manquant (`Ground`, `Collisions`, `Entities`) ou d'une propriété Tiled invalide/absente.
+- **`DataParsingException extends Exception`** : Levée lors d'un fichier `.json` introuvable, mal formé ou contenant des champs requis manquants.
