@@ -10,7 +10,7 @@ import java.util.Map;
  * Représentation immuable de l'ensemble des dialogues d'un PNJ chargée depuis
  * un fichier JSON (ex. {@code assets/data/dialogues.json}).
  *
- * @author Développeur 1 (Équipe Marooned)
+ * @author Raphael (Équipe Marooned)
  * @version 1.0
  */
 public final class NpcDialogue {

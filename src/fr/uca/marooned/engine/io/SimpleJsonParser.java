@@ -18,7 +18,7 @@ import java.util.Map;
  * et sans recourir à des {@code enum} ou instructions {@code switch/case}.
  * </p>
  *
- * @author Développeur 1 (Équipe Marooned)
+ * @author Raphael (Équipe Marooned)
  * @version 1.0
  */
 final class SimpleJsonParser {

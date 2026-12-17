@@ -24,7 +24,7 @@ import java.util.Map;
  * structures dynamiques ({@link Map}, {@link List}).
  * </p>
  *
- * @author Développeur 1 (Équipe Marooned)
+ * @author Raphael (Équipe Marooned)
  * @version 1.0
  */
 public class JsonDataLoader {
