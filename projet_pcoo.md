@@ -4,7 +4,7 @@ Voici un scénario calibré pour votre projet de L3, conçu pour être captivant
 
 Titre du projet : Marooned: The Castaway's Escape 
 
-Synopsis & Contexte 
+Synopsis & Contexte
 
 À la suite d’une mutinerie avortée, Edward, un quartier-maître trahi par son capitaine, est débarqué de force sur l’Île du Crâne, une terre hostile et réputée maudite. Laissé sans vivres ni armes, son seul espoir de survie et d'évasion repose sur une légende locale : un ancien navire marchand s'est échoué sur la crique nord de l'île. Pour le remettre à flot et fuir, Edward doit explorer les quatre régions de l'île, surmonter des épreuves et récupérer trois composants essentiels : du bois de cœur (mât), de la toile ignifugée (voile) et un gouvernail antique. 
 
