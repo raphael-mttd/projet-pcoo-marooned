@@ -1,5 +1,6 @@
 maps/test.tmx
 maps/tiles.png
+sprites/edward.png
 ui/font-list.fnt
 ui/font-subtitle.fnt
 ui/font-window.fnt

@@ -1,0 +1,44 @@
+package fr.uca.marooned.physics;
+
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class CollisionSystem {
+    private final List<Rectangle> walls;
+    private final float mapWidth;
+    private final float mapHeight;
+
+    public CollisionSystem(List<Rectangle> walls, float mapWidth, float mapHeight) {
+        this.walls = new ArrayList<>(walls);
+        this.mapWidth = mapWidth;
+        this.mapHeight = mapHeight;
+    }
+
+    /** Ressort la boîte des murs et la garde dans la carte. */
+    public void resolve(Rectangle box) {
+        for (Rectangle wall : walls) {
+            if (box.overlaps(wall)) {
+                pushOut(box, wall);
+            }
+        }
+        box.x = MathUtils.clamp(box.x, 0, mapWidth - box.width);
+        box.y = MathUtils.clamp(box.y, 0, mapHeight - box.height);
+    }
+
+    /** Repousse la boîte par le côté le plus proche. */
+    private void pushOut(Rectangle box, Rectangle wall) {
+        float left = box.x + box.width - wall.x;
+        float right = wall.x + wall.width - box.x;
+        float down = box.y + box.height - wall.y;
+        float up = wall.y + wall.height - box.y;
+
+        if (Math.min(left, right) < Math.min(down, up)) {
+            box.x += left < right ? -left : right;
+        } else {
+            box.y += down < up ? -down : up;
+        }
+    }
+}
