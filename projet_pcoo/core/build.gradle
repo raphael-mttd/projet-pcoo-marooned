@@ -12,3 +12,11 @@ dependencies {
 jar {
   duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
+
+dependencies {
+  testImplementation 'junit:junit:4.13.2'
+}
+
+test {
+  workingDir = rootProject.projectDir // pour trouver assets/data
+}
