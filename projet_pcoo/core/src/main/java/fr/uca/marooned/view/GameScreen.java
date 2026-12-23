@@ -81,7 +81,7 @@ public class GameScreen extends ScreenAdapter {
 			loadDialogues(),
 			dialogBox
 		);
-je crois 	}
+	}
 
 	@Override
 	public void render(float delta) {

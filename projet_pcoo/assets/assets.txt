@@ -2,6 +2,7 @@ data/dialogues.json
 data/items.json
 maps/test.tmx
 maps/tiles.png
+sprites/barnaby.png
 sprites/edward.png
 ui/font-list.fnt
 ui/font-subtitle.fnt
