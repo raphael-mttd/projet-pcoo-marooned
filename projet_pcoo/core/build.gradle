@@ -19,4 +19,5 @@ dependencies {
 
 test {
   workingDir = rootProject.projectDir // pour trouver assets/data
+  testLogging { events "passed", "failed", "skipped" }
 }
