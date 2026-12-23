@@ -1,3 +1,5 @@
+data/dialogues.json
+data/items.json
 maps/test.tmx
 maps/tiles.png
 sprites/edward.png
