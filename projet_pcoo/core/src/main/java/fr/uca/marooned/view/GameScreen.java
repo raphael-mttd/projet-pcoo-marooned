@@ -30,6 +30,7 @@ import fr.uca.marooned.engine.io.ItemDefinition;
 import fr.uca.marooned.model.WorldItem;
 import fr.uca.marooned.ui.Hud;
 import fr.uca.marooned.model.Door;
+import fr.uca.marooned.ui.ScreenFade;
 import fr.uca.marooned.ui.ScreenManager;
 import fr.uca.marooned.engine.factory.EntityFactory;
 import fr.uca.marooned.model.Boat;
@@ -57,13 +58,16 @@ public class GameScreen extends ScreenAdapter {
 	private DialogueController dialogues;
 	private InteractionController interactions;
 	private Hud hud;
+	private ScreenFade fade; // le fondu au noir du départ
 	private Map<String, ItemDefinition> items; // le contenu de items.json
 	private final Map<String, GameWorldData> visitedWorlds = new HashMap<>(); // cartes déjà chargées
 	private CollisionSystem collisionSystem;
 	private final ScreenManager screens;
 	private Boat boat; // le bateau de la carte, ou null s'il n'y en a pas
 	private static final String GUIDE_ID = "barnaby"; // le PNJ qui mène au bateau
-	private Cutscene cutscene; // la marche vers le bateau, ou null avant la fin du jeu
+	private static final float WALK_SPEED = 130; // vitesse de Barnaby, en pixels par seconde
+	private static final float BOAT_SPEED = 60;
+	private Cutscene cutscene; // la scène de fin en cours, ou null avant la fin du jeu
 
 	public GameScreen(ScreenManager screens) {
 	    this.screens = screens;
@@ -76,6 +80,7 @@ public class GameScreen extends ScreenAdapter {
 		entityRenderer = new EntityRenderer();
 		dialogBox = new DialogBox();
 		hud = new Hud();
+		fade = new ScreenFade();
 		dialogues = new DialogueController(loadDialogues(), dialogBox);
 		items = loadItems();
 
@@ -129,7 +134,8 @@ public class GameScreen extends ScreenAdapter {
 	}
 
 	@Override
-	public void render(float delta) {boolean interact = controller.consumeInteract();
+	public void render(float delta) {
+		boolean interact = controller.consumeInteract();
 		if (isCutscenePlaying()) {
 		    cutscene.update(delta);
 		    if (cutscene.isFinished()) {
@@ -147,17 +153,21 @@ public class GameScreen extends ScreenAdapter {
 			enterMap(portal.getTargetMap(), portal.getTargetSpawnId());
 		}
 		Vector2 direction = Vector2.Zero;
-		if (!dialogues.isTalking()) {
-			// Edward reste immobile pendant une conversation
+		if (!dialogues.isTalking() && !isOnBoard()) {
+			// Edward reste immobile pendant une conversation et sur le bateau
 			controller.update(player, delta);
 			direction = controller.getDirection();
 		}
 		if (boat != null && cutscene == null && dialogues.isStoryFinished()) {
 		    startCutscene();
 		}
-		if (boat != null && boat.isBoarded()) {
-		    screens.showVictory();
-		    return;
+		if (isOnBoard()) {
+			if (cutscene.getActor() != boat) {
+				startDeparture();
+			} else if (cutscene.isFinished()) {
+				screens.showVictory();
+				return;
+			}
 		}
 		if (!player.isAlive()) {
 		    screens.showGameOver();
@@ -182,6 +192,10 @@ public class GameScreen extends ScreenAdapter {
 		if (prompt != null) {
 			dialogBox.renderPrompt(prompt);
 		}
+		if (isOnBoard()) {
+			// En dernier, pour assombrir aussi le HUD
+			fade.render(cutscene.getProgress());
+		}
 	}
 
 	@Override
@@ -203,6 +217,7 @@ public class GameScreen extends ScreenAdapter {
 			mapRenderer = null;
 			dialogBox.dispose();
 			hud.dispose();
+			fade.dispose();
 		}
 	}
 
@@ -248,10 +263,20 @@ public class GameScreen extends ScreenAdapter {
 	/** Barnaby part vers le bateau, en suivant le trajet dessiné dans Tiled. */
 	private void startCutscene() {
 	    NPC guide = findNpc(GUIDE_ID);
-	    cutscene = new Cutscene(guide, mapRenderer.getPath(GUIDE_ID));
+	    cutscene = new Cutscene(guide, mapRenderer.getPath(GUIDE_ID), WALK_SPEED);
 	    collisionSystem.removeWall(boxOf(guide)); // il ne bloque plus son ancienne place
 	}
 	
+	private boolean isOnBoard() {
+		return boat != null && boat.isBoarded();
+	}
+
+	/** Edward s'installe dans le bateau, qui prend le large avec Barnaby. */
+	private void startDeparture() {
+		player.setPosition(boat.getX() + 41, boat.getY() + 20); // debout, à droite du mât
+		cutscene = new Cutscene(boat, mapRenderer.getPath("boat"), BOAT_SPEED, player, findNpc(GUIDE_ID));
+	}
+
 	private NPC findNpc(String npcId) {
 	    for (Entity entity : world.getEntities()) {
 	        if (entity instanceof NPC npc && npc.getNpcId().equals(npcId)) {
