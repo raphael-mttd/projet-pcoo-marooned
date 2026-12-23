@@ -24,7 +24,7 @@ import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.physics.CollisionSystem;
 import fr.uca.marooned.ui.DialogBox;
-import fr.uca.marooned.controller.ItemController;
+import fr.uca.marooned.controller.InteractionController;
 import fr.uca.marooned.engine.io.ItemDefinition;
 import fr.uca.marooned.model.WorldItem;
 import fr.uca.marooned.ui.Hud;
@@ -47,7 +47,7 @@ public class GameScreen extends ScreenAdapter {
 	private Player player;
 	private DialogBox dialogBox;
 	private DialogueController dialogues;
-	private ItemController items;
+	private InteractionController interactions;
 	private Hud hud;
 
 	@Override
@@ -83,20 +83,13 @@ public class GameScreen extends ScreenAdapter {
 
 		dialogBox = new DialogBox();
 		hud = new Hud();
-		items = new ItemController(world.getEntities(), loadItems());
-		dialogues = new DialogueController(
-			world.getEntities(),
-			loadDialogues(),
-			dialogBox
-		);
+		dialogues = new DialogueController(loadDialogues(), dialogBox);
+		interactions = new InteractionController(world.getEntities(), loadItems(), dialogues);
 	}
 
 	@Override
 	public void render(float delta) {
-		boolean interact = controller.consumeInteract();
-		boolean wasTalking = dialogues.isTalking();
-		dialogues.update(player, interact);
-		items.update(player, interact && !wasTalking && !dialogues.isTalking());
+		interactions.update(player, controller.consumeInteract());
 		Vector2 direction = Vector2.Zero;
 		if (!dialogues.isTalking()) {
 			// Edward reste immobile pendant une conversation
@@ -115,10 +108,7 @@ public class GameScreen extends ScreenAdapter {
 		mapRenderer.renderForeground(camera);
 		hud.render(player);
 		dialogBox.render();
-		String prompt = dialogues.getPrompt();
-		if (prompt == null && !dialogues.isTalking()) {
-		    prompt = items.getPrompt();
-		}
+		String prompt = interactions.getPrompt();
 		if (prompt != null) {
 			dialogBox.renderPrompt(prompt);
 		}
