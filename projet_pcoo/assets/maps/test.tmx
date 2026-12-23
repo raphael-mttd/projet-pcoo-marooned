@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="49">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="53">
  <tileset firstgid="1" name="tiles" tilewidth="32" tileheight="32" tilecount="20" columns="10">
   <image source="tiles.png" width="320" height="64"/>
  </tileset>
@@ -17,14 +17,14 @@
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,1,1,1,1,4,1,1,1,1,1,1,
-1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,1,1,1,1,4,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,1,1,1,1,4,1,1,1,1,11,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,11,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
-1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+1,1,1,1,1,1,1,1,1,1,1,1,1,11,11,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
 </data>
  </layer>
  <layer id="2" name="Walls" width="30" height="20">
@@ -96,6 +96,28 @@
   <object id="46" type="Item" x="426" y="134.5" width="16" height="16">
    <properties>
     <property name="itemId" value="coconut"/>
+   </properties>
+  </object>
+  <object id="49" type="Portal" x="944" y="384" width="16" height="64">
+   <properties>
+    <property name="targetMap" value="maps/test_sym_verticale.tmx"/>
+    <property name="targetSpawnId" value="from_left"/>
+   </properties>
+  </object>
+  <object id="50" type="PlayerSpawn" x="910" y="404" width="15" height="24">
+   <properties>
+    <property name="spawnId" value="from_right"/>
+   </properties>
+  </object>
+  <object id="51" type="Portal" x="416" y="624" width="64" height="16">
+   <properties>
+    <property name="targetMap" value="maps/test_sym_horizontale.tmx"/>
+    <property name="targetSpawnId" value="from_top"/>
+   </properties>
+  </object>
+  <object id="52" type="PlayerSpawn" x="440" y="580" width="15" height="24">
+   <properties>
+    <property name="spawnId" value="from_bottom"/>
    </properties>
   </object>
  </objectgroup>

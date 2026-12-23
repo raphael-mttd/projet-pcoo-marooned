@@ -22,6 +22,7 @@ import fr.uca.marooned.engine.world.PlayerSpawn;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
+import fr.uca.marooned.model.Portal;
 import fr.uca.marooned.physics.CollisionSystem;
 import fr.uca.marooned.ui.DialogBox;
 import fr.uca.marooned.controller.InteractionController;
@@ -29,6 +30,7 @@ import fr.uca.marooned.engine.io.ItemDefinition;
 import fr.uca.marooned.model.WorldItem;
 import fr.uca.marooned.ui.Hud;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -49,16 +51,53 @@ public class GameScreen extends ScreenAdapter {
 	private DialogueController dialogues;
 	private InteractionController interactions;
 	private Hud hud;
+	private Map<String, ItemDefinition> items; // le contenu de items.json
+	private final Map<String, GameWorldData> visitedWorlds = new HashMap<>(); // cartes déjà chargées
 
 	@Override
 	public void show() {
 		camera = new OrthographicCamera();
 		viewport = new FitViewport(VIEW_WIDTH, VIEW_HEIGHT, camera);
-		mapRenderer = new MapRenderer(MAP_PATH);
 		entityRenderer = new EntityRenderer();
-		world = loadWorld(MAP_PATH);
-		player = createPlayer(world.getDefaultPlayerSpawn());
+		dialogBox = new DialogBox();
+		hud = new Hud();
+		dialogues = new DialogueController(loadDialogues(), dialogBox);
+		items = loadItems();
 
+		visitedWorlds.clear();
+		player = null;
+		enterMap(MAP_PATH, "default");
+	}
+
+	/** Charge une carte et place Edward sur le point d'arrivée demandé. */
+	private void enterMap(String path, String spawnId) {
+		// Une carte déjà visitée est réutilisée : les objets ramassés le restent
+		world = visitedWorlds.computeIfAbsent(path, this::loadWorld);
+
+		PlayerSpawn spawn = world.getPlayerSpawn(spawnId);
+		if (spawn == null) {
+			spawn = world.getDefaultPlayerSpawn();
+		}
+		if (spawn == null) {
+			throw new IllegalStateException("Aucun PlayerSpawn dans la carte " + path);
+		}
+		if (player == null) {
+			player = createPlayer(spawn);
+		} else {
+			// Même Player d'une carte à l'autre : il garde sa vie et son inventaire
+			player.setPosition(spawn.getX(), spawn.getY());
+		}
+
+		if (mapRenderer != null) {
+			mapRenderer.dispose();
+		}
+		mapRenderer = new MapRenderer(path);
+		interactions = new InteractionController(world.getEntities(), items, dialogues);
+		controller = new PlayerController(createCollisionSystem());
+		Gdx.input.setInputProcessor(controller);
+	}
+
+	private CollisionSystem createCollisionSystem() {
 		List<Rectangle> walls = toRectangles(world.getCollisionZones());
 		for (Entity entity : world.getEntities()) {
 			if (entity instanceof NPC) {
@@ -73,23 +112,20 @@ public class GameScreen extends ScreenAdapter {
 				);
 			}
 		}
-		CollisionSystem collisionSystem = new CollisionSystem(
+		return new CollisionSystem(
 			walls,
 			world.getMetadata().getWorldWidthInPixels(),
 			world.getMetadata().getWorldHeightInPixels()
 		);
-		controller = new PlayerController(collisionSystem);
-		Gdx.input.setInputProcessor(controller);
-
-		dialogBox = new DialogBox();
-		hud = new Hud();
-		dialogues = new DialogueController(loadDialogues(), dialogBox);
-		interactions = new InteractionController(world.getEntities(), loadItems(), dialogues);
 	}
 
 	@Override
 	public void render(float delta) {
 		interactions.update(player, controller.consumeInteract());
+		Portal portal = interactions.getUsedPortal();
+		if (portal != null) {
+			enterMap(portal.getTargetMap(), portal.getTargetSpawnId());
+		}
 		Vector2 direction = Vector2.Zero;
 		if (!dialogues.isTalking()) {
 			// Edward reste immobile pendant une conversation
@@ -164,11 +200,6 @@ public class GameScreen extends ScreenAdapter {
 	}
 
 	private Player createPlayer(PlayerSpawn spawn) {
-		if (spawn == null) {
-			throw new IllegalStateException(
-				"Aucun PlayerSpawn dans la carte " + MAP_PATH
-			);
-		}
 		return new Player(
 			"edward",
 			spawn.getX(),

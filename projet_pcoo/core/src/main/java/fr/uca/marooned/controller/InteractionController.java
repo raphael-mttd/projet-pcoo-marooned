@@ -6,6 +6,7 @@ import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Interactable;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
+import fr.uca.marooned.model.Portal;
 import fr.uca.marooned.model.WorldItem;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class InteractionController {
     private final Map<String, ItemDefinition> items; // le contenu de items.json
     private final DialogueController dialogues;
     private Interactable nearby; // l'élément à portée, ou null
+    private Portal usedPortal; // le portail emprunté, ou null
 
     public InteractionController(List<Entity> entities, Map<String, ItemDefinition> items,
                                  DialogueController dialogues) {
@@ -36,14 +38,39 @@ public class InteractionController {
             }
             return;
         }
+        usedPortal = findTouchedPortal(player);
         nearby = findNearest(player);
         if (interact && nearby != null) {
             nearby.interact(player); // polymorphisme : chaque classe du modèle sait quoi faire
             if (nearby instanceof NPC npc) {
                 dialogues.talkTo(npc); // le modèle n'a pas accès à l'affichage
+            } else if (nearby instanceof Portal portal) {
+                usedPortal = portal; // portail qui demande d'appuyer sur E
             }
             nearby = null;
         }
+    }
+
+    /** Portail emprunté à cette image, ou null. GameScreen s'en sert pour changer de carte. */
+    public Portal getUsedPortal() {
+        return usedPortal;
+    }
+
+    /** Portail automatique (sans touche E) sur lequel marche Edward, ou null. */
+    private Portal findTouchedPortal(Player player) {
+        Rectangle box = new Rectangle(player.getX(), player.getY(), player.getWidth(), player.getHeight());
+        for (Entity entity : entities) {
+            if (entity instanceof Portal portal && isAutomatic(portal) && portal.canInteract(player)
+                    && box.overlaps(new Rectangle(portal.getX(), portal.getY(),
+                            portal.getWidth(), portal.getHeight()))) {
+                return portal;
+            }
+        }
+        return null;
+    }
+
+    private boolean isAutomatic(Interactable target) {
+        return target instanceof Portal portal && !portal.isRequiresInteraction();
     }
 
     /** Texte d'aide à afficher, ou null si rien n'est à portée. */
@@ -70,7 +97,7 @@ public class InteractionController {
         Interactable nearest = null;
         float nearestDistance = Float.MAX_VALUE;
         for (Entity entity : entities) {
-            if (entity instanceof Interactable target && target.canInteract(player)
+            if (entity instanceof Interactable target && !isAutomatic(target) && target.canInteract(player)
                     && reach.overlaps(new Rectangle(entity.getX(), entity.getY(),
                             entity.getWidth(), entity.getHeight()))) {
                 float distance = distanceBetween(player, entity);
