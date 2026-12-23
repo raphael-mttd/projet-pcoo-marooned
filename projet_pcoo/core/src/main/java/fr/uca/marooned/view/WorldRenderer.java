@@ -1,0 +1,85 @@
+package fr.uca.marooned.view;
+
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Disposable;
+import com.badlogic.gdx.utils.ScreenUtils;
+import fr.uca.marooned.controller.EndingController;
+import fr.uca.marooned.model.Boat;
+import fr.uca.marooned.model.Door;
+import fr.uca.marooned.model.Entity;
+import fr.uca.marooned.model.NPC;
+import fr.uca.marooned.model.Player;
+import fr.uca.marooned.model.WorldItem;
+
+import java.util.List;
+
+/** Dessine la carte et tout ce qu'elle contient, dans le bon ordre. */
+public class WorldRenderer implements Disposable {
+	private final EntityRenderer entityRenderer = new EntityRenderer();
+	private final EndingController ending; // sait si un PNJ est en train de marcher
+	private MapRenderer mapRenderer;
+	private List<Entity> entities; // tout ce qu'il y a sur la carte
+
+	public WorldRenderer(EndingController ending) {
+		this.ending = ending;
+	}
+
+	/** Remplace la carte affichée. */
+	public void setMap(String path, List<Entity> entities) {
+		if (mapRenderer != null) {
+			mapRenderer.dispose();
+		}
+		mapRenderer = new MapRenderer(path);
+		this.entities = entities;
+	}
+
+	/** Points d'un trajet du calque « Cutscene » de la carte affichée. */
+	public List<Vector2> getPath(String name) {
+		return mapRenderer.getPath(name);
+	}
+
+	/** Dessine tout, du fond vers l'avant, avec ou sans Edward. */
+	public void render(OrthographicCamera camera, Player player, Vector2 direction,
+			float delta, boolean withPlayer) {
+		ScreenUtils.clear(0, 0, 0, 1);
+		mapRenderer.renderBackground(camera);
+		drawObjects(camera);
+		drawNpcs(camera, player, delta, true); // ceux qui sont derrière Edward
+		if (withPlayer) {
+			entityRenderer.draw(player, direction, delta, camera.combined);
+		}
+		drawNpcs(camera, player, delta, false); // ceux qui sont devant lui
+		// Dessiné après les personnages : ils passent sous le feuillage
+		mapRenderer.renderForeground(camera);
+	}
+
+	/** Portes fermées, bateau et objets pas encore ramassés. */
+	private void drawObjects(OrthographicCamera camera) {
+		for (Entity entity : entities) {
+			if (entity instanceof Door door && !door.isOpen()) {
+				entityRenderer.drawDoor(door, camera.combined);
+			} else if (entity instanceof Boat boat) {
+				entityRenderer.drawBoat(boat, camera.combined);
+			} else if (entity instanceof WorldItem item && !item.isCollected()) {
+				entityRenderer.drawItem(item, camera.combined);
+			}
+		}
+	}
+
+	private void drawNpcs(OrthographicCamera camera, Player player, float delta, boolean behind) {
+		for (Entity entity : entities) {
+			if (entity instanceof NPC npc && npc.getY() > player.getY() == behind) {
+				entityRenderer.drawNpc(npc, ending.getDirectionOf(npc), delta, camera.combined);
+			}
+		}
+	}
+
+	@Override
+	public void dispose() {
+		entityRenderer.dispose();
+		if (mapRenderer != null) {
+			mapRenderer.dispose();
+		}
+	}
+}

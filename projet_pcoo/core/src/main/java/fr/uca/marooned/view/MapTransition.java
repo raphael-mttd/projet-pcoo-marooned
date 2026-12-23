@@ -12,7 +12,7 @@ import com.badlogic.gdx.utils.Disposable;
 public class MapTransition implements Disposable {
 	private static final float WIDTH = 640;
 	private static final float HEIGHT = 480;
-	private static final float DURATION = 0.8f; // en secondes
+	private static final float DURATION = 0.7f; // en secondes
 
 	private final TextureRegion oldView; // image de l'ancienne carte
 	private final Vector2 side; // côté du portail : (1, 0) = droite, (0, -1) = bas...
