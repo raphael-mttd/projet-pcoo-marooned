@@ -19,13 +19,18 @@ Chaque carte Tiled doit respecter exactement la nomenclature de calques suivante
 | Nom du calque | Type Tiled | Rôle | Consommation |
 | :--- | :--- | :--- | :--- |
 | `Ground` | *Tile Layer* (Calque de tuiles) | Sol et décor de base (sable, eau, rochers, planches, végétation). | Rendu visuel (`view`) et éventuellement propriétés de terrain. |
+| `Walls` | *Tile Layer* (Calque de tuiles) | Murs et décor dessinés au-dessus du sol, derrière les personnages. | Rendu visuel (`view`). Le blocage vient du calque `Collisions`, pas de ces tuiles. |
+| `Foreground` | *Tile Layer* (Calque de tuiles) | Décor dessiné devant les personnages (cimes des arbres, toits). | Rendu visuel (`view`). |
 | `Collisions` | *Object Layer* (Calque d'objets) | Zones rectangulaires ou géométriques infranchissables (falaises, murs, récifs, coques d'épave). | Extrait par `engine` sous forme de boîtes englobantes (rectangles) dans `GameWorldData` pour la détection de collisions (`physics`, Développeur 3). |
 | `Entities` | *Object Layer* (Calque d'objets) | Points d'apparition et objets interactifs instanciés dynamiquement par la `Factory`. | Lu par `engine`, converti en instances concrètes de `Entity` dans `GameWorldData`. |
+| `Cutscene` | *Object Layer* (Calque d'objets) | Trajets de la scène de fin : lignes brisées (*polylines*) nommées `barnaby` et `boat`. | Lu par `view`. Obligatoire seulement sur la carte où se joue la fin. |
+
+`Ground`, `Walls` et `Foreground` doivent exister dans **chaque** carte, même vides : sinon `MapRenderer` refuse de l'afficher.
 
 ### Règles générales sur les objets Tiled (`Entities`)
 - Les coordonnées `x`, `y`, `width` et `height` définissent la position et la boîte de collision initiale de l'entité.
 - Le champ natif **`type`** (ou **`class`** selon la version de Tiled ≥ 1.9) détermine la clé utilisée par la `Factory` pour instancier la classe correspondante.
-- Des calques de tuiles décoratifs supplémentaires (ex. `Foreground`, `Shadows`) peuvent être ajoutés librement dans Tiled pour le rendu, sans modifier le code de `engine`.
+- Des calques de tuiles décoratifs supplémentaires (ex. `Shadows`) peuvent être ajoutés dans Tiled sans modifier le code de `engine`, mais ils ne s'affichent que si `MapRenderer` (`view`) les dessine.
 
 ---
 
@@ -89,9 +94,12 @@ Zone de transition permettant de changer de carte `.tmx`.
 
 | Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `targetMap` | `string` | **Oui** | — | Chemin relatif de la carte cible (ex. `"assets/maps/cave.tmx"`). |
+| `targetMap` | `string` | **Oui** | — | Chemin relatif de la carte cible depuis `assets/` (ex. `"maps/cave.tmx"`). |
 | `targetSpawnId` | `string` | **Oui** | — | Valeur de `spawnId` visée sur la carte cible (ex. `"cave_entrance"`). |
 | `requiresInteraction` | `bool` | Non | `false` | `false` = déclenchement au contact ; `true` = déclenchement sur action du joueur. |
+
+### 2.7 `Boat`
+Bateau de la scène de fin. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` depuis `GameScreen`, avec `registerCreator("Boat", ...)`.
 
 ---
 
