@@ -1,7 +1,10 @@
 package fr.uca.marooned.view;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TiledMapTile;
+import com.badlogic.gdx.maps.tiled.TiledMapTileSet;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.utils.Disposable;
@@ -13,6 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class MapRenderer implements Disposable {
+    private static final float TRIM = 0.01f; // bord de tuile ignoré, en pixels de l'image
+
     private final TiledMap map;
     private final OrthogonalTiledMapRenderer renderer;
     private final int[] backgroundLayers;
@@ -20,9 +25,23 @@ public class MapRenderer implements Disposable {
 
     public MapRenderer(String path) {
         map = new TmxMapLoader().load(path);
+        trimTiles();
         renderer = new OrthogonalTiledMapRenderer(map);
         backgroundLayers = new int[] { layerIndex("Ground"), layerIndex("Walls") };
         foregroundLayers = new int[] { layerIndex("Foreground") };
+    }
+
+    /** Rogne à peine chaque tuile : sinon la couleur de sa voisine dans l'image dessine de fines lignes. */
+    private void trimTiles() {
+        for (TiledMapTileSet tileSet : map.getTileSets()) {
+            for (TiledMapTile tile : tileSet) {
+                TextureRegion region = tile.getTextureRegion();
+                float trimX = TRIM / region.getTexture().getWidth();
+                float trimY = TRIM / region.getTexture().getHeight();
+                region.setRegion(region.getU() + trimX, region.getV() + trimY,
+                        region.getU2() - trimX, region.getV2() - trimY);
+            }
+        }
     }
 
     public void renderBackground(OrthographicCamera camera) {
