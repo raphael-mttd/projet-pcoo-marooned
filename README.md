@@ -19,25 +19,26 @@ Dans **Marooned: The Castaway's Escape**, le joueur incarne un marin naufragé s
 ## 2. Architecture des dossiers
 
 ```text
-marooned/
-├── CONTRAT_INTERFACE.md        # Spécification Tiled, JSON et signatures du modèle
-├── GEMINI.md                   # Directives du projet et règles POO
-├── README.md                   # Présentation générale et organisation Git
-├── assets/
-│   ├── data/                   # Données externes JSON (extensibles sans recompilation)
-│   │   ├── items.json          # Définition des objets (noix de coco, clé en os, coutelas, pièces du navire)
-│   │   └── dialogues.json      # Arbres et séquences de dialogues des PNJ (ex. Barnaby)
-│   └── maps/                   # Cartes Tiled (.tmx) et jeux de tuiles (.tsx) [à ajouter]
-├── src/                        # Code source Java (package fr.uca.marooned)
-│   └── fr/uca/marooned/
-│       ├── engine/             # [Dev 1] Chargeur Tiled, Factory, lecteurs JSON, exceptions
-│       ├── model/              # [Dev 2] Entités, logique métier, inventaire, IA (MoveStrategy)
-│       ├── view/               # [Dev 3] Rendu LibGDX, caméra, HUD, animations
-│       └── controller/         # [Dev 3] Gestion des entrées clavier/souris et boucle de jeu
-└── test/                       # Tests unitaires JUnit 4
+projet-pcoo-marooned/
+├── CONTRAT_INTERFACE.md            # Spécification Tiled, JSON et signatures du modèle
+├── README.md                       # Présentation générale et organisation Git
+├── projet_pcoo.md                  # Scénario et cahier des charges
+└── projet_pcoo/                    # Projet Gradle LibGDX
+    ├── POUR_TESTER_LE_JEU.md       # Commandes pour lancer et tester le jeu
+    ├── assets/
+    │   ├── data/                   # items.json et dialogues.json
+    │   ├── maps/                   # Cartes Tiled (.tmx) et tuiles (tiles.png)
+    │   └── sprites/                # Images des personnages et des objets
+    ├── core/src/main/java/fr/uca/marooned/
+    │   ├── engine/                 # [Dev 1] Chargeur Tiled, Factory, lecteurs JSON, exceptions
+    │   ├── model/                  # [Dev 2] Entités, inventaire, IA (MoveStrategy)
+    │   ├── controller/             # [Dev 3] Clavier, interactions, dialogues, scène de fin
+    │   ├── physics/                # [Dev 3] Collisions
+    │   ├── ui/                     # [Dev 3] HUD, boîte de dialogue, menus
+    │   └── view/                   # [Dev 3] Rendu de la carte et des personnages, caméra
+    ├── core/src/test/java/         # Tests unitaires JUnit 4
+    └── lwjgl3/                     # Lanceur pour ordinateur
 ```
-
-*(Note : la structure Java finale pourra être adaptée à un projet Gradle LibGDX standard `core/src/...` et `core/test/...` si nécessaire lors de l'initialisation du build.)*
 
 ---
 
@@ -47,7 +48,7 @@ marooned/
 | :--- | :--- | :--- |
 | **Développeur 1** | `fr.uca.marooned.engine` | Chargement des cartes `.tmx`, extraction des calques (`Ground`, `Collisions`, `Entities`), `EntityFactory`, parseurs JSON et exceptions personnalisées. |
 | **Développeur 2** | `fr.uca.marooned.model` | Implémentation des entités (`Player`, `Monster`, `NPC`, `Door`, `Portal`, `WorldItem`), interfaces et stratégies de déplacement (`MoveStrategy`). |
-| **Développeur 3** | `fr.uca.marooned.view` & `controller` | Rendu graphique LibGDX, caméra, interface de dialogue/inventaire et gestion des entrées utilisateur. |
+| **Développeur 3** | `fr.uca.marooned.view`, `controller`, `physics` & `ui` | Rendu graphique LibGDX, caméra, interface de dialogue/inventaire, menus, collisions et gestion des entrées utilisateur. |
 
 Pour toute modification touchant les calques Tiled, les fichiers JSON ou les signatures publiques du modèle, se référer à [`CONTRAT_INTERFACE.md`](CONTRAT_INTERFACE.md).
 
@@ -71,46 +72,48 @@ Les messages de commit suivent le format conventionnel en français :
 - `docs(...): ...` pour la documentation et les contrats d'interface,
 - `fix(...): ...` pour une correction de bogue.
 
+---
 
+## 5. Vue, contrôleur, collisions et interface
 
+Ces packages sont découpés en classes au rôle précis, selon le principe de
+responsabilité unique (le « S » de SOLID).
 
+| Package | Classe | Rôle |
+| :--- | :--- | :--- |
+| `controller` | `PlayerController` | Traduit le clavier en déplacement et en demande d'interaction. |
+| `controller` | `InteractionController` | Trouve l'élément à portée et interagit avec lui (touche `E`). |
+| `controller` | `DialogueController` | Choisit ce que dit un PNJ et retient où en est la conversation. |
+| `controller` | `EndingController` | Enchaîne les étapes de la scène de fin. |
+| `controller` | `Cutscene` | Déplace une entité et ses passagers le long d'un trajet. |
+| `physics` | `CollisionSystem` | Empêche de traverser les murs et de sortir de la carte. |
+| `view` | `GameScreen` | Coordonne tous ces objets, à chaque image. |
+| `view` | `WorldRenderer` | Dessine la carte et son contenu, dans le bon ordre. |
+| `view` | `MapRenderer` | Dessine les calques de tuiles et lit les trajets Tiled. |
+| `view` | `EntityRenderer` | Dessine chaque entité. |
+| `view` | `WalkAnimation` | Choisit l'image de marche d'un personnage. |
+| `view` | `MapTransition` | Fait défiler l'ancienne carte vers la nouvelle. |
+| `ui` | `Hud` | Affiche la barre de vie et l'inventaire. |
+| `ui` | `DialogBox` | Affiche les dialogues et l'aide « E : ... ». |
+| `ui` | `ScreenManager` | Passe d'un écran à l'autre (menu, jeu, game over, victoire). |
+| `ui` | `MessageScreen` | Écran simple : un titre, un texte et deux touches. |
+| `ui` | `ScreenFade` | Dessine le fondu au noir. |
 
+### Ajouter du contenu sans recompiler
 
+- **Une carte** : un nouveau fichier `.tmx`, relié par un objet `Portal`.
+- **Un objet à ramasser** : une entrée dans `items.json`, une image
+  `sprites/<identifiant>.png` et un objet `Item` dans Tiled.
+- **Un dialogue** : une séquence dans `dialogues.json`. `requiredItems` la réserve au
+  joueur qui possède certains objets.
+- **Un trajet de la scène de fin** : une ligne brisée dans le calque Tiled `Cutscene`.
 
+### Alléger `GameScreen`
 
+`GameScreen` dessinait le monde, gérait les portails et dirigeait la scène de fin. Le
+dessin est maintenant dans `WorldRenderer` et la scène de fin dans `EndingController` :
+la classe est passée de 448 à 340 lignes. On sait ainsi où chercher un problème, et on
+peut modifier la fin du jeu sans toucher à l'affichage.
 
-
-## Vue, contrôleur et collisions
-
-La partie graphique et les entrées sont séparées en classes au rôle précis, selon le
-principe de responsabilité unique (le « S » de SOLID) :
-
-- `PlayerController` traduit le clavier en direction et en demande d'interaction ;
-- `CollisionSystem` empêche de traverser les murs et de sortir de la carte, à partir
-  des rectangles du calque Tiled `Collisions` ;
-- `EntityRenderer` affiche et anime le sprite du joueur ;
-- `GameScreen` assemble ces éléments, déplace le joueur, gère la caméra et dessine la
-  carte, avec le calque `Foreground` par-dessus le joueur.
-
-Cette séparation permet de faire évoluer l'affichage, les entrées et les collisions
-indépendamment. Le joueur est pour l'instant représenté par un simple rectangle, en
-attendant la classe `Player` du modèle.
-
-
-
-
-
-### Évolution prévue : alléger `GameScreen`
-
-`GameScreen` cumule actuellement plusieurs rôles : il charge et dessine la carte, déplace
-le joueur et gère la caméra. Nous prévoyons de les répartir :
-
-- le déplacement du joueur et l'appel aux collisions iront dans `PlayerController` ;
-- le dessin des calques de la carte ira dans une nouvelle classe `MapRenderer` ;
-- `GameScreen` se limitera à coordonner ces objets, à chaque image, dans le bon ordre.
-
-C'est une bonne pratique car elle applique le principe de responsabilité unique : une
-classe n'a qu'une seule raison de changer. Le code devient plus lisible et plus facile à
-déboguer, puisqu'on sait où chercher un problème. L'ajout du HUD et des dialogues ne
-fera pas grossir `GameScreen` de façon incontrôlée, et la séparation entre vue et
-contrôleur du modèle MVC sera plus nette.
+`GameScreen` garde encore le chargement des cartes et des fichiers JSON, qui pourrait
+être sorti à son tour.
