@@ -31,6 +31,8 @@ import fr.uca.marooned.model.WorldItem;
 import fr.uca.marooned.ui.Hud;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.ui.ScreenManager;
+import fr.uca.marooned.engine.factory.EntityFactory;
+import fr.uca.marooned.model.Boat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -58,6 +60,7 @@ public class GameScreen extends ScreenAdapter {
 	private final Map<String, GameWorldData> visitedWorlds = new HashMap<>(); // cartes déjà chargées
 	private CollisionSystem collisionSystem;
 	private final ScreenManager screens;
+	private Boat boat; // le bateau de la carte, ou null s'il n'y en a pas
 
 	public GameScreen(ScreenManager screens) {
 	    this.screens = screens;
@@ -102,6 +105,7 @@ public class GameScreen extends ScreenAdapter {
 		}
 		mapRenderer = new MapRenderer(path);
 		interactions = new InteractionController(world.getEntities(), items, dialogues);
+		boat = findBoat();
 		collisionSystem = createCollisionSystem();
 		controller = new PlayerController(collisionSystem);
 		Gdx.input.setInputProcessor(controller);
@@ -138,7 +142,10 @@ public class GameScreen extends ScreenAdapter {
 			controller.update(player, delta);
 			direction = controller.getDirection();
 		}
-		if (dialogues.isStoryFinished()) {
+		if (boat != null && dialogues.isStoryFinished()) {
+		    boat.setReady(true);
+		}
+		if (boat != null && boat.isBoarded()) {
 		    screens.showVictory();
 		    return;
 		}
@@ -147,10 +154,12 @@ public class GameScreen extends ScreenAdapter {
 		    return; // cet écran vient d'être libéré, on ne dessine plus rien
 		}
 		updateCamera();
-
 		ScreenUtils.clear(0, 0, 0, 1);
 		mapRenderer.renderBackground(camera);
 		drawDoors();
+		if (boat != null) {
+		    entityRenderer.drawBoat(boat, camera.combined);
+		}
 		drawItems();
 		drawNpcs(true); // ceux qui sont derrière Edward
 		entityRenderer.draw(player, direction, delta, camera.combined);
@@ -203,9 +212,26 @@ public class GameScreen extends ScreenAdapter {
 		camera.update();
 	}
 
+	/** La fabrique de base, à laquelle on ajoute le type Tiled « Boat ». */
+	private EntityFactory createEntityFactory() {
+	    EntityFactory factory = new EntityFactory();
+	    factory.registerCreator("Boat", data -> new Boat(
+	        data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
+	    return factory;
+	}
+	
+	private Boat findBoat() {
+	    for (Entity entity : world.getEntities()) {
+	        if (entity instanceof Boat found) {
+	            return found;
+	        }
+	    }
+	    return null;
+	}
+
 	private GameWorldData loadWorld(String path) {
 		try {
-			return new TiledMapParser().parse(path);
+			return new TiledMapParser(createEntityFactory()).parse(path);
 		} catch (MapLoadingException e) {
 			throw new IllegalStateException(
 				"Impossible de charger la carte " + path,

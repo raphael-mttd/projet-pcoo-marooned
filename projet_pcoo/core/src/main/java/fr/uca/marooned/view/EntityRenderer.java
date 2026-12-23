@@ -13,6 +13,7 @@ import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.WorldItem;
 import fr.uca.marooned.model.Door;
+import fr.uca.marooned.model.Boat;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -34,6 +35,7 @@ public class EntityRenderer implements Disposable {
 		Gdx.files.internal("sprites/barnaby.png")
 	);
 	private final Texture door = new Texture(Gdx.files.internal("sprites/door.png"));
+	private final Texture boat = new Texture(Gdx.files.internal("sprites/boat.png"));
 	private final Map<String, Texture> itemSprites = new HashMap<>(); // images déjà chargées
 	private final Array<Animation<TextureRegion>> walk = new Array<>();
 	private int facing = DOWN;
@@ -109,6 +111,15 @@ public class EntityRenderer implements Disposable {
 	            item.getY() + (item.getHeight() - FRAME_SIZE) / 2);
 	    batch.end();
 	}
+
+	/** Dessine le bateau : la voile dépasse au-dessus de son rectangle Tiled. */
+	public void drawBoat(Boat entity, Matrix4 projection) {
+	    batch.setProjectionMatrix(projection);
+	    batch.begin();
+	    batch.draw(boat, entity.getX(), entity.getY());
+	    batch.end();
+	}
+
 	
 	/** Dessine une porte fermée, à la taille de son rectangle Tiled. */
 	public void drawDoor(Door entity, Matrix4 projection) {
@@ -122,6 +133,7 @@ public class EntityRenderer implements Disposable {
 	public void dispose() {
 		batch.dispose();
 		sheet.dispose();
+		boat.dispose();
 		npcSheet.dispose();door.dispose();
 		for (Texture sprite : itemSprites.values()) {
 		    sprite.dispose();

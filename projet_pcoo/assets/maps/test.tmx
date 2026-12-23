@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="57">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="58">
  <tileset firstgid="1" name="tiles" tilewidth="32" tileheight="32" tilecount="20" columns="10">
   <image source="tiles.png" width="320" height="64"/>
  </tileset>
@@ -132,6 +132,7 @@
     <property name="itemId" value="bone_key"/>
    </properties>
   </object>
+  <object id="57" type="Boat" x="156" y="352" width="64" height="32"/>
  </objectgroup>
  <objectgroup id="7" name="Collisions">
   <object id="28" x="448" y="0" width="32" height="160"/>
