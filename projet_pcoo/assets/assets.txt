@@ -5,6 +5,7 @@ maps/test_sym_horizontale.tmx
 maps/test_sym_verticale.tmx
 maps/tiles.png
 sprites/barnaby.png
+sprites/barnaby_walk.png
 sprites/boat.png
 sprites/bone_key.png
 sprites/coconut.png

@@ -33,6 +33,7 @@ import fr.uca.marooned.model.Door;
 import fr.uca.marooned.ui.ScreenManager;
 import fr.uca.marooned.engine.factory.EntityFactory;
 import fr.uca.marooned.model.Boat;
+import fr.uca.marooned.controller.Cutscene;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -61,6 +62,8 @@ public class GameScreen extends ScreenAdapter {
 	private CollisionSystem collisionSystem;
 	private final ScreenManager screens;
 	private Boat boat; // le bateau de la carte, ou null s'il n'y en a pas
+	private static final String GUIDE_ID = "barnaby"; // le PNJ qui mène au bateau
+	private Cutscene cutscene; // la marche vers le bateau, ou null avant la fin du jeu
 
 	public GameScreen(ScreenManager screens) {
 	    this.screens = screens;
@@ -126,8 +129,15 @@ public class GameScreen extends ScreenAdapter {
 	}
 
 	@Override
-	public void render(float delta) {
-		interactions.update(player, controller.consumeInteract());
+	public void render(float delta) {boolean interact = controller.consumeInteract();
+		if (isCutscenePlaying()) {
+		    cutscene.update(delta);
+		    if (cutscene.isFinished()) {
+		        boat.setReady(true);
+		    }
+		} else {
+		    interactions.update(player, interact);
+		}
 		Door openedDoor = interactions.getOpenedDoor();
 		if (openedDoor != null) {
 		    collisionSystem.removeWall(boxOf(openedDoor));
@@ -142,8 +152,8 @@ public class GameScreen extends ScreenAdapter {
 			controller.update(player, delta);
 			direction = controller.getDirection();
 		}
-		if (boat != null && dialogues.isStoryFinished()) {
-		    boat.setReady(true);
+		if (boat != null && cutscene == null && dialogues.isStoryFinished()) {
+		    startCutscene();
 		}
 		if (boat != null && boat.isBoarded()) {
 		    screens.showVictory();
@@ -161,9 +171,9 @@ public class GameScreen extends ScreenAdapter {
 		    entityRenderer.drawBoat(boat, camera.combined);
 		}
 		drawItems();
-		drawNpcs(true); // ceux qui sont derrière Edward
+		drawNpcs(true, delta); // ceux qui sont derrière Edward
 		entityRenderer.draw(player, direction, delta, camera.combined);
-		drawNpcs(false); // ceux qui sont devant lui
+		drawNpcs(false, delta); // ceux qui sont devant lui
 		// Dessiné après les personnages : ils passent sous le feuillage
 		mapRenderer.renderForeground(camera);
 		hud.render(player);
@@ -196,20 +206,31 @@ public class GameScreen extends ScreenAdapter {
 		}
 	}
 
+	/** La caméra suit Edward, sans sortir de la carte. */
 	private void updateCamera() {
-		float halfWidth = VIEW_WIDTH / 2;
-		float halfHeight = VIEW_HEIGHT / 2;
-		camera.position.x = MathUtils.clamp(
-			player.getX() + player.getWidth() / 2,
-			halfWidth,
-			world.getMetadata().getWorldWidthInPixels() - halfWidth
-		);
-		camera.position.y = MathUtils.clamp(
-			player.getY() + player.getHeight() / 2,
-			halfHeight,
-			world.getMetadata().getWorldHeightInPixels() - halfHeight
-		);
-		camera.update();
+	    float halfWidth = VIEW_WIDTH / 2;
+	    float halfHeight = VIEW_HEIGHT / 2;
+	    camera.position.x = MathUtils.clamp(
+	        player.getX() + player.getWidth() / 2,
+	        halfWidth,
+	        world.getMetadata().getWorldWidthInPixels() - halfWidth
+	    );
+	    camera.position.y = MathUtils.clamp(
+	        player.getY() + player.getHeight() / 2,
+	        halfHeight,
+	        world.getMetadata().getWorldHeightInPixels() - halfHeight
+	    );
+	    camera.update();
+	}
+	
+	private void drawNpcs(boolean behind, float delta) {
+	    for (Entity entity : world.getEntities()) {
+	        if (entity instanceof NPC npc && npc.getY() > player.getY() == behind) {
+	            boolean walking = isCutscenePlaying() && npc == cutscene.getActor();
+	            entityRenderer.drawNpc(npc, walking ? cutscene.getDirection() : Vector2.Zero,
+	                delta, camera.combined);
+	        }
+	    }
 	}
 
 	/** La fabrique de base, à laquelle on ajoute le type Tiled « Boat ». */
@@ -218,6 +239,26 @@ public class GameScreen extends ScreenAdapter {
 	    factory.registerCreator("Boat", data -> new Boat(
 	        data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
 	    return factory;
+	}
+
+	private boolean isCutscenePlaying() {
+	    return cutscene != null && !cutscene.isFinished();
+	}
+	
+	/** Barnaby part vers le bateau, en suivant le trajet dessiné dans Tiled. */
+	private void startCutscene() {
+	    NPC guide = findNpc(GUIDE_ID);
+	    cutscene = new Cutscene(guide, mapRenderer.getPath(GUIDE_ID));
+	    collisionSystem.removeWall(boxOf(guide)); // il ne bloque plus son ancienne place
+	}
+	
+	private NPC findNpc(String npcId) {
+	    for (Entity entity : world.getEntities()) {
+	        if (entity instanceof NPC npc && npc.getNpcId().equals(npcId)) {
+	            return npc;
+	        }
+	    }
+	    throw new IllegalStateException("PNJ absent de la carte : " + npcId);
 	}
 	
 	private Boat findBoat() {
@@ -267,16 +308,6 @@ public class GameScreen extends ScreenAdapter {
 		return walls;
 	}
 
-	private void drawNpcs(boolean behind) {
-		for (Entity entity : world.getEntities()) {
-			if (
-				entity instanceof NPC npc &&
-				npc.getY() > player.getY() == behind
-			) {
-				entityRenderer.drawNpc(npc, camera.combined);
-			}
-		}
-	}
 
 	private Map<String, NpcDialogue> loadDialogues() {
 		try {
