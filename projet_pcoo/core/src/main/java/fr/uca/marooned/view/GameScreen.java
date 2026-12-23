@@ -138,6 +138,10 @@ public class GameScreen extends ScreenAdapter {
 			controller.update(player, delta);
 			direction = controller.getDirection();
 		}
+		if (dialogues.isStoryFinished()) {
+		    screens.showVictory();
+		    return;
+		}
 		if (!player.isAlive()) {
 		    screens.showGameOver();
 		    return; // cet écran vient d'être libéré, on ne dessine plus rien

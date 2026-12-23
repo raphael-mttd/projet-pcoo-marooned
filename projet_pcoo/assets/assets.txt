@@ -9,6 +9,9 @@ sprites/bone_key.png
 sprites/coconut.png
 sprites/door.png
 sprites/edward.png
+sprites/ship_compass.png
+sprites/ship_plank.png
+sprites/ship_sail.png
 ui/font-list.fnt
 ui/font-subtitle.fnt
 ui/font-window.fnt

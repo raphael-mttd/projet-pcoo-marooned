@@ -47,7 +47,7 @@ private Door openedDoor; // la porte ouverte à cette image, ou null
 	    if (interact && nearby != null) {
 	        nearby.interact(player); // polymorphisme : chaque classe du modèle sait quoi faire
 	        if (nearby instanceof NPC npc) {
-	            dialogues.talkTo(npc); // le modèle n'a pas accès à l'affichage
+				dialogues.talkTo(npc, player); // le modèle n'a pas accès à l'affichage
 	        } else if (nearby instanceof Portal portal) {
 	            usedPortal = portal; // portail qui demande d'appuyer sur E
 	        } else if (nearby instanceof Door door) {
