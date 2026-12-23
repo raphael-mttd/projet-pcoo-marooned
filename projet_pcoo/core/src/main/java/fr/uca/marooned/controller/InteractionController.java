@@ -8,6 +8,7 @@ import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.model.Portal;
 import fr.uca.marooned.model.WorldItem;
+import fr.uca.marooned.model.Door;
 
 import java.util.List;
 import java.util.Map;
@@ -21,6 +22,7 @@ public class InteractionController {
     private final DialogueController dialogues;
     private Interactable nearby; // l'élément à portée, ou null
     private Portal usedPortal; // le portail emprunté, ou null
+private Door openedDoor; // la porte ouverte à cette image, ou null
 
     public InteractionController(List<Entity> entities, Map<String, ItemDefinition> items,
                                  DialogueController dialogues) {
@@ -30,26 +32,39 @@ public class InteractionController {
     }
 
     /** Appelée à chaque image. Pendant une conversation, E fait seulement défiler le texte. */
-    public void update(Player player, boolean interact) {
-        if (dialogues.isTalking()) {
-            nearby = null;
-            if (interact) {
-                dialogues.advance();
-            }
-            return;
-        }
-        usedPortal = findTouchedPortal(player);
-        nearby = findNearest(player);
-        if (interact && nearby != null) {
-            nearby.interact(player); // polymorphisme : chaque classe du modèle sait quoi faire
-            if (nearby instanceof NPC npc) {
-                dialogues.talkTo(npc); // le modèle n'a pas accès à l'affichage
-            } else if (nearby instanceof Portal portal) {
-                usedPortal = portal; // portail qui demande d'appuyer sur E
-            }
-            nearby = null;
-        }
-    }
+	public void update(Player player, boolean interact) {
+	    usedPortal = null;
+	    openedDoor = null;
+	    if (dialogues.isTalking()) {
+	        nearby = null;
+	        if (interact) {
+	            dialogues.advance();
+	        }
+	        return;
+	    }
+	    usedPortal = findTouchedPortal(player);
+	    nearby = findNearest(player);
+	    if (interact && nearby != null) {
+	        nearby.interact(player); // polymorphisme : chaque classe du modèle sait quoi faire
+	        if (nearby instanceof NPC npc) {
+	            dialogues.talkTo(npc); // le modèle n'a pas accès à l'affichage
+	        } else if (nearby instanceof Portal portal) {
+	            usedPortal = portal; // portail qui demande d'appuyer sur E
+	        } else if (nearby instanceof Door door) {
+	            if (door.isOpen()) {
+	                openedDoor = door;
+	            } else {
+	                dialogues.say("Porte verrouillée", "Il faut : " + nameOf(door.getRequiredItemId()));
+	            }
+	        }
+	        nearby = null;
+	    }
+	}
+	
+	/** Porte ouverte à cette image, ou null. GameScreen s'en sert pour libérer le passage. */
+	public Door getOpenedDoor() {
+	    return openedDoor;
+	}
 
     /** Portail emprunté à cette image, ou null. GameScreen s'en sert pour changer de carte. */
     public Portal getUsedPortal() {
@@ -81,6 +96,9 @@ public class InteractionController {
         if (nearby instanceof WorldItem item) {
             return "E : Ramasser " + nameOf(item.getItemId());
         }
+        if (nearby instanceof Door) {
+		    return "E : Ouvrir la porte";
+		}
         return "E : " + nearby.getInteractionPrompt();
     }
 

@@ -5,7 +5,9 @@ maps/test_sym_horizontale.tmx
 maps/test_sym_verticale.tmx
 maps/tiles.png
 sprites/barnaby.png
+sprites/bone_key.png
 sprites/coconut.png
+sprites/door.png
 sprites/edward.png
 ui/font-list.fnt
 ui/font-subtitle.fnt

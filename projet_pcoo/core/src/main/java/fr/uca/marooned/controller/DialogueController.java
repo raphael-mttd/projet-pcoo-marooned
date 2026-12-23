@@ -7,6 +7,7 @@ import fr.uca.marooned.ui.DialogBox;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 
 /** Choisit ce que dit un PNJ et retient où en est la conversation. */
 public class DialogueController {
@@ -28,6 +29,12 @@ public class DialogueController {
     public void advance() {
         box.advance();
     }
+
+    /** Affiche un simple message, sans PNJ. */
+	public void say(String title, String text) {
+	    box.open(title, List.of(text));
+	}
+
 
     /** Ouvre la séquence en cours du PNJ et note la suivante pour la prochaine fois. */
     public void talkTo(NPC npc) {

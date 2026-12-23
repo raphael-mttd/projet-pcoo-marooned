@@ -12,6 +12,9 @@ import com.badlogic.gdx.utils.Disposable;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.WorldItem;
+import fr.uca.marooned.model.Door;
+import java.util.HashMap;
+import java.util.Map;
 
 public class EntityRenderer implements Disposable {
 
@@ -30,7 +33,8 @@ public class EntityRenderer implements Disposable {
 	private final Texture npcSheet = new Texture(
 		Gdx.files.internal("sprites/barnaby.png")
 	);
-	private final Texture coconut = new Texture(Gdx.files.internal("sprites/coconut.png"));
+	private final Texture door = new Texture(Gdx.files.internal("sprites/door.png"));
+	private final Map<String, Texture> itemSprites = new HashMap<>(); // images déjà chargées
 	private final Array<Animation<TextureRegion>> walk = new Array<>();
 	private int facing = DOWN;
 	private float walkTime;
@@ -93,19 +97,34 @@ public class EntityRenderer implements Disposable {
 		batch.end();
 	}
 
+	/** Dessine un objet au sol, avec l'image sprites/identifiant.png. */
 	public void drawItem(WorldItem item, Matrix4 projection) {
+	    Texture sprite = itemSprites.computeIfAbsent(
+	        item.getItemId(),
+	        id -> new Texture(Gdx.files.internal("sprites/" + id + ".png"))
+	    );
 	    batch.setProjectionMatrix(projection);
 	    batch.begin();
-	    batch.draw(coconut, item.getX() + (item.getWidth() - FRAME_SIZE) / 2,
+	    batch.draw(sprite, item.getX() + (item.getWidth() - FRAME_SIZE) / 2,
 	            item.getY() + (item.getHeight() - FRAME_SIZE) / 2);
 	    batch.end();
 	}
-
+	
+	/** Dessine une porte fermée, à la taille de son rectangle Tiled. */
+	public void drawDoor(Door entity, Matrix4 projection) {
+	    batch.setProjectionMatrix(projection);
+	    batch.begin();
+	    batch.draw(door, entity.getX(), entity.getY(), entity.getWidth(), entity.getHeight());
+	    batch.end();
+	}
+	
 	@Override
 	public void dispose() {
 		batch.dispose();
 		sheet.dispose();
-		npcSheet.dispose();
-		coconut.dispose();
+		npcSheet.dispose();door.dispose();
+		for (Texture sprite : itemSprites.values()) {
+		    sprite.dispose();
+		}
 	}
 }

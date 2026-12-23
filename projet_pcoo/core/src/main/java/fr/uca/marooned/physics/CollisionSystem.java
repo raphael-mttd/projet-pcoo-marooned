@@ -17,6 +17,11 @@ public class CollisionSystem {
         this.mapHeight = mapHeight;
     }
 
+    /** Retire un obstacle, par exemple une porte qu'on vient d'ouvrir. */
+	public void removeWall(Rectangle wall) {
+	    walls.remove(wall);
+	}
+
     /** Ressort la boîte des murs et la garde dans la carte. */
     public void resolve(Rectangle box) {
         for (Rectangle wall : walls) {

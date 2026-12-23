@@ -29,6 +29,7 @@ import fr.uca.marooned.controller.InteractionController;
 import fr.uca.marooned.engine.io.ItemDefinition;
 import fr.uca.marooned.model.WorldItem;
 import fr.uca.marooned.ui.Hud;
+import fr.uca.marooned.model.Door;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -53,6 +54,7 @@ public class GameScreen extends ScreenAdapter {
 	private Hud hud;
 	private Map<String, ItemDefinition> items; // le contenu de items.json
 	private final Map<String, GameWorldData> visitedWorlds = new HashMap<>(); // cartes déjà chargées
+	private CollisionSystem collisionSystem;
 
 	@Override
 	public void show() {
@@ -93,23 +95,16 @@ public class GameScreen extends ScreenAdapter {
 		}
 		mapRenderer = new MapRenderer(path);
 		interactions = new InteractionController(world.getEntities(), items, dialogues);
-		controller = new PlayerController(createCollisionSystem());
+		collisionSystem = createCollisionSystem();
+		controller = new PlayerController(collisionSystem);
 		Gdx.input.setInputProcessor(controller);
 	}
 
 	private CollisionSystem createCollisionSystem() {
 		List<Rectangle> walls = toRectangles(world.getCollisionZones());
 		for (Entity entity : world.getEntities()) {
-			if (entity instanceof NPC) {
-				// on ne traverse pas les PNJ
-				walls.add(
-					new Rectangle(
-						entity.getX(),
-						entity.getY(),
-						entity.getWidth(),
-						entity.getHeight()
-					)
-				);
+			if (isBlocking(entity)) {
+			    walls.add(boxOf(entity));
 			}
 		}
 		return new CollisionSystem(
@@ -122,6 +117,10 @@ public class GameScreen extends ScreenAdapter {
 	@Override
 	public void render(float delta) {
 		interactions.update(player, controller.consumeInteract());
+		Door openedDoor = interactions.getOpenedDoor();
+		if (openedDoor != null) {
+		    collisionSystem.removeWall(boxOf(openedDoor));
+		}
 		Portal portal = interactions.getUsedPortal();
 		if (portal != null) {
 			enterMap(portal.getTargetMap(), portal.getTargetSpawnId());
@@ -136,6 +135,7 @@ public class GameScreen extends ScreenAdapter {
 
 		ScreenUtils.clear(0, 0, 0, 1);
 		mapRenderer.renderBackground(camera);
+		drawDoors();
 		drawItems();
 		drawNpcs(true); // ceux qui sont derrière Edward
 		entityRenderer.draw(player, direction, delta, camera.combined);
@@ -264,4 +264,22 @@ public class GameScreen extends ScreenAdapter {
 	        throw new IllegalStateException("Impossible de charger les objets", e);
 	    }
 	}
+
+	/** On ne traverse ni les PNJ, ni les portes fermées. */
+	private boolean isBlocking(Entity entity) {
+	    return entity instanceof NPC || (entity instanceof Door door && !door.isOpen());
+	}
+	
+	private Rectangle boxOf(Entity entity) {
+	    return new Rectangle(entity.getX(), entity.getY(), entity.getWidth(), entity.getHeight());
+	}
+	
+	private void drawDoors() {
+	    for (Entity entity : world.getEntities()) {
+	        if (entity instanceof Door door && !door.isOpen()) {
+	            entityRenderer.drawDoor(door, camera.combined);
+	        }
+	    }
+	}
+	
 }
