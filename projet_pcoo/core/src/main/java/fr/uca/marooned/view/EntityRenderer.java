@@ -11,6 +11,7 @@ import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.NPC;
+import fr.uca.marooned.model.WorldItem;
 
 public class EntityRenderer implements Disposable {
 
@@ -29,6 +30,7 @@ public class EntityRenderer implements Disposable {
 	private final Texture npcSheet = new Texture(
 		Gdx.files.internal("sprites/barnaby.png")
 	);
+	private final Texture coconut = new Texture(Gdx.files.internal("sprites/coconut.png"));
 	private final Array<Animation<TextureRegion>> walk = new Array<>();
 	private int facing = DOWN;
 	private float walkTime;
@@ -91,10 +93,19 @@ public class EntityRenderer implements Disposable {
 		batch.end();
 	}
 
+	public void drawItem(WorldItem item, Matrix4 projection) {
+	    batch.setProjectionMatrix(projection);
+	    batch.begin();
+	    batch.draw(coconut, item.getX() + (item.getWidth() - FRAME_SIZE) / 2,
+	            item.getY() + (item.getHeight() - FRAME_SIZE) / 2);
+	    batch.end();
+	}
+
 	@Override
 	public void dispose() {
 		batch.dispose();
 		sheet.dispose();
 		npcSheet.dispose();
+		coconut.dispose();
 	}
 }

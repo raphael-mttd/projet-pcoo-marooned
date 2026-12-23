@@ -24,6 +24,10 @@ import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.physics.CollisionSystem;
 import fr.uca.marooned.ui.DialogBox;
+import fr.uca.marooned.controller.ItemController;
+import fr.uca.marooned.engine.io.ItemDefinition;
+import fr.uca.marooned.model.WorldItem;
+import fr.uca.marooned.ui.Hud;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +47,8 @@ public class GameScreen extends ScreenAdapter {
 	private Player player;
 	private DialogBox dialogBox;
 	private DialogueController dialogues;
+	private ItemController items;
+	private Hud hud;
 
 	@Override
 	public void show() {
@@ -76,6 +82,8 @@ public class GameScreen extends ScreenAdapter {
 		Gdx.input.setInputProcessor(controller);
 
 		dialogBox = new DialogBox();
+		hud = new Hud();
+		items = new ItemController(world.getEntities(), loadItems());
 		dialogues = new DialogueController(
 			world.getEntities(),
 			loadDialogues(),
@@ -85,7 +93,10 @@ public class GameScreen extends ScreenAdapter {
 
 	@Override
 	public void render(float delta) {
-		dialogues.update(player, controller.consumeInteract());
+		boolean interact = controller.consumeInteract();
+		boolean wasTalking = dialogues.isTalking();
+		dialogues.update(player, interact);
+		items.update(player, interact && !wasTalking && !dialogues.isTalking());
 		Vector2 direction = Vector2.Zero;
 		if (!dialogues.isTalking()) {
 			// Edward reste immobile pendant une conversation
@@ -96,14 +107,18 @@ public class GameScreen extends ScreenAdapter {
 
 		ScreenUtils.clear(0, 0, 0, 1);
 		mapRenderer.renderBackground(camera);
+		drawItems();
 		drawNpcs(true); // ceux qui sont derrière Edward
 		entityRenderer.draw(player, direction, delta, camera.combined);
 		drawNpcs(false); // ceux qui sont devant lui
 		// Dessiné après les personnages : ils passent sous le feuillage
 		mapRenderer.renderForeground(camera);
-
+		hud.render(player);
 		dialogBox.render();
 		String prompt = dialogues.getPrompt();
+		if (prompt == null && !dialogues.isTalking()) {
+		    prompt = items.getPrompt();
+		}
 		if (prompt != null) {
 			dialogBox.renderPrompt(prompt);
 		}
@@ -127,6 +142,7 @@ public class GameScreen extends ScreenAdapter {
 			mapRenderer.dispose();
 			mapRenderer = null;
 			dialogBox.dispose();
+			hud.dispose();
 		}
 	}
 
@@ -209,5 +225,22 @@ public class GameScreen extends ScreenAdapter {
 				e
 			);
 		}
+	}
+
+	
+	private void drawItems() {
+	    for (Entity entity : world.getEntities()) {
+	        if (entity instanceof WorldItem item && !item.isCollected()) {
+	            entityRenderer.drawItem(item, camera.combined);
+	        }
+	    }
+	}
+	
+	private Map<String, ItemDefinition> loadItems() {
+	    try {
+	        return new JsonDataLoader().loadItems("data/items.json");
+	    } catch (DataParsingException e) {
+	        throw new IllegalStateException("Impossible de charger les objets", e);
+	    }
 	}
 }

@@ -66,11 +66,11 @@ public class DialogBox implements Disposable {
 
     /** Petite indication, par exemple « E : Parler à Barnaby ». */
     public void renderPrompt(String text) {
-        drawBackground(220, MARGIN, 200, 28);
+        drawBackground(170, MARGIN, 300, 28);
         batch.setProjectionMatrix(screen);
         batch.begin();
         font.setColor(Color.WHITE);
-        font.draw(batch, text, 220, MARGIN + 19, 200, Align.center, false);
+		font.draw(batch, text, 170, MARGIN + 19, 300, Align.center, false);
         batch.end();
     }
 

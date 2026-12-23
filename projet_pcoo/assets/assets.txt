@@ -1,8 +1,11 @@
 data/dialogues.json
 data/items.json
 maps/test.tmx
+maps/test_sym_horizontale.tmx
+maps/test_sym_verticale.tmx
 maps/tiles.png
 sprites/barnaby.png
+sprites/coconut.png
 sprites/edward.png
 ui/font-list.fnt
 ui/font-subtitle.fnt
