@@ -7,11 +7,12 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
+import fr.uca.marooned.controller.DialogView;
 
 import java.util.List;
 
 /** Boîte de dialogue affichée en bas de l'écran. */
-public class DialogBox implements Disposable {
+public class DialogBox implements DialogView, Disposable {
     private static final float MARGIN = 16;
     private static final float WIDTH = 608;
     private static final float HEIGHT = 110;
@@ -26,6 +27,7 @@ public class DialogBox implements Disposable {
     private List<String> lines; //les repliques
     private int index; //LA replique affiché
 
+    @Override
     public void open(String speaker, List<String> lines) { //memorise qui parle et quoi
         if (lines.isEmpty()) {
             return;
@@ -36,12 +38,14 @@ public class DialogBox implements Disposable {
     }
 
     /** Passe à la réplique suivante, et ferme après la dernière. */
+    @Override
     public void advance() {
         if (isOpen() && ++index >= lines.size()) {
             lines = null; // ferme la boite
         }
     }
 
+    @Override
     public boolean isOpen() { //sert a bloquer edward
         return lines != null;
     }

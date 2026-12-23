@@ -1,0 +1,112 @@
+package fr.uca.marooned.controller;
+
+import fr.uca.marooned.engine.io.DialogueSequence;
+import fr.uca.marooned.engine.io.NpcDialogue;
+import fr.uca.marooned.model.Door;
+import fr.uca.marooned.model.Entity;
+import fr.uca.marooned.model.NPC;
+import fr.uca.marooned.model.Player;
+import fr.uca.marooned.model.Portal;
+import fr.uca.marooned.model.WorldItem;
+import java.util.List;
+import java.util.Map;
+import org.junit.Test;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+
+public class InteractionControllerTest {
+    // Edward occupe x de 0 à 16 ; sa portée va 12 pixels plus loin, jusqu'à 28
+    private final Player player = new Player("edward", 0, 0, 16, 24, 100, 150);
+    private final FakeDialogView view = new FakeDialogView();
+    private final DialogueController dialogues = new DialogueController(Map.of("barnaby",
+            new NpcDialogue("barnaby", "Barnaby", "", List.of(
+                    new DialogueSequence("intro", List.of("Bonjour"), null, List.of())))), view);
+
+    @Test
+    public void itemInReachIsPickedUpOnlyOnce() {
+        InteractionController controller = controllerFor(item("coconut", 20));
+        controller.update(player, false);
+        assertEquals("E : Ramasser coconut", controller.getPrompt());
+        assertFalse(player.hasItem("coconut")); // il faut appuyer sur E
+        controller.update(player, true);
+        controller.update(player, true);
+        assertEquals(1, player.getItemQuantity("coconut"));
+        assertNull(controller.getPrompt());
+    }
+
+    @Test
+    public void itemOutOfReachIsIgnored() {
+        InteractionController controller = controllerFor(item("coconut", 40));
+        controller.update(player, true);
+        assertNull(controller.getPrompt());
+        assertFalse(player.hasItem("coconut"));
+    }
+
+    @Test
+    public void nearestTargetIsChosen() {
+        controllerFor(item("far", 27), item("near", 17)).update(player, true);
+        assertTrue(player.hasItem("near"));
+        assertFalse(player.hasItem("far"));
+    }
+
+    @Test
+    public void lockedDoorNeedsItsKey() {
+        Door door = new Door("d1", "d1", 20, 0, 16, 24, true, "key", true);
+        InteractionController controller = controllerFor(door);
+        controller.update(player, true);
+        assertNull(controller.getOpenedDoor());
+        assertEquals("Il faut : key", view.getLine());
+
+        controller.update(player, true); // ferme le message
+        player.addItem("key", 1);
+        controller.update(player, true);
+        assertSame(door, controller.getOpenedDoor());
+        assertFalse(player.hasItem("key")); // la clé est utilisée
+        controller.update(player, false);
+        assertNull(controller.getOpenedDoor()); // signalée une seule fois
+    }
+
+    @Test
+    public void automaticPortalWorksOnContactOnly() {
+        Portal portal = new Portal("p1", 20, 0, 16, 24, "cave.tmx", "start", false);
+        InteractionController controller = controllerFor(portal);
+        controller.update(player, true); // à portée, mais pas dessus
+        assertNull(controller.getUsedPortal());
+        assertNull(controller.getPrompt());
+        player.setPosition(10, 0);
+        controller.update(player, false);
+        assertSame(portal, controller.getUsedPortal());
+    }
+
+    @Test
+    public void manualPortalWaitsForTheKey() {
+        Portal portal = new Portal("p1", 0, 0, 16, 24, "cave.tmx", "start", true);
+        InteractionController controller = controllerFor(portal);
+        controller.update(player, false);
+        assertNull(controller.getUsedPortal());
+        controller.update(player, true);
+        assertSame(portal, controller.getUsedPortal());
+    }
+
+    @Test
+    public void duringAConversationTheKeyOnlyAdvancesTheText() {
+        NPC barnaby = new NPC("n1", "barnaby", "Barnaby", "barnaby", 17, 0, 16, 24, null);
+        InteractionController controller = controllerFor(barnaby, item("coconut", 26));
+        controller.update(player, true);
+        assertTrue(dialogues.isTalking());
+        controller.update(player, true);
+        assertFalse(dialogues.isTalking());
+        assertFalse(player.hasItem("coconut"));
+    }
+
+    private InteractionController controllerFor(Entity... entities) {
+        return new InteractionController(List.of(entities), Map.of(), dialogues);
+    }
+
+    private static WorldItem item(String itemId, float x) {
+        return new WorldItem(itemId, itemId, 1, false, x, 0, 16, 16);
+    }
+}

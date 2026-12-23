@@ -3,7 +3,6 @@ package fr.uca.marooned.controller;
 import fr.uca.marooned.engine.io.DialogueSequence;
 import fr.uca.marooned.engine.io.NpcDialogue;
 import fr.uca.marooned.model.NPC;
-import fr.uca.marooned.ui.DialogBox;
 import fr.uca.marooned.model.Player;
 
 import java.util.HashMap;
@@ -13,13 +12,13 @@ import java.util.List;
 /** Choisit ce que dit un PNJ et retient où en est la conversation. */
 public class DialogueController {
     private final Map<String, NpcDialogue> dialogues; // le contenu de dialogues.json
-    private final DialogBox box; // l'affichage
+    private final DialogView box; // l'affichage
     // Prochaine séquence à jouer pour chaque PNJ
     private final Map<String, String> progress = new HashMap<>();
 	private static final String ENDING_ID = "quest_complete"; // séquence qui termine le jeu
 	private boolean endingPlayed; // la séquence de fin a été ouverte
 
-    public DialogueController(Map<String, NpcDialogue> dialogues, DialogBox box) {
+    public DialogueController(Map<String, NpcDialogue> dialogues, DialogView box) {
         this.dialogues = dialogues;
         this.box = box;
     }
