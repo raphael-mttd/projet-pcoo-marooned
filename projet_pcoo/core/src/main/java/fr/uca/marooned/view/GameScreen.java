@@ -3,6 +3,8 @@ package fr.uca.marooned.view;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.HdpiUtils;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
@@ -50,6 +52,7 @@ public class GameScreen extends ScreenAdapter {
 	private OrthographicCamera camera;
 	private Viewport viewport;
 	private MapRenderer mapRenderer;
+	private MapTransition transition; // le défilement en cours, ou null
 	private EntityRenderer entityRenderer;
 	private PlayerController controller;
 	private GameWorldData world;
@@ -136,7 +139,9 @@ public class GameScreen extends ScreenAdapter {
 	@Override
 	public void render(float delta) {
 		boolean interact = controller.consumeInteract();
-		if (isCutscenePlaying()) {
+		if (transition != null) {
+			updateTransition(delta);
+		} else if (isCutscenePlaying()) {
 		    cutscene.update(delta);
 		    if (cutscene.isFinished()) {
 		        boat.setReady(true);
@@ -150,10 +155,12 @@ public class GameScreen extends ScreenAdapter {
 		}
 		Portal portal = interactions.getUsedPortal();
 		if (portal != null) {
-			enterMap(portal.getTargetMap(), portal.getTargetSpawnId());
+			changeMap(portal);
 		}
 		Vector2 direction = Vector2.Zero;
-		if (!dialogues.isTalking() && !isOnBoard()) {
+		if (transition != null) {
+			direction = transition.getSide(); // Edward marche sur place pendant le défilement
+		} else if (!dialogues.isTalking() && !isOnBoard()) {
 			// Edward reste immobile pendant une conversation et sur le bateau
 			controller.update(player, delta);
 			direction = controller.getDirection();
@@ -174,18 +181,13 @@ public class GameScreen extends ScreenAdapter {
 		    return; // cet écran vient d'être libéré, on ne dessine plus rien
 		}
 		updateCamera();
-		ScreenUtils.clear(0, 0, 0, 1);
-		mapRenderer.renderBackground(camera);
-		drawDoors();
-		if (boat != null) {
-		    entityRenderer.drawBoat(boat, camera.combined);
+		if (transition != null) {
+			transition.shiftCamera(camera);
 		}
-		drawItems();
-		drawNpcs(true, delta); // ceux qui sont derrière Edward
-		entityRenderer.draw(player, direction, delta, camera.combined);
-		drawNpcs(false, delta); // ceux qui sont devant lui
-		// Dessiné après les personnages : ils passent sous le feuillage
-		mapRenderer.renderForeground(camera);
+		drawWorld(direction, delta, true);
+		if (transition != null) {
+			transition.renderOldView();
+		}
 		hud.render(player);
 		dialogBox.render();
 		String prompt = interactions.getPrompt();
@@ -195,6 +197,66 @@ public class GameScreen extends ScreenAdapter {
 		if (isOnBoard()) {
 			// En dernier, pour assombrir aussi le HUD
 			fade.render(cutscene.getProgress());
+		}
+	}
+
+	/** Dessine la carte et tout ce qu'elle contient, avec ou sans Edward. */
+	private void drawWorld(Vector2 direction, float delta, boolean withPlayer) {
+		ScreenUtils.clear(0, 0, 0, 1);
+		mapRenderer.renderBackground(camera);
+		drawDoors();
+		if (boat != null) {
+			entityRenderer.drawBoat(boat, camera.combined);
+		}
+		drawItems();
+		drawNpcs(true, delta); // ceux qui sont derrière Edward
+		if (withPlayer) {
+			entityRenderer.draw(player, direction, delta, camera.combined);
+		}
+		drawNpcs(false, delta); // ceux qui sont devant lui
+		// Dessiné après les personnages : ils passent sous le feuillage
+		mapRenderer.renderForeground(camera);
+	}
+
+	/** Passe à la carte du portail, en défilant si le portail est au bord de la carte. */
+	private void changeMap(Portal portal) {
+		Vector2 side = sideOf(portal);
+		if (!side.isZero()) {
+			updateCamera();
+			drawWorld(Vector2.Zero, 0, false); // sans Edward, sinon on le verrait deux fois
+			transition = new MapTransition(captureView(), side);
+		}
+		enterMap(portal.getTargetMap(), portal.getTargetSpawnId());
+	}
+
+	/** Côté de la carte où se trouve le portail, ou (0, 0) s'il n'est pas au bord. */
+	private Vector2 sideOf(Portal portal) {
+		if (portal.getX() <= 0) return new Vector2(-1, 0);
+		if (portal.getY() <= 0) return new Vector2(0, -1);
+		if (portal.getX() + portal.getWidth() >= world.getMetadata().getWorldWidthInPixels()) {
+			return new Vector2(1, 0);
+		}
+		if (portal.getY() + portal.getHeight() >= world.getMetadata().getWorldHeightInPixels()) {
+			return new Vector2(0, 1);
+		}
+		return new Vector2();
+	}
+
+	/** Photo de ce qui vient d'être dessiné, sans les bandes noires de la fenêtre. */
+	private TextureRegion captureView() {
+		return ScreenUtils.getFrameBufferTexture(
+			HdpiUtils.toBackBufferX(viewport.getScreenX()),
+			HdpiUtils.toBackBufferY(viewport.getScreenY()),
+			HdpiUtils.toBackBufferX(viewport.getScreenWidth()),
+			HdpiUtils.toBackBufferY(viewport.getScreenHeight())
+		);
+	}
+
+	private void updateTransition(float delta) {
+		transition.update(delta);
+		if (transition.isFinished()) {
+			transition.dispose();
+			transition = null;
 		}
 	}
 
@@ -218,6 +280,10 @@ public class GameScreen extends ScreenAdapter {
 			dialogBox.dispose();
 			hud.dispose();
 			fade.dispose();
+			if (transition != null) {
+				transition.dispose();
+				transition = null;
+			}
 		}
 	}
 
