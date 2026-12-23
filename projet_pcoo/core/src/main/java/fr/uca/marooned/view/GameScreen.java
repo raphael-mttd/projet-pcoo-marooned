@@ -30,10 +30,12 @@ import fr.uca.marooned.engine.io.ItemDefinition;
 import fr.uca.marooned.model.WorldItem;
 import fr.uca.marooned.ui.Hud;
 import fr.uca.marooned.model.Door;
+import fr.uca.marooned.ui.ScreenManager;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
 
 public class GameScreen extends ScreenAdapter {
 
@@ -55,6 +57,11 @@ public class GameScreen extends ScreenAdapter {
 	private Map<String, ItemDefinition> items; // le contenu de items.json
 	private final Map<String, GameWorldData> visitedWorlds = new HashMap<>(); // cartes déjà chargées
 	private CollisionSystem collisionSystem;
+	private final ScreenManager screens;
+
+	public GameScreen(ScreenManager screens) {
+	    this.screens = screens;
+	}
 
 	@Override
 	public void show() {
@@ -130,6 +137,10 @@ public class GameScreen extends ScreenAdapter {
 			// Edward reste immobile pendant une conversation
 			controller.update(player, delta);
 			direction = controller.getDirection();
+		}
+		if (!player.isAlive()) {
+		    screens.showGameOver();
+		    return; // cet écran vient d'être libéré, on ne dessine plus rien
 		}
 		updateCamera();
 
