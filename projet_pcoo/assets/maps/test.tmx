@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="60">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="61">
  <tileset firstgid="1" name="tiles" tilewidth="32" tileheight="32" tilecount="20" columns="10">
   <image source="tiles.png" width="320" height="64"/>
  </tileset>
@@ -133,6 +133,16 @@
    </properties>
   </object>
   <object id="57" type="Boat" x="156" y="352" width="64" height="32"/>
+  <object id="60" type="Monster" x="340" y="450" width="24" height="16">
+   <properties>
+    <property name="damage" type="int" value="15"/>
+    <property name="hp" type="int" value="30"/>
+    <property name="monsterType" value="giant_crab"/>
+    <property name="patrolRadius" type="float" value="80"/>
+    <property name="speed" type="float" value="50"/>
+    <property name="strategy" value="patrol"/>
+   </properties>
+  </object>
  </objectgroup>
  <objectgroup id="7" name="Collisions">
   <object id="28" x="448" y="0" width="32" height="160"/>

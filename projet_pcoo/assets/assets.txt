@@ -10,6 +10,7 @@ sprites/bone_key.png
 sprites/coconut.png
 sprites/door.png
 sprites/edward.png
+sprites/giant_crab.png
 sprites/ship_compass.png
 sprites/ship_plank.png
 sprites/ship_sail.png

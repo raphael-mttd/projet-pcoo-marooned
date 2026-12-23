@@ -8,6 +8,7 @@ import fr.uca.marooned.controller.EndingController;
 import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
+import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.model.WorldItem;
@@ -45,11 +46,11 @@ public class WorldRenderer implements Disposable {
 		ScreenUtils.clear(0, 0, 0, 1);
 		mapRenderer.renderBackground(camera);
 		drawObjects(camera);
-		drawNpcs(camera, player, delta, true); // ceux qui sont derrière Edward
+		drawCharacters(camera, player, delta, true); // ceux qui sont derrière Edward
 		if (withPlayer) {
 			entityRenderer.draw(player, direction, delta, camera.combined);
 		}
-		drawNpcs(camera, player, delta, false); // ceux qui sont devant lui
+		drawCharacters(camera, player, delta, false); // ceux qui sont devant lui
 		// Dessiné après les personnages : ils passent sous le feuillage
 		mapRenderer.renderForeground(camera);
 	}
@@ -67,10 +68,16 @@ public class WorldRenderer implements Disposable {
 		}
 	}
 
-	private void drawNpcs(OrthographicCamera camera, Player player, float delta, boolean behind) {
+	/** PNJ et monstres vivants, soit derrière Edward, soit devant lui. */
+	private void drawCharacters(OrthographicCamera camera, Player player, float delta, boolean behind) {
 		for (Entity entity : entities) {
-			if (entity instanceof NPC npc && npc.getY() > player.getY() == behind) {
+			if (entity.getY() > player.getY() != behind) {
+				continue; // sera dessiné à l'autre passage
+			}
+			if (entity instanceof NPC npc) {
 				entityRenderer.drawNpc(npc, ending.getDirectionOf(npc), delta, camera.combined);
+			} else if (entity instanceof Monster monster && monster.isAlive()) {
+				entityRenderer.drawMonster(monster, camera.combined);
 			}
 		}
 	}

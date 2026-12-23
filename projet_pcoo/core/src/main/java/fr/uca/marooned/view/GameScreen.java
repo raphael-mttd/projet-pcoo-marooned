@@ -14,7 +14,9 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import fr.uca.marooned.controller.DialogueController;
 import fr.uca.marooned.controller.EndingController;
 import fr.uca.marooned.controller.InteractionController;
+import fr.uca.marooned.controller.MonsterController;
 import fr.uca.marooned.controller.PlayerController;
+import fr.uca.marooned.controller.SpawnPatrolStrategy;
 import fr.uca.marooned.engine.exception.DataParsingException;
 import fr.uca.marooned.engine.exception.MapLoadingException;
 import fr.uca.marooned.engine.factory.EntityFactory;
@@ -59,6 +61,7 @@ public class GameScreen extends ScreenAdapter {
 	private DialogueController dialogues;
 	private InteractionController interactions;
 	private EndingController ending; // la scène de fin du jeu
+	private MonsterController monsters;
 	private Hud hud;
 	private ScreenFade fade; // le fondu au noir du départ
 	private Map<String, ItemDefinition> items; // le contenu de items.json
@@ -80,6 +83,7 @@ public class GameScreen extends ScreenAdapter {
 		dialogues = new DialogueController(loadDialogues(), dialogBox);
 		items = loadItems();
 		ending = new EndingController(dialogues);
+		monsters = new MonsterController();
 		worldRenderer = new WorldRenderer(ending);
 
 		visitedWorlds.clear();
@@ -110,6 +114,7 @@ public class GameScreen extends ScreenAdapter {
 		interactions = new InteractionController(world.getEntities(), items, dialogues);
 		collisionSystem = createCollisionSystem();
 		ending.enterMap(world.getEntities(), worldRenderer::getPath, collisionSystem);
+		monsters.enterMap(world.getEntities(), collisionSystem);
 		controller = new PlayerController(collisionSystem);
 		Gdx.input.setInputProcessor(controller);
 	}
@@ -151,9 +156,10 @@ public class GameScreen extends ScreenAdapter {
 		if (transition != null) {
 			direction = transition.getSide(); // Edward marche sur place pendant le défilement
 		} else if (!dialogues.isTalking() && !ending.isOnBoard()) {
-			// Edward reste immobile pendant une conversation et sur le bateau
+			// Edward et les monstres s'arrêtent pendant une conversation et sur le bateau
 			controller.update(player, delta);
 			direction = controller.getDirection();
+			monsters.update(player, delta);
 		}
 		if (ending.isVictory()) {
 			screens.showVictory();
@@ -167,7 +173,7 @@ public class GameScreen extends ScreenAdapter {
 		if (transition != null) {
 			transition.shiftCamera(camera);
 		}
-		worldRenderer.render(camera, player, direction, delta, true);
+		worldRenderer.render(camera, player, direction, delta, monsters.isPlayerVisible());
 		if (transition != null) {
 			transition.renderOldView();
 		}
@@ -268,11 +274,12 @@ public class GameScreen extends ScreenAdapter {
 		camera.update();
 	}
 
-	/** La fabrique de base, à laquelle on ajoute le type Tiled « Boat ». */
+	/** La fabrique de base, avec en plus le type Tiled « Boat » et la stratégie « patrol ». */
 	private EntityFactory createEntityFactory() {
 		EntityFactory factory = new EntityFactory();
 		factory.registerCreator("Boat", data -> new Boat(
 			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
+		factory.registerMoveStrategy("patrol", SpawnPatrolStrategy::new);
 		return factory;
 	}
 
