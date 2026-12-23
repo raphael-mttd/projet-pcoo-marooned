@@ -13,6 +13,9 @@ target/
 .project
 .classpath
 
+# Configuration personnelle d'agent IA
+GEMINI.md
+
 # Systèmes d'exploitation
 .DS_Store
 Thumbs.db

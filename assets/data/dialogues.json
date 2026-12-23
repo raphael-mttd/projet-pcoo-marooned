@@ -1,0 +1,49 @@
+{
+  "dialogues": {
+    "barnaby": {
+      "displayName": "Barnaby",
+      "title": "Vieux quartier-maître naufragé",
+      "sequences": [
+        {
+          "id": "intro",
+          "lines": [
+            "Holà, moussaillon ! Tu as survécu au récif du Diable, à ce que je vois.",
+            "Moi, c'est Barnaby. Voilà trois lunes que mon propre navire s'est brisé sur ces rochers.",
+            "Si tu veux quitter cette île maudite, il faudra remettre en état la vieille chaloupe échouée au sud."
+          ],
+          "nextSequenceId": "quest_briefing"
+        },
+        {
+          "id": "quest_briefing",
+          "lines": [
+            "Il nous manque les pièces du navire : des planches de coque, une voile rapiécée et un compas de navigation.",
+            "Prends garde aux crabes géants et aux squelettes qui rôdent près des ruines. Fouille la plage pour trouver un coutelas et quelques noix de coco !",
+            "On raconte que le vieux coffre du fortin renferme la voile, mais sa grille est fermée par une clé en os."
+          ],
+          "nextSequenceId": "quest_reminder"
+        },
+        {
+          "id": "quest_reminder",
+          "lines": [
+            "Alors, du nouveau sur ces pièces du navire ?",
+            "Cherche la clé en os près de la crique est si la porte du fortin te bloque le passage."
+          ],
+          "nextSequenceId": "quest_reminder"
+        },
+        {
+          "id": "quest_complete",
+          "requiredItems": [
+            "ship_plank",
+            "ship_sail",
+            "ship_compass"
+          ],
+          "lines": [
+            "Par les moustaches du Kraken, tu as réuni toutes les pièces du navire !",
+            "Hissons la voile avant la marée montante. Cap sur le large, camarade !"
+          ],
+          "nextSequenceId": "quest_complete"
+        }
+      ]
+    }
+  }
+}

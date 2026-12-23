@@ -1,0 +1,74 @@
+{
+  "items": [
+    {
+      "id": "coconut",
+      "name": "Noix de coco fraîche",
+      "category": "consumable",
+      "description": "Une noix de coco tombée d'un palmier. Son eau désaltère et restaure des points de vie.",
+      "stackable": true,
+      "maxStack": 10,
+      "properties": {
+        "healAmount": 25
+      }
+    },
+    {
+      "id": "bone_key",
+      "name": "Clé en os",
+      "category": "key",
+      "description": "Une vieille clé sculptée dans un os blanchi par le sel. Ouvre la porte de l'ancien fortin.",
+      "stackable": false,
+      "maxStack": 1,
+      "properties": {
+        "unlocks": "fort_gate"
+      }
+    },
+    {
+      "id": "cutlass",
+      "name": "Coutelas rouillé",
+      "category": "weapon",
+      "description": "Un sabre d'abordage ébréché mais toujours redoutable contre les créatures de l'île.",
+      "stackable": false,
+      "maxStack": 1,
+      "properties": {
+        "damageBonus": 15,
+        "range": 48.0
+      }
+    },
+    {
+      "id": "ship_plank",
+      "name": "Planches de coque",
+      "category": "ship_part",
+      "description": "Des planches de chêne récupérées sur l'épave, indispensables pour réparer la chaloupe.",
+      "stackable": true,
+      "maxStack": 5,
+      "properties": {
+        "repairStage": "hull",
+        "requiredForEscape": true
+      }
+    },
+    {
+      "id": "ship_sail",
+      "name": "Voile rapiécée",
+      "category": "ship_part",
+      "description": "Une grande toile de lin épaisse capable de capter les alizés pour quitter l'archipel.",
+      "stackable": false,
+      "maxStack": 1,
+      "properties": {
+        "repairStage": "rigging",
+        "requiredForEscape": true
+      }
+    },
+    {
+      "id": "ship_compass",
+      "name": "Compas de navigation",
+      "category": "ship_part",
+      "description": "Un compas en laiton encore fonctionnel pour tracer un cap hors des récifs maudits.",
+      "stackable": false,
+      "maxStack": 1,
+      "properties": {
+        "repairStage": "navigation",
+        "requiredForEscape": true
+      }
+    }
+  ]
+}
