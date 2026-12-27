@@ -20,10 +20,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -86,15 +83,19 @@ public class TiledMapParser {
     }
 
     /**
-     * Charge et analyse une carte Tiled ({@code .tmx}) à partir de son chemin.
+     * Charge et analyse une carte Tiled ({@code .tmx}) à partir de son chemin
+     * (ressource du classpath ou fichier local).
      *
      * @param filePath chemin du fichier {@code .tmx} à charger
      * @return le conteneur {@link GameWorldData} complet de la carte
-     * @throws MapLoadingException si le chemin est invalide, le fichier introuvable,
+     * @throws MapLoadingException si le chemin est vide, la ressource introuvable,
      *                             le XML mal formé ou si le contrat Tiled n'est pas respecté
      */
     public GameWorldData parse(String filePath) throws MapLoadingException {
-        return parse(toPath(filePath));
+        if (filePath == null || filePath.trim().isEmpty()) {
+            throw new MapLoadingException("Le chemin de la carte Tiled ne peut pas être vide.");
+        }
+        return parseFromSource(filePath, () -> ResourceStreamHelper.openStream(filePath));
     }
 
     /**
@@ -109,12 +110,17 @@ public class TiledMapParser {
         if (path == null) {
             throw new MapLoadingException("Le chemin de la carte Tiled ne peut pas être null.");
         }
+        return parseFromSource(path.toString(), () -> ResourceStreamHelper.openStream(path));
+    }
 
-        Document document = parseXmlDocument(path);
+    private GameWorldData parseFromSource(String sourceLabel,
+                                          ResourceStreamHelper.StreamSupplier streamSupplier)
+            throws MapLoadingException {
+        Document document = parseXmlDocument(sourceLabel, streamSupplier);
         Element mapElement = document.getDocumentElement();
         if (mapElement == null || !"map".equals(mapElement.getTagName())) {
             throw new MapLoadingException(
-                    "Élément racine '<map>' attendu dans la carte Tiled : " + path);
+                    "Élément racine '<map>' attendu dans la carte Tiled : " + sourceLabel);
         }
 
         MapMetadata metadata = extractMetadata(mapElement);
@@ -125,17 +131,17 @@ public class TiledMapParser {
 
         if (!tileLayers.containsKey(LAYER_GROUND)) {
             throw new MapLoadingException(
-                    "Calque de tuiles obligatoire '" + LAYER_GROUND + "' manquant dans " + path + ".");
+                    "Calque de tuiles obligatoire '" + LAYER_GROUND + "' manquant dans " + sourceLabel + ".");
         }
         Element collisionsLayer = objectGroups.get(LAYER_COLLISIONS);
         if (collisionsLayer == null) {
             throw new MapLoadingException(
-                    "Calque d'objets obligatoire '" + LAYER_COLLISIONS + "' manquant dans " + path + ".");
+                    "Calque d'objets obligatoire '" + LAYER_COLLISIONS + "' manquant dans " + sourceLabel + ".");
         }
         Element entitiesLayer = objectGroups.get(LAYER_ENTITIES);
         if (entitiesLayer == null) {
             throw new MapLoadingException(
-                    "Calque d'objets obligatoire '" + LAYER_ENTITIES + "' manquant dans " + path + ".");
+                    "Calque d'objets obligatoire '" + LAYER_ENTITIES + "' manquant dans " + sourceLabel + ".");
         }
 
         List<CollisionZone> collisionZones = extractCollisionZones(collisionsLayer, worldHeight);
@@ -180,26 +186,17 @@ public class TiledMapParser {
         return Collections.unmodifiableMap(converters);
     }
 
-    private Path toPath(String filePath) throws MapLoadingException {
-        if (filePath == null || filePath.trim().isEmpty()) {
-            throw new MapLoadingException("Le chemin de la carte Tiled ne peut pas être vide.");
-        }
-        try {
-            return Paths.get(filePath);
-        } catch (InvalidPathException e) {
-            throw new MapLoadingException("Chemin de carte Tiled invalide : " + filePath, e);
-        }
-    }
-
-    private Document parseXmlDocument(Path path) throws MapLoadingException {
-        try (InputStream inputStream = Files.newInputStream(path)) {
+    private Document parseXmlDocument(String sourceLabel,
+                                      ResourceStreamHelper.StreamSupplier streamSupplier)
+            throws MapLoadingException {
+        try (InputStream inputStream = streamSupplier.open()) {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
             DocumentBuilder builder = factory.newDocumentBuilder();
             return builder.parse(inputStream);
         } catch (IOException | SAXException | ParserConfigurationException e) {
             throw new MapLoadingException(
-                    "Impossible de charger ou analyser la carte Tiled : " + path, e);
+                    "Impossible de charger ou analyser la carte Tiled : " + sourceLabel, e);
         }
     }
 

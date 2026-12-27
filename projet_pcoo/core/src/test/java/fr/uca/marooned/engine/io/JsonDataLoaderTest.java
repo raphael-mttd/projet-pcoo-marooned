@@ -8,6 +8,8 @@ import org.junit.rules.TemporaryFolder;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
@@ -325,6 +327,40 @@ public class JsonDataLoaderTest {
     public void loadItems_nullOrBlankPath_throwsDataParsingException() {
         assertThrowsDataParsingException(() -> loader.loadItems((String) null));
         assertThrowsDataParsingException(() -> loader.loadItems("   "));
+    }
+
+    /**
+     * Vérifie le chargement prioritaire depuis le classpath du thread courant,
+     * avec normalisation des séparateurs et gestion avec ou sans préfixe {@code "assets/"}.
+     *
+     * @throws IOException          en cas d'erreur de création de la ressource temporaire
+     * @throws DataParsingException si le chargement échoue de manière inattendue
+     */
+    @Test
+    public void loadItems_fromContextClassLoader_resolvesWithOrWithoutAssetsPrefix()
+            throws IOException, DataParsingException {
+        File classpathRoot = tempFolder.newFolder("cp-assets");
+        File dataDir = new File(classpathRoot, "data");
+        assertTrue(dataDir.mkdirs());
+        File jsonFile = new File(dataDir, "cp-items.json");
+        String content = "{\"items\": [{\"id\": \"rum\", \"name\": \"Rhum\", \"category\": \"consumable\"}]}";
+        Files.write(jsonFile.toPath(), content.getBytes(StandardCharsets.UTF_8));
+
+        ClassLoader previousLoader = Thread.currentThread().getContextClassLoader();
+        try (URLClassLoader customLoader = new URLClassLoader(
+                new URL[] { classpathRoot.toURI().toURL() }, previousLoader)) {
+            Thread.currentThread().setContextClassLoader(customLoader);
+
+            Map<String, ItemDefinition> fromDirect = loader.loadItems("data/cp-items.json");
+            Map<String, ItemDefinition> fromAssetsPrefix = loader.loadItems("assets/data/cp-items.json");
+            Map<String, ItemDefinition> fromWindowsSlashes = loader.loadItems("/assets\\data\\cp-items.json");
+
+            assertTrue(fromDirect.containsKey("rum"));
+            assertTrue(fromAssetsPrefix.containsKey("rum"));
+            assertTrue(fromWindowsSlashes.containsKey("rum"));
+        } finally {
+            Thread.currentThread().setContextClassLoader(previousLoader);
+        }
     }
 
     private File writeTempFile(String fileName, String content) throws IOException {

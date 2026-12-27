@@ -26,7 +26,7 @@
           "id": "quest_reminder",
           "lines": [
             "Alors, du nouveau sur ces pièces du navire ?",
-            "Cherche la clé en os près de la crique est si la porte du fortin te bloque le passage."
+            "Cherche la clé en os près de la crique et si la porte du fortin te bloque le passage."
           ],
           "nextSequenceId": "quest_reminder"
         },

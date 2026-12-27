@@ -15,6 +15,8 @@ import org.xml.sax.SAXException;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
@@ -265,6 +267,45 @@ public class TiledMapParserTest {
     public void parse_nullOrBlankPath_throwsMapLoadingException() {
         assertThrowsMapLoadingException(() -> parser.parse((String) null));
         assertThrowsMapLoadingException(() -> parser.parse("   "));
+    }
+
+    /**
+     * Vérifie le chargement d'une carte {@code .tmx} depuis le classpath du thread courant
+     * avec ou sans préfixe {@code "assets/"} et normalisation des séparateurs.
+     *
+     * @throws IOException         en cas d'erreur de création du fichier temporaire
+     * @throws MapLoadingException si le chargement échoue de manière inattendue
+     */
+    @Test
+    public void parse_fromContextClassLoader_resolvesWithOrWithoutAssetsPrefix()
+            throws IOException, MapLoadingException {
+        File classpathRoot = tempFolder.newFolder("cp-tmx-root");
+        File mapsDir = new File(classpathRoot, "maps");
+        assertTrue(mapsDir.mkdirs());
+        File tmxFile = new File(mapsDir, "island.tmx");
+        String tmxContent = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                + "<map width=\"4\" height=\"3\" tilewidth=\"16\" tileheight=\"16\">\n"
+                + "  <layer id=\"1\" name=\"Ground\" width=\"4\" height=\"3\"/>\n"
+                + "  <objectgroup id=\"2\" name=\"Collisions\"/>\n"
+                + "  <objectgroup id=\"3\" name=\"Entities\"/>\n"
+                + "</map>\n";
+        Files.write(tmxFile.toPath(), tmxContent.getBytes(StandardCharsets.UTF_8));
+
+        ClassLoader previousLoader = Thread.currentThread().getContextClassLoader();
+        try (URLClassLoader customLoader = new URLClassLoader(
+                new URL[] { classpathRoot.toURI().toURL() }, previousLoader)) {
+            Thread.currentThread().setContextClassLoader(customLoader);
+
+            GameWorldData direct = parser.parse("maps/island.tmx");
+            GameWorldData withAssets = parser.parse("assets/maps/island.tmx");
+            GameWorldData withBackslashes = parser.parse("/assets\\maps\\island.tmx");
+
+            assertEquals(4, direct.getMetadata().getWidthInTiles());
+            assertEquals(3, withAssets.getMetadata().getHeightInTiles());
+            assertEquals(64, withBackslashes.getMetadata().getWorldWidthInPixels());
+        } finally {
+            Thread.currentThread().setContextClassLoader(previousLoader);
+        }
     }
 
     private File writeTempFile(String fileName, String content) throws IOException {

@@ -4,11 +4,10 @@ import fr.uca.marooned.engine.exception.DataParsingException;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -40,15 +39,17 @@ public class JsonDataLoader {
     }
 
     /**
-     * Charge et analyse les définitions d'objets depuis un fichier JSON.
+     * Charge et analyse les définitions d'objets depuis une ressource ou un fichier JSON.
      *
-     * @param filePath chemin du fichier JSON (ex. {@code "assets/data/items.json"})
+     * @param filePath chemin du fichier JSON (ex. {@code "data/items.json"} ou
+     *                 {@code "assets/data/items.json"})
      * @return une table non modifiable associant chaque identifiant d'objet à sa définition
-     * @throws DataParsingException si le chemin est invalide, le fichier introuvable,
+     * @throws DataParsingException si le chemin est vide, la ressource introuvable,
      *                              le JSON mal formé ou un champ requis manquant
      */
     public Map<String, ItemDefinition> loadItems(String filePath) throws DataParsingException {
-        return loadItems(toPath(filePath));
+        validatePathString(filePath);
+        return parseItems(filePath, () -> ResourceStreamHelper.openStream(filePath));
     }
 
     /**
@@ -60,10 +61,19 @@ public class JsonDataLoader {
      *                              ou un champ requis manquant
      */
     public Map<String, ItemDefinition> loadItems(Path path) throws DataParsingException {
-        Map<String, Object> root = parseJsonObjectFromFile(path);
+        if (path == null) {
+            throw new DataParsingException("Le chemin du fichier JSON ne peut pas être null.");
+        }
+        return parseItems(path.toString(), () -> ResourceStreamHelper.openStream(path));
+    }
+
+    private Map<String, ItemDefinition> parseItems(String sourceLabel,
+                                                   ResourceStreamHelper.StreamSupplier streamSupplier)
+            throws DataParsingException {
+        Map<String, Object> root = parseJsonObject(sourceLabel, streamSupplier);
         Object rawItems = root.get(KEY_ITEMS);
         if (rawItems == null) {
-            throw new DataParsingException("Champ requis '" + KEY_ITEMS + "' manquant dans " + path);
+            throw new DataParsingException("Champ requis '" + KEY_ITEMS + "' manquant dans " + sourceLabel);
         }
 
         List<Object> itemEntries = requireArray(rawItems, "le champ '" + KEY_ITEMS + "'");
@@ -83,15 +93,17 @@ public class JsonDataLoader {
     }
 
     /**
-     * Charge et analyse les dialogues de PNJ depuis un fichier JSON.
+     * Charge et analyse les dialogues de PNJ depuis une ressource ou un fichier JSON.
      *
-     * @param filePath chemin du fichier JSON (ex. {@code "assets/data/dialogues.json"})
+     * @param filePath chemin du fichier JSON (ex. {@code "data/dialogues.json"} ou
+     *                 {@code "assets/data/dialogues.json"})
      * @return une table non modifiable associant chaque {@code npcId} à ses dialogues
-     * @throws DataParsingException si le chemin est invalide, le fichier introuvable,
+     * @throws DataParsingException si le chemin est vide, la ressource introuvable,
      *                              le JSON mal formé ou un champ requis manquant
      */
     public Map<String, NpcDialogue> loadDialogues(String filePath) throws DataParsingException {
-        return loadDialogues(toPath(filePath));
+        validatePathString(filePath);
+        return parseDialogues(filePath, () -> ResourceStreamHelper.openStream(filePath));
     }
 
     /**
@@ -103,10 +115,19 @@ public class JsonDataLoader {
      *                              ou un champ requis manquant
      */
     public Map<String, NpcDialogue> loadDialogues(Path path) throws DataParsingException {
-        Map<String, Object> root = parseJsonObjectFromFile(path);
+        if (path == null) {
+            throw new DataParsingException("Le chemin du fichier JSON ne peut pas être null.");
+        }
+        return parseDialogues(path.toString(), () -> ResourceStreamHelper.openStream(path));
+    }
+
+    private Map<String, NpcDialogue> parseDialogues(String sourceLabel,
+                                                    ResourceStreamHelper.StreamSupplier streamSupplier)
+            throws DataParsingException {
+        Map<String, Object> root = parseJsonObject(sourceLabel, streamSupplier);
         Object rawDialogues = root.get(KEY_DIALOGUES);
         if (rawDialogues == null) {
-            throw new DataParsingException("Champ requis '" + KEY_DIALOGUES + "' manquant dans " + path);
+            throw new DataParsingException("Champ requis '" + KEY_DIALOGUES + "' manquant dans " + sourceLabel);
         }
 
         Map<String, Object> dialogueEntries = requireObject(rawDialogues, "le champ '" + KEY_DIALOGUES + "'");
@@ -188,28 +209,26 @@ public class JsonDataLoader {
         return new DialogueSequence(id, lines, nextSequenceId, requiredItems);
     }
 
-    private Path toPath(String filePath) throws DataParsingException {
+    private void validatePathString(String filePath) throws DataParsingException {
         if (filePath == null || filePath.trim().isEmpty()) {
             throw new DataParsingException("Le chemin du fichier JSON ne peut pas être vide.");
         }
-        try {
-            return Paths.get(filePath);
-        } catch (InvalidPathException e) {
-            throw new DataParsingException("Chemin de fichier JSON invalide : " + filePath, e);
-        }
     }
 
-    private Map<String, Object> parseJsonObjectFromFile(Path path) throws DataParsingException {
-        String content = readFileContent(path);
+    private Map<String, Object> parseJsonObject(String sourceLabel,
+                                                ResourceStreamHelper.StreamSupplier streamSupplier)
+            throws DataParsingException {
+        String content = readStreamContent(sourceLabel, streamSupplier);
         Object parsed = SimpleJsonParser.parse(content);
-        return requireObject(parsed, "la racine du fichier " + path);
+        return requireObject(parsed, "la racine du fichier " + sourceLabel);
     }
 
-    private String readFileContent(Path path) throws DataParsingException {
-        if (path == null) {
-            throw new DataParsingException("Le chemin du fichier JSON ne peut pas être null.");
-        }
-        try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+    private String readStreamContent(String sourceLabel,
+                                     ResourceStreamHelper.StreamSupplier streamSupplier)
+            throws DataParsingException {
+        try (InputStream inputStream = streamSupplier.open();
+             BufferedReader reader = new BufferedReader(
+                     new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             StringBuilder content = new StringBuilder();
             char[] buffer = new char[4096];
             int charsRead;
@@ -218,7 +237,7 @@ public class JsonDataLoader {
             }
             return content.toString();
         } catch (IOException e) {
-            throw new DataParsingException("Impossible de lire le fichier JSON : " + path, e);
+            throw new DataParsingException("Impossible de lire le fichier JSON : " + sourceLabel, e);
         }
     }
 
