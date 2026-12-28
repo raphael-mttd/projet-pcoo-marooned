@@ -82,7 +82,7 @@ public class EntityRenderer implements Disposable {
         /** Dessine un monstre, avec sprites/type.png : deux images côte à côte, alternées quand il avance.
          * Il est teinté en rouge quand il vient d'être touché. */
         public void drawMonster(Monster monster, boolean hurt, Matrix4 projection) {
-                int step = (int) ((monster.getX() + monster.getY()) / STEP_LENGTH) % 2;
+                int step = ((int) (monster.getX() / STEP_LENGTH) + (int) (monster.getY() / STEP_LENGTH)) % 2;
                 TextureRegion frame = new TextureRegion(spriteOf(monster.getMonsterType()),
                                 step * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE);
                 batch.setColor(hurt ? Color.SCARLET : Color.WHITE);
@@ -102,10 +102,15 @@ public class EntityRenderer implements Disposable {
                 batch.end();
         }
 
-        /** Dessine les dégâts en blanc au centre du monstre, un peu décalés du côté touché. */
+        /** Dessine les dégâts en blanc au centre du monstre, un peu décalés du côté touché.
+         * Un coup sans effet donne un « 0 » gris au-dessus de sa tête. */
         public void drawDamage(Monster monster, int damage, Vector2 side, float progress, Matrix4 projection) {
-                drawNumber("-" + damage, Color.WHITE,
-                                monster.getX() + monster.getWidth() / 2 + side.x * NUMBER_SHIFT,
+                float x = monster.getX() + monster.getWidth() / 2;
+                if (damage == 0) {
+                        drawNumber("0", Color.LIGHT_GRAY, x, monster.getY() + FRAME_SIZE + 4, progress, projection);
+                        return;
+                }
+                drawNumber("-" + damage, Color.WHITE, x + side.x * NUMBER_SHIFT,
                                 monster.getY() - 2 + FRAME_SIZE / 2f + side.y * NUMBER_SHIFT, progress, projection);
         }
 

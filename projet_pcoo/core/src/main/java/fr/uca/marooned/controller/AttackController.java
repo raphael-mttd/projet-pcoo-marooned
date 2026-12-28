@@ -6,6 +6,7 @@ import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.Player;
 
 import java.util.List;
+import java.util.Set;
 
 /** Gère les coups d'Edward : choisit le monstre visé et limite la cadence. */
 public class AttackController {
@@ -15,17 +16,21 @@ public class AttackController {
     private static final float BLINK = 0.1f; // durée d'un clignotement
     private static final float NUMBER = 0.8f; // durée d'affichage du nombre de dégâts
 
+    private static final Set<String> CUTLASS_ONLY = Set.of("skeleton"); // monstres insensibles aux poings
+
     private final Vector2 aim = new Vector2(0, -1); // direction du coup, de longueur 1
     private List<Entity> entities = List.of(); // tout ce qu'il y a sur la carte
-    private Monster hurtMonster; // le dernier monstre touché, ou null
+    private Monster struckMonster; // le dernier monstre atteint, même sans dégâts, ou null
+    private Monster hurtMonster; // le dernier monstre blessé, ou null
     private Monster newHit; // le monstre touché à cette image, ou null
     private final Vector2 hitSide = new Vector2(); // côté du monstre qui a été touché, de longueur 1
-    private int lastDamage; // dégâts du dernier coup réussi
+    private int lastDamage; // dégâts du dernier coup qui a atteint un monstre
     private float sinceAttack = COOLDOWN; // temps écoulé depuis le dernier coup
 
     /** À appeler à chaque changement de carte. */
     public void enterMap(List<Entity> entities) {
         this.entities = entities;
+        this.struckMonster = null;
         this.hurtMonster = null;
         this.newHit = null;
         this.sinceAttack = COOLDOWN;
@@ -61,10 +66,10 @@ public class AttackController {
 
     /** Monstre au-dessus duquel afficher les dégâts, ou null. */
     public Monster getDamagedMonster() {
-        return sinceAttack < NUMBER ? hurtMonster : null;
+        return sinceAttack < NUMBER ? struckMonster : null;
     }
 
-    /** Dégâts du dernier coup réussi. */
+    /** Dégâts du dernier coup qui a atteint un monstre : 0 s'il ne craint pas les poings. */
     public int getLastDamage() {
         return lastDamage;
     }
@@ -92,19 +97,40 @@ public class AttackController {
     /** Le modèle vérifie la portée et calcule les dégâts ; un coup dans le vide compte aussi. */
     private void strike(Player player) {
         sinceAttack = 0;
+        struckMonster = null;
         hurtMonster = null;
         Monster target = findNearest(player);
-        int damage = target == null ? 0 : player.attack(target);
+        if (target == null) {
+            return;
+        }
+        if (resists(target, player)) {
+            if (centerOf(player).dst(centerOf(target)) <= player.getAttackRange()) {
+                struck(player, target, 0); // atteint, mais ni blessé ni repoussé
+            }
+            return;
+        }
+        int damage = player.attack(target);
         if (damage > 0) {
-            lastDamage = damage;
+            struck(player, target, damage);
             hurtMonster = target;
             newHit = target;
-            Vector2 toTarget = centerOf(target).sub(centerOf(player));
-            if (!toTarget.isZero()) {
-                aim.set(toTarget).nor();
-            }
-            hitSide.set(aim).scl(-1); // à l'opposé du coup, et fixe même si Edward se tourne ensuite
         }
+    }
+
+    /** Vrai si ce monstre ne craint que le coutelas et qu'Edward ne l'a pas. */
+    private boolean resists(Monster monster, Player player) {
+        return CUTLASS_ONLY.contains(monster.getMonsterType()) && !player.hasItem(Player.CUTLASS_ITEM_ID);
+    }
+
+    /** Retient le coup pour l'afficher, et le tourne vers le monstre atteint. */
+    private void struck(Player player, Monster target, int damage) {
+        struckMonster = target;
+        lastDamage = damage;
+        Vector2 toTarget = centerOf(target).sub(centerOf(player));
+        if (!toTarget.isZero()) {
+            aim.set(toTarget).nor();
+        }
+        hitSide.set(aim).scl(-1); // à l'opposé du coup, et fixe même si Edward se tourne ensuite
     }
 
     /** Le monstre vivant le plus proche d'Edward, ou null. */

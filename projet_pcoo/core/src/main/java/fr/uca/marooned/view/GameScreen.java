@@ -30,6 +30,7 @@ import fr.uca.marooned.engine.world.CollisionZone;
 import fr.uca.marooned.engine.world.GameWorldData;
 import fr.uca.marooned.engine.world.PlayerSpawn;
 import fr.uca.marooned.model.Boat;
+import fr.uca.marooned.model.ChaseMoveStrategy;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Monster;
@@ -121,7 +122,7 @@ public class GameScreen extends ScreenAdapter {
 		interactions = new InteractionController(world.getEntities(), items, dialogues);
 		collisionSystem = createCollisionSystem();
 		ending.enterMap(world.getEntities(), worldRenderer::getPath, collisionSystem);
-		monsters.enterMap(world.getEntities(), collisionSystem);
+		monsters.enterMap(world.getEntities(), collisionSystem, player);
 		attacks.enterMap(world.getEntities());
 		controller = new PlayerController(collisionSystem);
 		Gdx.input.setInputProcessor(controller);
@@ -305,12 +306,14 @@ public class GameScreen extends ScreenAdapter {
 		camera.update();
 	}
 
-	/** La fabrique de base, avec en plus le type Tiled « Boat » et la stratégie « patrol ». */
+	/** La fabrique de base, avec en plus le type Tiled « Boat » et les stratégies « patrol » et « chase ». */
 	private EntityFactory createEntityFactory() {
 		EntityFactory factory = new EntityFactory();
 		factory.registerCreator("Boat", data -> new Boat(
 			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
 		factory.registerMoveStrategy("patrol", SpawnPatrolStrategy::new);
+		// Sans cible au départ : MonsterController lui donne Edward
+		factory.registerMoveStrategy("chase", () -> new ChaseMoveStrategy(0));
 		return factory;
 	}
 

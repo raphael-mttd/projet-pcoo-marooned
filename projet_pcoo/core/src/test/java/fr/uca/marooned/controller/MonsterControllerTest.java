@@ -2,6 +2,7 @@ package fr.uca.marooned.controller;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import fr.uca.marooned.model.ChaseMoveStrategy;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.physics.CollisionSystem;
@@ -108,8 +109,42 @@ public class MonsterControllerTest {
         assertEquals(250 + shift, range[1], 0.05f);
     }
 
+    @Test
+    public void skeletonChasesEdwardWhenHeIsNear() {
+        Monster skeleton = enterMapWithSkeleton();
+        player.setPosition(260, 200); // à 60 pixels
+        run(30); // une demi-seconde à 60 pixels par seconde
+        assertEquals(230, skeleton.getX(), 0.01f);
+        run(60);
+        assertEquals(80, player.getHp()); // il l'a rattrapé
+    }
+
+    @Test
+    public void skeletonIgnoresEdwardFarAway() {
+        Monster skeleton = enterMapWithSkeleton();
+        player.setPosition(320, 200); // à 120 pixels, il ne voit qu'à 100
+        run(60);
+        assertEquals(200, skeleton.getX(), 0);
+    }
+
+    @Test
+    public void wallStopsTheSkeleton() {
+        Monster skeleton = enterMapWithSkeleton(new Rectangle(235, 100, 10, 200));
+        player.setPosition(260, 200);
+        run(120);
+        assertEquals(220, skeleton.getX(), 0.01f); // il fait 15 de large
+        assertEquals(100, player.getHp());
+    }
+
+    private Monster enterMapWithSkeleton(Rectangle... walls) {
+        Monster skeleton = new Monster("s1", "skeleton", 200, 200, 15, 24, 50, 60, 20, new ChaseMoveStrategy(0));
+        skeleton.setAggroRadius(100);
+        monsters.enterMap(List.of(skeleton), new CollisionSystem(List.of(walls), 400, 400), player);
+        return skeleton;
+    }
+
     private void enterMapWithWalls(Rectangle... walls) {
-        monsters.enterMap(List.of(crab), new CollisionSystem(List.of(walls), 400, 400));
+        monsters.enterMap(List.of(crab), new CollisionSystem(List.of(walls), 400, 400), player);
     }
 
     private void run(int frames) {

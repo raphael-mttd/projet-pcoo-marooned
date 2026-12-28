@@ -2,6 +2,7 @@ package fr.uca.marooned.controller;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import fr.uca.marooned.model.ChaseMoveStrategy;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.Player;
@@ -23,11 +24,17 @@ public class MonsterController {
     private final Vector2 pushDirection = new Vector2(); // de longueur 1
     private float pushTime; // temps de recul restant
 
-    /** À appeler à chaque changement de carte. */
-    public void enterMap(List<Entity> entities, CollisionSystem collisions) {
+    /** À appeler à chaque changement de carte. Les monstres qui poursuivent prennent Edward pour cible. */
+    public void enterMap(List<Entity> entities, CollisionSystem collisions, Player player) {
         this.entities = entities;
         this.collisions = collisions;
         this.pushed = null;
+        for (Entity entity : entities) {
+            if (entity instanceof Monster monster && monster.getMoveStrategy() instanceof ChaseMoveStrategy) {
+                // La fabrique ne connaît ni Edward ni la distance de repérage réglée dans Tiled
+                monster.setMoveStrategy(new ChaseMoveStrategy(player, monster.getAggroRadius()));
+            }
+        }
     }
 
     /** Fait reculer un monstre dans cette direction, pendant les prochaines images. */

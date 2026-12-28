@@ -118,6 +118,40 @@ public class AttackControllerTest {
     }
 
     @Test
+    public void fistsDoNothingToASkeleton() {
+        Monster skeleton = enterMapWithSkeleton(70);
+        strike();
+        assertEquals(50, skeleton.getHp());
+        assertSame(skeleton, attacks.getDamagedMonster()); // affiche « 0 »
+        assertEquals(0, attacks.getLastDamage());
+        assertFalse(attacks.isHurt(skeleton)); // ni rouge...
+        assertNull(attacks.consumeHit()); // ...ni recul
+    }
+
+    @Test
+    public void cutlassHurtsASkeleton() {
+        Monster skeleton = enterMapWithSkeleton(70);
+        player.addItem(Player.CUTLASS_ITEM_ID, 1);
+        strike();
+        assertEquals(50 - player.getAttackDamage(), skeleton.getHp());
+        assertTrue(attacks.isHurt(skeleton));
+        assertSame(skeleton, attacks.consumeHit());
+    }
+
+    @Test
+    public void skeletonOutOfReachShowsNothing() {
+        enterMapWithSkeleton(180); // à 80 pixels
+        strike();
+        assertNull(attacks.getDamagedMonster());
+    }
+
+    private Monster enterMapWithSkeleton(float x) {
+        Monster skeleton = new Monster("s1", "skeleton", x, 100, 20, 20, 50, 0, 20, null);
+        attacks.enterMap(List.of(skeleton));
+        return skeleton;
+    }
+
+    @Test
     public void missedStrikeShowsNoDamage() {
         strike();
         player.setPosition(300, 100); // hors de portée
