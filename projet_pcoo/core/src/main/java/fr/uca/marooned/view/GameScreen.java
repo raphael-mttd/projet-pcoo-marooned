@@ -31,6 +31,7 @@ import fr.uca.marooned.engine.world.PlayerSpawn;
 import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
+import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.model.Portal;
@@ -165,6 +166,10 @@ public class GameScreen extends ScreenAdapter {
 			controller.update(player, delta);
 			direction = controller.getDirection();
 			attacks.update(player, direction, attack, delta);
+			Monster hit = attacks.consumeHit();
+			if (hit != null) {
+				monsters.push(hit, attacks.getAim());
+			}
 			monsters.update(player, delta);
 		} else {
 			attacks.update(player, Vector2.Zero, false, delta); // termine le coup en cours, sans en donner d'autre

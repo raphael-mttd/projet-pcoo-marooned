@@ -17,12 +17,14 @@ public class AttackController {
     private final Vector2 aim = new Vector2(0, -1); // direction du coup, de longueur 1
     private List<Entity> entities = List.of(); // tout ce qu'il y a sur la carte
     private Monster hurtMonster; // le dernier monstre touché, ou null
+    private Monster newHit; // le monstre touché à cette image, ou null
     private float sinceAttack = COOLDOWN; // temps écoulé depuis le dernier coup
 
     /** À appeler à chaque changement de carte. */
     public void enterMap(List<Entity> entities) {
         this.entities = entities;
         this.hurtMonster = null;
+        this.newHit = null;
         this.sinceAttack = COOLDOWN;
     }
 
@@ -35,6 +37,13 @@ public class AttackController {
         if (requested && sinceAttack >= COOLDOWN) {
             strike(player);
         }
+    }
+
+    /** Monstre qui vient d'être touché, ou null. Donné une seule fois par coup, pour le faire reculer. */
+    public Monster consumeHit() {
+        Monster hit = newHit;
+        newHit = null;
+        return hit;
     }
 
     /** Vrai juste après un coup, le temps de le dessiner. */
@@ -64,6 +73,7 @@ public class AttackController {
         Monster target = findNearest(player);
         if (target != null && player.attack(target) > 0) {
             hurtMonster = target;
+            newHit = target;
             Vector2 toTarget = centerOf(target).sub(centerOf(player));
             if (!toTarget.isZero()) {
                 aim.set(toTarget).nor();

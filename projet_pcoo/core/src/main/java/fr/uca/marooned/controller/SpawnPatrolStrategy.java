@@ -26,6 +26,14 @@ public class SpawnPatrolStrategy implements MoveStrategy {
         expectedX = entity.getX();
     }
 
+    /** Déplace la zone avec le monstre quand il est poussé, sinon il croirait avoir touché un mur. */
+    public void moveZone(float dx) {
+        if (patrol != null) {
+            setZone(minX + dx, maxX + dx);
+            expectedX += dx;
+        }
+    }
+
     private void setZone(float minX, float maxX) {
         this.minX = minX;
         this.maxX = maxX;

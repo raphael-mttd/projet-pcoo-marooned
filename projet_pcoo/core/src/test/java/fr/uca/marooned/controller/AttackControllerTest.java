@@ -8,6 +8,8 @@ import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 public class AttackControllerTest {
@@ -60,6 +62,18 @@ public class AttackControllerTest {
         assertFalse(attacks.isHurt(near));
         strike();
         assertEquals(20, far.getHp());
+    }
+
+    @Test
+    public void hitMonsterIsGivenOnlyOnce() {
+        assertNull(attacks.consumeHit());
+        strike();
+        assertSame(near, attacks.consumeHit());
+        assertNull(attacks.consumeHit());
+        player.setPosition(300, 100); // hors de portée
+        run(30);
+        strike();
+        assertNull(attacks.consumeHit());
     }
 
     @Test

@@ -1,6 +1,7 @@
 package fr.uca.marooned.controller;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.physics.CollisionSystem;
@@ -64,6 +65,47 @@ public class MonsterControllerTest {
         run(60);
         assertEquals(200, crab.getX(), 0);
         assertEquals(100, player.getHp());
+    }
+
+    @Test
+    public void pushedCrabSlidesBackThenStops() {
+        crab.setSpeed(0);
+        monsters.push(crab, new Vector2(-1, 0));
+        run(3); // la moitié du recul
+        assertEquals(192, crab.getX(), 0.01f);
+        run(30);
+        assertEquals(184, crab.getX(), 0.01f); // 16 pixels en tout
+        assertEquals(200, crab.getY(), 0.01f);
+    }
+
+    @Test
+    public void lastStrikePushesTheCrabWithoutHurting() {
+        crab.takeDamage(30);
+        player.setPosition(190, 200); // sur le trajet du recul
+        monsters.push(crab, new Vector2(-1, 0));
+        run(60);
+        assertEquals(184, crab.getX(), 0.01f); // il a reculé, puis ne bouge plus
+        assertEquals(100, player.getHp());
+    }
+
+    @Test
+    public void wallStopsPushedCrab() {
+        enterMapWithWalls(new Rectangle(170, 180, 20, 60)); // à 10 pixels à gauche du crabe
+        crab.setSpeed(0);
+        monsters.push(crab, new Vector2(-1, 0));
+        run(30);
+        assertEquals(190, crab.getX(), 0.01f);
+    }
+
+    @Test
+    public void patrolZoneFollowsPushedCrab() {
+        run(10);
+        monsters.push(crab, new Vector2(1, 1)); // en diagonale
+        run(10);
+        float[] range = patrolRange();
+        float shift = (float) (16 / Math.sqrt(2));
+        assertEquals(150 + shift, range[0], 0.05f); // toujours 100 pixels de large
+        assertEquals(250 + shift, range[1], 0.05f);
     }
 
     private void enterMapWithWalls(Rectangle... walls) {
