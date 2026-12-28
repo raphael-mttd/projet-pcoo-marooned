@@ -133,7 +133,7 @@
    </properties>
   </object>
   <object id="57" type="Boat" x="156" y="352" width="64" height="32"/>
-  <object id="64" type="Monster" x="260" y="312" width="24" height="16">
+  <object id="64" type="Monster" x="264" y="308" width="16" height="24">
    <properties>
     <property name="damage" type="int" value="15"/>
     <property name="hp" type="int" value="30"/>

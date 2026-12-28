@@ -126,8 +126,24 @@ public class PlayerControllerTest {
     }
 
     @Test
+    public void pauseIsConsumedOnlyOnce() {
+        assertFalse(controller.consumePause());
+        assertTrue(controller.keyDown(Keys.ESCAPE));
+        assertTrue(controller.consumePause());
+        assertFalse(controller.consumePause());
+    }
+
+    @Test
+    public void helpIsConsumedOnlyOnce() {
+        assertFalse(controller.consumeHelp());
+        assertTrue(controller.keyDown(Keys.G));
+        assertTrue(controller.consumeHelp());
+        assertFalse(controller.consumeHelp());
+    }
+
+    @Test
     public void otherKeysDoNotInteract() {
-        assertFalse(controller.keyDown(Keys.G));
+        assertFalse(controller.keyDown(Keys.H));
         assertFalse(controller.consumeInteract());
     }
 

@@ -11,6 +11,7 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
+import fr.uca.marooned.controller.SpawnPatrolStrategy;
 import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.Door;
@@ -29,6 +30,8 @@ public class EntityRenderer implements Disposable {
         private static final int STRIKE_SIZE = 48; // taille de l'image d'un coup
         private static final int STRIKE_DISTANCE = 22; // le bout du coup arrive à 36 pixels du centre d'Edward
         private static final int NUMBER_RISE = 14; // de combien monte le nombre de dégâts, en pixels
+        private static final String CRAB = "giant_crab"; // marche toujours de côté
+        private static final float CRAB_CENTER = 12.5f; // milieu du crabe dans son image, à partir du bas
         private static final int FLAME_FRAMES = 3; // images de la flamme, côte à côte
         private static final float FLAME_DURATION = 0.15f; // durée d'une image de la flamme, en secondes
         private static final Color HEALED = new Color(0.45f, 1, 0.45f, 1); // teinte d'Edward après un soin
@@ -90,8 +93,29 @@ public class EntityRenderer implements Disposable {
                 TextureRegion frame = new TextureRegion(spriteOf(monster.getMonsterType()),
                                 step * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE);
                 batch.setColor(hurt ? Color.SCARLET : Color.WHITE);
-                drawWalking(monster, frame, projection);
+                if (isTurnedCrab(monster)) {
+                        drawTurned(monster, frame, projection);
+                } else {
+                        drawWalking(monster, frame, projection);
+                }
                 batch.setColor(Color.WHITE);
+        }
+
+        /** Un crabe marche de côté : s'il va de haut en bas, son corps doit être tourné. */
+        private boolean isTurnedCrab(Monster monster) {
+                return CRAB.equals(monster.getMonsterType())
+                                && monster.getMoveStrategy() instanceof SpawnPatrolStrategy patrol && patrol.isVertical();
+        }
+
+        /** Image tournée d'un quart de tour, le haut vers la droite, centrée sur la boîte de collision. */
+        private void drawTurned(Entity entity, TextureRegion frame, Matrix4 projection) {
+                float half = FRAME_SIZE / 2f;
+                batch.setProjectionMatrix(projection);
+                batch.begin();
+                batch.draw(frame, entity.getX() + entity.getWidth() / 2 - CRAB_CENTER,
+                                entity.getY() + entity.getHeight() / 2 - half,
+                                half, half, FRAME_SIZE, FRAME_SIZE, 1, 1, -90);
+                batch.end();
         }
 
         /** Dessine le coup d'Edward, de poing ou de coutelas : l'image, tournée vers la droite, pivote vers la cible. */

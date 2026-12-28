@@ -19,6 +19,7 @@ import fr.uca.marooned.controller.GameState;
 import fr.uca.marooned.controller.HealController;
 import fr.uca.marooned.controller.InteractionController;
 import fr.uca.marooned.controller.MonsterController;
+import fr.uca.marooned.controller.PauseController;
 import fr.uca.marooned.controller.PlayerController;
 import fr.uca.marooned.controller.SpawnPatrolStrategy;
 import fr.uca.marooned.controller.WorldState;
@@ -44,6 +45,8 @@ import fr.uca.marooned.model.Portal;
 import fr.uca.marooned.physics.CollisionSystem;
 import fr.uca.marooned.ui.DialogBox;
 import fr.uca.marooned.ui.Hud;
+import fr.uca.marooned.ui.KeyHelp;
+import fr.uca.marooned.ui.PauseMenu;
 import fr.uca.marooned.ui.ScreenFade;
 import fr.uca.marooned.ui.ScreenManager;
 import java.util.ArrayList;
@@ -56,6 +59,7 @@ public class GameScreen extends ScreenAdapter {
 
 	private static final float VIEW_WIDTH = 640;
 	private static final float VIEW_HEIGHT = 480;
+	private static final float PAUSE_DARKNESS = 0.75f; // assombrit le jeu derrière le menu pause
 	private static final String MAP_PATH = "maps/test.tmx";
 
 	private OrthographicCamera camera;
@@ -73,6 +77,9 @@ public class GameScreen extends ScreenAdapter {
 	private AttackController attacks; // les coups d'Edward
 	private HealController heal; // les noix de coco mangées
 	private String mapPath; // la carte affichée
+	private PauseController pause; // les choix du menu pause
+	private PauseMenu pauseMenu; // dessine le menu pause
+	private KeyHelp keyHelp; // l'aide aux touches, en bas à droite
 	private Hud hud;
 	private ScreenFade fade; // dessine le voile noir
 	private FadeController spawnFade; // le fondu quand Edward apparaît ou meurt
@@ -94,6 +101,9 @@ public class GameScreen extends ScreenAdapter {
 		dialogBox = new DialogBox();
 		fade = new ScreenFade();
 		spawnFade = new FadeController();
+		pause = new PauseController();
+		pauseMenu = new PauseMenu();
+		keyHelp = new KeyHelp();
 		dialogues = new DialogueController(loadDialogues(), dialogBox);
 		items = loadItems();
 		hud = new Hud(items);
@@ -193,6 +203,14 @@ public class GameScreen extends ScreenAdapter {
 
 	@Override
 	public void render(float delta) {
+		if (player.isAlive() && controller.consumePause()) {
+			pause.open();
+			Gdx.input.setInputProcessor(pause); // le clavier commande le menu, plus Edward
+		}
+		if (pause.isOpen()) {
+			renderPause();
+			return;
+		}
 		spawnFade.update(delta);
 		if (spawnFade.isFadeOutFinished()) {
 			screens.showGameOver();
@@ -210,11 +228,31 @@ public class GameScreen extends ScreenAdapter {
 		draw(direction, delta);
 	}
 
+	/** Le jeu figé, assombri, avec le menu par-dessus. Puis applique le choix du joueur, s'il en a validé un. */
+	private void renderPause() {
+		draw(Vector2.Zero, 0); // delta nul : aucune animation n'avance
+		fade.render(PAUSE_DARKNESS);
+		pauseMenu.render(pause.getSelected());
+
+		PauseController.Choice choice = pause.consumeChoice();
+		if (choice == PauseController.Choice.RESUME) {
+			pause.close();
+			Gdx.input.setInputProcessor(controller);
+		} else if (choice == PauseController.Choice.RESTART) {
+			screens.startGame();
+		} else if (choice == PauseController.Choice.QUIT) {
+			screens.showMenu();
+		}
+	}
+
 	/** Fait avancer la partie d'une image, et renvoie la direction dans laquelle marche Edward. */
 	private Vector2 updateGame(float delta) {
 		boolean interact = controller.consumeInteract();
 		boolean attack = controller.consumeAttack();
 		boolean eat = controller.consumeHeal();
+		if (controller.consumeHelp()) {
+			keyHelp.toggle();
+		}
 		heal.update(delta);
 		if (controller.consumeRefuse()) {
 			dialogues.refuse(); // sans effet s'il n'y a pas de question
@@ -272,6 +310,9 @@ public class GameScreen extends ScreenAdapter {
 		}
 		hud.render(player, delta);
 		dialogBox.render();
+		if (player.isAlive() && !dialogues.isTalking() && !ending.isOnBoard() && !pause.isOpen()) {
+			keyHelp.render(); // cachée pendant un dialogue, qui prend la même place
+		}
 		String prompt = interactions.getPrompt();
 		if (prompt != null && player.isAlive()) {
 			dialogBox.renderPrompt(prompt);
@@ -350,6 +391,8 @@ public class GameScreen extends ScreenAdapter {
 			dialogBox.dispose();
 			hud.dispose();
 			fade.dispose();
+			pauseMenu.dispose();
+			keyHelp.dispose();
 			if (transition != null) {
 				transition.dispose();
 				transition = null;
