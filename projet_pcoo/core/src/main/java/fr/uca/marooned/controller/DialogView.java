@@ -7,6 +7,9 @@ public interface DialogView {
     /** Affiche la première réplique. */
     void open(String speaker, List<String> lines);
 
+    /** Affiche une question, avec les touches pour accepter ou refuser. */
+    void ask(String speaker, String question);
+
     /** Réplique suivante, ou fermeture après la dernière. */
     void advance();
 

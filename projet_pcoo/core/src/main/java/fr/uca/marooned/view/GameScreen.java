@@ -142,6 +142,9 @@ public class GameScreen extends ScreenAdapter {
 	public void render(float delta) {
 		boolean interact = controller.consumeInteract();
 		boolean attack = controller.consumeAttack();
+		if (controller.consumeRefuse()) {
+			dialogues.refuse(); // sans effet s'il n'y a pas de question
+		}
 		if (transition != null) {
 			updateTransition(delta);
 		} else {

@@ -16,6 +16,11 @@ class FakeDialogView implements DialogView {
     }
 
     @Override
+    public void ask(String speaker, String question) {
+        open(speaker, List.of(question));
+    }
+
+    @Override
     public void advance() {
         if (isOpen() && ++index >= lines.size()) {
             lines = null;

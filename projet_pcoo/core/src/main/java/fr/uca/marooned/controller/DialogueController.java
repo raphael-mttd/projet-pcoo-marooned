@@ -17,6 +17,8 @@ public class DialogueController {
     private final Map<String, String> progress = new HashMap<>();
 	private static final String ENDING_ID = "quest_complete"; // séquence qui termine le jeu
 	private boolean endingPlayed; // la séquence de fin a été ouverte
+	private Runnable onAccept; // ce que fait le oui, ou null s'il n'y a pas de question
+	private Runnable onRefuse; // ce que fait le non
 
     public DialogueController(Map<String, NpcDialogue> dialogues, DialogView box) {
         this.dialogues = dialogues;
@@ -27,9 +29,40 @@ public class DialogueController {
         return box.isOpen();
     }
 
-    /** Réplique suivante, ou fermeture après la dernière. */
+    /** Réplique suivante, ou fermeture après la dernière. Devant une question, c'est un oui. */
     public void advance() {
+        if (onAccept != null) {
+            answer(onAccept);
+        } else {
+            box.advance();
+        }
+    }
+
+    /** Répond non à la question en cours. Sans question, ne fait rien. */
+    public void refuse() {
+        if (onRefuse != null) {
+            answer(onRefuse);
+        }
+    }
+
+    /** Pose une question, et retient ce qu'il faudra faire selon la réponse. */
+    public void ask(String speaker, String question, Runnable onAccept, Runnable onRefuse) {
+        this.onAccept = onAccept;
+        this.onRefuse = onRefuse;
+        box.ask(speaker, question);
+    }
+
+    /** Ferme la question avant d'agir, car la réponse peut ouvrir un autre texte. */
+    private void answer(Runnable action) {
+        onAccept = null;
+        onRefuse = null;
         box.advance();
+        action.run();
+    }
+
+    /** Vrai si ce PNJ a déjà parlé à Edward. */
+    public boolean hasMet(NPC npc) {
+        return progress.containsKey(npc.getNpcId());
     }
 
     /** Affiche un simple message, sans PNJ. */

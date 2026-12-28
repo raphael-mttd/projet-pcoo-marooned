@@ -4,6 +4,7 @@ import fr.uca.marooned.engine.io.DialogueSequence;
 import fr.uca.marooned.engine.io.NpcDialogue;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.Test;
@@ -61,6 +62,29 @@ public class DialogueControllerTest {
         assertFalse(dialogues.isStoryFinished());
         dialogues.advance();
         assertTrue(dialogues.isStoryFinished());
+    }
+
+    @Test
+    public void questionRunsOnlyTheChosenAnswer() {
+        List<String> answers = new ArrayList<>();
+        dialogues.ask("Barnaby", "D'accord ?", () -> answers.add("oui"), () -> answers.add("non"));
+        assertTrue(dialogues.isTalking());
+        dialogues.advance();
+        assertFalse(dialogues.isTalking());
+        dialogues.refuse(); // la question est déjà fermée
+        assertEquals(List.of("oui"), answers);
+
+        dialogues.ask("Barnaby", "Et maintenant ?", () -> answers.add("oui"), () -> answers.add("non"));
+        dialogues.refuse();
+        dialogues.advance();
+        assertEquals(List.of("oui", "non"), answers);
+    }
+
+    @Test
+    public void refuseDoesNothingWithoutAQuestion() {
+        dialogues.talkTo(barnaby, player);
+        dialogues.refuse();
+        assertEquals("Bonjour", view.getLine());
     }
 
     @Test

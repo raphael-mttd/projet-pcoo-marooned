@@ -23,7 +23,8 @@ public class InteractionControllerTest {
     private final FakeDialogView view = new FakeDialogView();
     private final DialogueController dialogues = new DialogueController(Map.of("barnaby",
             new NpcDialogue("barnaby", "Barnaby", "", List.of(
-                    new DialogueSequence("intro", List.of("Bonjour"), null, List.of())))), view);
+                    new DialogueSequence("intro", List.of("Bonjour"), "next", List.of()),
+                    new DialogueSequence("next", List.of("Encore toi"), null, List.of())))), view);
 
     @Test
     public void itemInReachIsPickedUpOnlyOnce() {
@@ -93,13 +94,73 @@ public class InteractionControllerTest {
 
     @Test
     public void duringAConversationTheKeyOnlyAdvancesTheText() {
-        NPC barnaby = new NPC("n1", "barnaby", "Barnaby", "barnaby", 17, 0, 16, 24, null);
-        InteractionController controller = controllerFor(barnaby, item("coconut", 26));
+        InteractionController controller = controllerFor(barnaby(), item("coconut", 26));
         controller.update(player, true);
         assertTrue(dialogues.isTalking());
         controller.update(player, true);
         assertFalse(dialogues.isTalking());
         assertFalse(player.hasItem("coconut"));
+    }
+
+    @Test
+    public void barnabyIntroducesHimselfBeforeOfferingTheTrade() {
+        player.addItem("coconut", 3);
+        InteractionController controller = controllerFor(barnaby());
+        controller.update(player, true);
+        assertEquals("Bonjour", view.getLine());
+        assertEquals(3, player.getItemQuantity("coconut")); // rien n'est échangé sans demander
+    }
+
+    @Test
+    public void acceptedTradeGivesKeyAndCutlassOnlyOnce() {
+        InteractionController controller = meetBarnabyWithCoconuts(4);
+        controller.update(player, true);
+        assertTrue(view.getLine().endsWith("?"));
+        assertFalse(player.hasItem("bone_key"));
+        controller.update(player, true); // oui
+        assertTrue(view.getLine().startsWith("Marché conclu"));
+        assertEquals(1, player.getItemQuantity("coconut"));
+        assertEquals(1, player.getItemQuantity("bone_key"));
+        assertEquals(1, player.getItemQuantity("cutlass"));
+
+        player.addItem("coconut", 3);
+        controller.update(player, true); // ferme le message
+        controller.update(player, true);
+        assertEquals("Encore toi", view.getLine()); // plus de proposition
+    }
+
+    @Test
+    public void refusedTradeKeepsCoconutsAndIsOfferedAgain() {
+        InteractionController controller = meetBarnabyWithCoconuts(3);
+        controller.update(player, true);
+        dialogues.refuse();
+        assertEquals("Encore toi", view.getLine()); // la conversation habituelle continue
+        assertEquals(3, player.getItemQuantity("coconut"));
+        assertFalse(player.hasItem("bone_key"));
+        controller.update(player, true); // ferme le message
+        controller.update(player, true);
+        assertTrue(view.getLine().endsWith("?"));
+    }
+
+    @Test
+    public void noTradeWithoutEnoughCoconuts() {
+        InteractionController controller = meetBarnabyWithCoconuts(2);
+        controller.update(player, true);
+        assertEquals("Encore toi", view.getLine());
+        assertEquals(2, player.getItemQuantity("coconut"));
+    }
+
+    /** Edward a déjà écouté Barnaby se présenter, puis il a trouvé des noix de coco. */
+    private InteractionController meetBarnabyWithCoconuts(int quantity) {
+        InteractionController controller = controllerFor(barnaby());
+        controller.update(player, true);
+        controller.update(player, true); // ferme le message
+        player.addItem("coconut", quantity);
+        return controller;
+    }
+
+    private static NPC barnaby() {
+        return new NPC("n1", "barnaby", "Barnaby", "barnaby", 17, 0, 16, 24, null);
     }
 
     private InteractionController controllerFor(Entity... entities) {

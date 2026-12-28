@@ -26,6 +26,7 @@ public class DialogBox implements DialogView, Disposable {
     private String speaker; // celui qui parle
     private List<String> lines; //les repliques
     private int index; //LA replique affiché
+    private boolean question; // attend un oui ou un non
 
     @Override
     public void open(String speaker, List<String> lines) { //memorise qui parle et quoi
@@ -35,6 +36,14 @@ public class DialogBox implements DialogView, Disposable {
         this.speaker = speaker;
         this.lines = lines;
         this.index = 0;
+        this.question = false;
+    }
+
+    /** Affiche une question, avec les touches pour répondre. */
+    @Override
+    public void ask(String speaker, String question) {
+        open(speaker, List.of(question));
+        this.question = true;
     }
 
     /** Passe à la réplique suivante, et ferme après la dernière. */
@@ -64,7 +73,7 @@ public class DialogBox implements DialogView, Disposable {
         font.draw(batch, speaker, textX, MARGIN + HEIGHT - PADDING);
         font.setColor(Color.WHITE);
         font.draw(batch, lines.get(index), textX, MARGIN + HEIGHT - 36, textWidth, Align.left, true);
-        font.draw(batch, "E : suite", textX, MARGIN + 22, textWidth, Align.right, false);
+        font.draw(batch, question ? "E : accepter      X : refuser" : "E : suite", textX, MARGIN + 22, textWidth, Align.right, false);
         batch.end();
     }
 

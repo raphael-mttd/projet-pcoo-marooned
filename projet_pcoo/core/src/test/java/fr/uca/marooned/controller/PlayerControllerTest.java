@@ -110,6 +110,14 @@ public class PlayerControllerTest {
     }
 
     @Test
+    public void refuseIsConsumedOnlyOnce() {
+        assertFalse(controller.consumeRefuse());
+        assertTrue(controller.keyDown(Keys.X));
+        assertTrue(controller.consumeRefuse());
+        assertFalse(controller.consumeRefuse());
+    }
+
+    @Test
     public void otherKeysDoNotInteract() {
         assertFalse(controller.keyDown(Keys.F));
         assertFalse(controller.consumeInteract());

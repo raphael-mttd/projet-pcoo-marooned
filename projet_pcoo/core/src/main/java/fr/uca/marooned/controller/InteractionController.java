@@ -45,6 +45,11 @@ private Door openedDoor; // la porte ouverte à cette image, ou null
 	    usedPortal = findTouchedPortal(player);
 	    nearby = findNearest(player);
 	    if (interact && nearby != null) {
+	        if (nearby instanceof NPC npc && canTrade(npc, player)) {
+	            offerTrade(npc, player); // l'échange attend la réponse du joueur
+	            nearby = null;
+	            return;
+	        }
 	        nearby.interact(player); // polymorphisme : chaque classe du modèle sait quoi faire
 	        if (nearby instanceof NPC npc) {
 				dialogues.talkTo(npc, player); // le modèle n'a pas accès à l'affichage
@@ -61,6 +66,29 @@ private Door openedDoor; // la porte ouverte à cette image, ou null
 	    }
 	}
 	
+	/** Vrai si Barnaby n'a pas encore fait l'échange et qu'Edward a assez de noix de coco. */
+	private boolean canTrade(NPC npc, Player player) {
+	    return npc.isBarnaby() && !npc.isQuestCompleted()
+	            && player.getItemQuantity(NPC.COCONUT_ITEM_ID) >= NPC.BARNABY_REQUIRED_COCONUTS;
+	}
+
+	/** Propose l'échange. Si Edward refuse, la conversation habituelle continue. */
+	private void offerTrade(NPC npc, Player player) {
+	    if (!dialogues.hasMet(npc)) {
+	        dialogues.talkTo(npc, player); // il se présente d'abord
+	        return;
+	    }
+	    dialogues.ask(npc.getDisplayName(),
+	            "Tu as " + NPC.BARNABY_REQUIRED_COCONUTS + " noix de coco ! "
+	                    + "Tu me les échanges contre ma clé en os et mon vieux coutelas ?",
+	            () -> {
+	                npc.interact(player); // le modèle fait l'échange
+	                dialogues.say(npc.getDisplayName(), "Marché conclu ! Voici ma clé en os et mon vieux coutelas. "
+	                        + "La clé ouvre la grande porte en bois.");
+	            },
+	            () -> dialogues.talkTo(npc, player));
+	}
+
 	/** Porte ouverte à cette image, ou null. GameScreen s'en sert pour libérer le passage. */
 	public Door getOpenedDoor() {
 	    return openedDoor;
