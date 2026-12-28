@@ -1,0 +1,83 @@
+# Marooned : à faire et nouveautés (28/12/2026)
+
+Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TESTER_LE_JEU.md`.
+
+## Raphaël
+
+1. **Prioritaire : les dialogues de Barnaby** (`assets/data/dialogues.json`)
+
+   Barnaby échange maintenant 3 noix de coco contre la clé et le coutelas. La clé n'est plus sur la plage, donc l'échange est le seul moyen d'ouvrir la porte, mais aucun dialogue ne le dit.
+   - `quest_briefing`, 2e réplique : elle envoie chercher le coutelas sur la plage. Proposition :
+     > « Prends garde aux crabes géants et aux squelettes. Rapporte-moi 3 noix de coco, et je te donnerai mon coutelas et ma clé en os ! »
+   - `quest_reminder`, 2e réplique : elle envoie chercher la clé près de la crique. Proposition, valable aussi après l'échange :
+     > « Si tu n'as pas encore ma clé en os, apporte-moi 3 noix de coco. »
+   - Pas besoin de dialogue pour la récompense : le jeu pose déjà la question et l'annonce.
+
+2. **Deux tests échouent sous Linux** : il faut enlever le `/` au début du chemin. Aucun effet sur le jeu.
+   - `TiledMapParserTest`, ligne 301 : `"/assets\\maps\\island.tmx"`
+   - `JsonDataLoaderTest`, ligne 356 : `"/assets\\data\\cp-items.json"`
+
+## Bastien
+
+1. **Pousser sur `feat/nico-integration`, dans `projet_pcoo/`** (et pas dans `projet-pco/`). Tes deux derniers commits sur `feat/bastien` ajoutent puis suppriment les mêmes fichiers : il n'y a rien à récupérer dedans. Si tu as du travail plus récent, il n'est pas encore en ligne.
+
+2. **Relire ce que j'ai ajouté dans ta partie**
+   - `model/Boat.java` : le bateau de la fin.
+   - `model/Campfire.java` : le feu de camp, qui rend toute la vie.
+   - `controller/SpawnPatrolStrategy.java` : la patrouille des crabes. Elle utilise ta `PatrolMoveStrategy` sans la modifier.
+
+3. **À garder**, car mon code s'en sert : `NPC.isQuestCompleted()`, `COCONUT_ITEM_ID` et `BARNABY_REQUIRED_COCONUTS`.
+
+4. **Facultatif, avec Raphaël** : la règle « un squelette ne craint que le coutelas » est dans mon `AttackController`. Elle serait mieux dans `Monster`, avec une propriété réglable dans Tiled.
+
+`ChaseMoveStrategy` est déjà branchée sur les squelettes, tu n'as rien à faire.
+
+## À décider à trois
+
+- **Les cartes finales** : combien, lesquelles, et qui dessine laquelle. Les trois cartes actuelles sont des cartes de test.
+- **Où placer** les 3 pièces du bateau, les feux de camp et les monstres.
+- **Ma proposition, à valider** : une zone, une épreuve et une pièce du bateau à chaque fois.
+
+  | Zone | Épreuve | Pièce (à choisir) |
+  |---|---|---|
+  | Carte de départ | Tuer tous les squelettes d'une zone, ce qui demande le coutelas de Barnaby | La planche |
+  | Jungle ou ruines | Résoudre des énigmes, par exemple des dalles à activer dans le bon ordre | La voile |
+  | Grotte | Traverser un petit labyrinthe avec des monstres, puis vaincre le boss | Le compas |
+
+  - Chaque pièce n'apparaît qu'une fois l'épreuve réussie.
+  - Dans la grotte : des couloirs d'au moins 3 tuiles, et un feu de camp juste avant le boss.
+  - Les squelettes foncent tout droit sans contourner les murs, donc ils se bloqueraient dans le labyrinthe. On peut les mettre dans de petites salles, ou créer un autre monstre pour les couloirs (à voir).
+  - Par rapport à `projet_pcoo.md`, les énigmes passent de la grotte à la jungle, et le gardien de la jungle devient le boss de la grotte.
+- **Quand fusionner** `feat/nico-integration` dans `develop`.
+
+## Les nouveautés
+
+**Combat**
+- Attaque avec Espace : coup de poing au début, puis coutelas après l'échange.
+- Le monstre touché devient rouge et recule, et les dégâts s'affichent.
+- Les squelettes poursuivent Edward. Ils ont 60 PV, et le poing ne leur fait aucun dégât.
+- Les crabes font demi-tour aux murs, et un deuxième crabe longe la plage.
+
+**Objets**
+- L'échange avec Barnaby s'accepte (E) ou se refuse (X).
+- F mange une noix de coco et rend 25 PV.
+- Les pièces du bateau sont à part dans l'inventaire, avec un effet doré quand on en trouve une.
+
+**Mort et sauvegarde**
+- Se reposer à un feu de camp enregistre la partie (patron Memento). Après une mort, on y réapparaît dans le même état.
+- Le game over propose de réapparaître, de recommencer ou de quitter.
+- Fondu au noir à la mort, au départ et à la réapparition.
+
+**Interface**
+- Menu pause avec Échap, aide aux touches avec G.
+
+## À utiliser dans Tiled
+
+| Pour ajouter | Type | À régler |
+|---|---|---|
+| Un feu de camp | `Campfire` | rien, taille 24x16 |
+| Un crabe qui va de gauche à droite | `Monster` | `strategy` = `patrol`, taille 24x16 |
+| Un crabe qui va de haut en bas | `Monster` | `strategy` = `patrol_vertical`, taille 16x24 |
+| Un squelette qui poursuit | `Monster` | `strategy` = `chase`, `aggroRadius` = distance de détection |
+
+Le plus simple est de copier un monstre déjà placé sur une carte de test, puis de changer ses valeurs.
