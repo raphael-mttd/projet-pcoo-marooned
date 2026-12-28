@@ -12,6 +12,7 @@ public class PlayerController extends InputAdapter {
 
 	private final Vector2 direction = new Vector2();
 	private boolean interactRequested;
+	private boolean attackRequested;
 	private final CollisionSystem collisionSystem;
 	private final Rectangle box = new Rectangle();
 
@@ -36,10 +37,21 @@ public class PlayerController extends InputAdapter {
 		return requested;
 	}
 
+	/** Vrai une seule fois par appui sur Espace. */
+	public boolean consumeAttack() {
+		boolean requested = attackRequested;
+		attackRequested = false;
+		return requested;
+	}
+
 	@Override
 	public boolean keyDown(int keycode) {
 		if (keycode == Keys.E) {
 			interactRequested = true;
+			return true;
+		}
+		if (keycode == Keys.SPACE) {
+			attackRequested = true;
 			return true;
 		}
 		return false;

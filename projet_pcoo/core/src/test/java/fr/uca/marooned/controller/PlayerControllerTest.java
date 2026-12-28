@@ -101,6 +101,15 @@ public class PlayerControllerTest {
     }
 
     @Test
+    public void attackIsConsumedOnlyOnce() {
+        assertFalse(controller.consumeAttack());
+        assertTrue(controller.keyDown(Keys.SPACE));
+        assertFalse(controller.consumeInteract()); // Espace n'est pas la touche E
+        assertTrue(controller.consumeAttack());
+        assertFalse(controller.consumeAttack());
+    }
+
+    @Test
     public void otherKeysDoNotInteract() {
         assertFalse(controller.keyDown(Keys.F));
         assertFalse(controller.consumeInteract());

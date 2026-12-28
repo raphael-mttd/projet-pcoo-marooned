@@ -1,6 +1,7 @@
 package fr.uca.marooned.view;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -21,12 +22,15 @@ public class EntityRenderer implements Disposable {
 
         private static final int FRAME_SIZE = 32;
         private static final int STEP_LENGTH = 6; // un pas de monstre, en pixels
+        private static final int SLASH_SIZE = 48; // taille de l'image d'un coup
+        private static final int SLASH_DISTANCE = 22; // le bout du coup arrive à 36 pixels du centre d'Edward
 
         private final SpriteBatch batch = new SpriteBatch();
         private final WalkAnimation edward = new WalkAnimation("sprites/edward.png");
         private final WalkAnimation barnaby = new WalkAnimation("sprites/barnaby_walk.png");
         private final Texture door = new Texture(Gdx.files.internal("sprites/door.png"));
         private final Texture boat = new Texture(Gdx.files.internal("sprites/boat.png"));
+        private final TextureRegion slash = new TextureRegion(new Texture(Gdx.files.internal("sprites/slash.png")));
         private final Map<String, Texture> sprites = new HashMap<>(); // images déjà chargées
 
         public void draw(Player player, Vector2 direction, float delta, Matrix4 projection) {
@@ -58,12 +62,26 @@ public class EntityRenderer implements Disposable {
                 batch.end();
         }
 
-        /** Dessine un monstre, avec sprites/type.png : deux images côte à côte, alternées quand il avance. */
-        public void drawMonster(Monster monster, Matrix4 projection) {
+        /** Dessine un monstre, avec sprites/type.png : deux images côte à côte, alternées quand il avance.
+         * Il est teinté en rouge quand il vient d'être touché. */
+        public void drawMonster(Monster monster, boolean hurt, Matrix4 projection) {
                 int step = (int) ((monster.getX() + monster.getY()) / STEP_LENGTH) % 2;
                 TextureRegion frame = new TextureRegion(spriteOf(monster.getMonsterType()),
                                 step * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE);
+                batch.setColor(hurt ? Color.SCARLET : Color.WHITE);
                 drawWalking(monster, frame, projection);
+                batch.setColor(Color.WHITE);
+        }
+
+        /** Dessine le coup d'Edward autour de lui : l'image, tournée vers la droite, pivote vers la cible. */
+        public void drawSlash(Player player, Vector2 aim, Matrix4 projection) {
+                float half = SLASH_SIZE / 2f;
+                batch.setProjectionMatrix(projection);
+                batch.begin();
+                batch.draw(slash, player.getX() + player.getWidth() / 2 - half + aim.x * SLASH_DISTANCE,
+                                player.getY() + player.getHeight() / 2 - half + aim.y * SLASH_DISTANCE,
+                                half, half, SLASH_SIZE, SLASH_SIZE, 1, 1, aim.angleDeg());
+                batch.end();
         }
 
         /** Image sprites/identifiant.png, chargée une seule fois. */
@@ -94,6 +112,7 @@ public class EntityRenderer implements Disposable {
                 barnaby.dispose();
                 boat.dispose();
                 door.dispose();
+                slash.getTexture().dispose();
                 for (Texture sprite : sprites.values()) {
                         sprite.dispose();
                 }

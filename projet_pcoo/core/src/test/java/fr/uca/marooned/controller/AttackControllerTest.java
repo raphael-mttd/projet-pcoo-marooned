@@ -1,0 +1,112 @@
+package fr.uca.marooned.controller;
+
+import com.badlogic.gdx.math.Vector2;
+import fr.uca.marooned.model.Monster;
+import fr.uca.marooned.model.Player;
+import java.util.List;
+import org.junit.Before;
+import org.junit.Test;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+public class AttackControllerTest {
+    private static final float FRAME = 1 / 60f; // durée d'une image
+
+    private final Player player = new Player("edward", 100, 100, 20, 20, 100, 150);
+    private final Monster near = crab("near", 70); // à 30 pixels, à gauche
+    private final Monster far = crab("far", 140); // à 40 pixels, à droite
+    private final AttackController attacks = new AttackController();
+
+    @Before
+    public void setUp() {
+        attacks.enterMap(List.of(far, near));
+    }
+
+    @Test
+    public void nothingHappensWithoutAsking() {
+        run(60);
+        assertFalse(attacks.isSwinging());
+        assertEquals(30, near.getHp());
+    }
+
+    @Test
+    public void onlyTheNearestMonsterIsHit() {
+        strike();
+        assertEquals(20, near.getHp());
+        assertEquals(30, far.getHp());
+        assertTrue(attacks.isHurt(near));
+        assertFalse(attacks.isHurt(far));
+        assertEquals(-1, attacks.getAim().x, 0.001f); // le coup part vers la gauche
+    }
+
+    @Test
+    public void strikesAreLimitedInTime() {
+        strike();
+        strike(); // trop tôt
+        assertEquals(20, near.getHp());
+        run(30); // une demi-seconde
+        strike();
+        assertEquals(10, near.getHp());
+    }
+
+    @Test
+    public void deadMonsterIsNoLongerTargeted() {
+        near.takeDamage(25);
+        strike();
+        assertFalse(near.isAlive());
+        assertTrue(attacks.isHurt(near)); // encore affiché un instant
+        run(30);
+        assertFalse(attacks.isHurt(near));
+        strike();
+        assertEquals(20, far.getHp());
+    }
+
+    @Test
+    public void onlyTheHitMonsterBlinks() {
+        strike();
+        assertTrue(attacks.isVisible(near)); // d'abord affiché en rouge
+        run(9); // 0,15 seconde
+        assertFalse(attacks.isVisible(near));
+        assertTrue(attacks.isVisible(far));
+        run(6); // 0,25 seconde
+        assertTrue(attacks.isVisible(near));
+        run(30); // l'effet est terminé
+        assertFalse(attacks.isHurt(near));
+        assertTrue(attacks.isVisible(near));
+    }
+
+    @Test
+    public void strikeOutOfReachHitsNothing() {
+        player.setPosition(300, 100);
+        attacks.update(player, new Vector2(0, 1), true, FRAME);
+        assertTrue(attacks.isSwinging()); // le coup part quand même, devant Edward
+        assertEquals(1, attacks.getAim().y, 0.001f);
+        assertEquals(30, near.getHp());
+        assertEquals(30, far.getHp());
+    }
+
+    @Test
+    public void changingMapForgetsTheCurrentStrike() {
+        strike();
+        attacks.enterMap(List.of());
+        assertFalse(attacks.isSwinging());
+        assertFalse(attacks.isHurt(near));
+        strike(); // aucun monstre sur la carte
+        assertTrue(attacks.isSwinging());
+    }
+
+    private void strike() {
+        attacks.update(player, Vector2.Zero, true, FRAME);
+    }
+
+    private void run(int frames) {
+        for (int i = 0; i < frames; i++) {
+            attacks.update(player, Vector2.Zero, false, FRAME);
+        }
+    }
+
+    private static Monster crab(String id, float x) {
+        return new Monster(id, "giant_crab", x, 100, 20, 20, 30, 0, 15, null);
+    }
+}

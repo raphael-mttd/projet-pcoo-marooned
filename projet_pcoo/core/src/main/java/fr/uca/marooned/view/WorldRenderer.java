@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
+import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.EndingController;
 import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Door;
@@ -19,11 +20,13 @@ import java.util.List;
 public class WorldRenderer implements Disposable {
 	private final EntityRenderer entityRenderer = new EntityRenderer();
 	private final EndingController ending; // sait si un PNJ est en train de marcher
+	private final AttackController attacks; // sait qui frappe et qui est touché
 	private MapRenderer mapRenderer;
 	private List<Entity> entities; // tout ce qu'il y a sur la carte
 
-	public WorldRenderer(EndingController ending) {
+	public WorldRenderer(EndingController ending, AttackController attacks) {
 		this.ending = ending;
+		this.attacks = attacks;
 	}
 
 	/** Remplace la carte affichée. */
@@ -51,6 +54,9 @@ public class WorldRenderer implements Disposable {
 			entityRenderer.draw(player, direction, delta, camera.combined);
 		}
 		drawCharacters(camera, player, delta, false); // ceux qui sont devant lui
+		if (attacks.isSwinging()) {
+			entityRenderer.drawSlash(player, attacks.getAim(), camera.combined);
+		}
 		// Dessiné après les personnages : ils passent sous le feuillage
 		mapRenderer.renderForeground(camera);
 	}
@@ -68,7 +74,7 @@ public class WorldRenderer implements Disposable {
 		}
 	}
 
-	/** PNJ et monstres vivants, soit derrière Edward, soit devant lui. */
+	/** PNJ et monstres vivants (ou tout juste vaincus), soit derrière Edward, soit devant lui. */
 	private void drawCharacters(OrthographicCamera camera, Player player, float delta, boolean behind) {
 		for (Entity entity : entities) {
 			if (entity.getY() > player.getY() != behind) {
@@ -76,8 +82,9 @@ public class WorldRenderer implements Disposable {
 			}
 			if (entity instanceof NPC npc) {
 				entityRenderer.drawNpc(npc, ending.getDirectionOf(npc), delta, camera.combined);
-			} else if (entity instanceof Monster monster && monster.isAlive()) {
-				entityRenderer.drawMonster(monster, camera.combined);
+			} else if (entity instanceof Monster monster
+					&& (monster.isAlive() || attacks.isHurt(monster)) && attacks.isVisible(monster)) {
+				entityRenderer.drawMonster(monster, attacks.isHurt(monster), camera.combined);
 			}
 		}
 	}

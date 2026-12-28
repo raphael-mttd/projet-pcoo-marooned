@@ -11,6 +11,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.DialogueController;
 import fr.uca.marooned.controller.EndingController;
 import fr.uca.marooned.controller.InteractionController;
@@ -62,6 +63,7 @@ public class GameScreen extends ScreenAdapter {
 	private InteractionController interactions;
 	private EndingController ending; // la scène de fin du jeu
 	private MonsterController monsters;
+	private AttackController attacks; // les coups d'Edward
 	private Hud hud;
 	private ScreenFade fade; // le fondu au noir du départ
 	private Map<String, ItemDefinition> items; // le contenu de items.json
@@ -84,7 +86,8 @@ public class GameScreen extends ScreenAdapter {
 		items = loadItems();
 		ending = new EndingController(dialogues);
 		monsters = new MonsterController();
-		worldRenderer = new WorldRenderer(ending);
+		attacks = new AttackController();
+		worldRenderer = new WorldRenderer(ending, attacks);
 
 		visitedWorlds.clear();
 		player = null;
@@ -115,6 +118,7 @@ public class GameScreen extends ScreenAdapter {
 		collisionSystem = createCollisionSystem();
 		ending.enterMap(world.getEntities(), worldRenderer::getPath, collisionSystem);
 		monsters.enterMap(world.getEntities(), collisionSystem);
+		attacks.enterMap(world.getEntities());
 		controller = new PlayerController(collisionSystem);
 		Gdx.input.setInputProcessor(controller);
 	}
@@ -136,6 +140,7 @@ public class GameScreen extends ScreenAdapter {
 	@Override
 	public void render(float delta) {
 		boolean interact = controller.consumeInteract();
+		boolean attack = controller.consumeAttack();
 		if (transition != null) {
 			updateTransition(delta);
 		} else {
@@ -159,7 +164,10 @@ public class GameScreen extends ScreenAdapter {
 			// Edward et les monstres s'arrêtent pendant une conversation et sur le bateau
 			controller.update(player, delta);
 			direction = controller.getDirection();
+			attacks.update(player, direction, attack, delta);
 			monsters.update(player, delta);
+		} else {
+			attacks.update(player, Vector2.Zero, false, delta); // termine le coup en cours, sans en donner d'autre
 		}
 		if (ending.isVictory()) {
 			screens.showVictory();
