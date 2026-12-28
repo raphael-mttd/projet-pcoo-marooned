@@ -14,6 +14,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.DialogueController;
 import fr.uca.marooned.controller.EndingController;
+import fr.uca.marooned.controller.FadeController;
 import fr.uca.marooned.controller.GameState;
 import fr.uca.marooned.controller.HealController;
 import fr.uca.marooned.controller.InteractionController;
@@ -73,7 +74,8 @@ public class GameScreen extends ScreenAdapter {
 	private HealController heal; // les noix de coco mangées
 	private String mapPath; // la carte affichée
 	private Hud hud;
-	private ScreenFade fade; // le fondu au noir du départ
+	private ScreenFade fade; // dessine le voile noir
+	private FadeController spawnFade; // le fondu quand Edward apparaît ou meurt
 	private Map<String, ItemDefinition> items; // le contenu de items.json
 	private final Map<String, GameWorldData> visitedWorlds = new HashMap<>(); // cartes déjà chargées
 	private CollisionSystem collisionSystem;
@@ -91,6 +93,7 @@ public class GameScreen extends ScreenAdapter {
 		viewport = new FitViewport(VIEW_WIDTH, VIEW_HEIGHT, camera);
 		dialogBox = new DialogBox();
 		fade = new ScreenFade();
+		spawnFade = new FadeController();
 		dialogues = new DialogueController(loadDialogues(), dialogBox);
 		items = loadItems();
 		hud = new Hud(items);
@@ -190,6 +193,25 @@ public class GameScreen extends ScreenAdapter {
 
 	@Override
 	public void render(float delta) {
+		spawnFade.update(delta);
+		if (spawnFade.isFadeOutFinished()) {
+			screens.showGameOver();
+			return; // cet écran vient d'être libéré, on ne dessine plus rien
+		}
+		// Une fois Edward mort, tout s'arrête pendant que l'écran s'assombrit
+		Vector2 direction = player.isAlive() ? updateGame(delta) : Vector2.Zero;
+		if (ending.isVictory()) {
+			screens.showVictory();
+			return;
+		}
+		if (!player.isAlive()) {
+			spawnFade.startFadeOut();
+		}
+		draw(direction, delta);
+	}
+
+	/** Fait avancer la partie d'une image, et renvoie la direction dans laquelle marche Edward. */
+	private Vector2 updateGame(float delta) {
 		boolean interact = controller.consumeInteract();
 		boolean attack = controller.consumeAttack();
 		boolean eat = controller.consumeHeal();
@@ -235,31 +257,28 @@ public class GameScreen extends ScreenAdapter {
 		} else {
 			attacks.update(player, Vector2.Zero, false, delta); // termine le coup en cours, sans en donner d'autre
 		}
-		if (ending.isVictory()) {
-			screens.showVictory();
-			return; // cet écran vient d'être libéré, on ne dessine plus rien
-		}
-		if (!player.isAlive()) {
-			screens.showGameOver();
-			return;
-		}
+		return direction;
+	}
+
+	/** Dessine le monde, puis l'interface, puis le voile noir. */
+	private void draw(Vector2 direction, float delta) {
 		updateCamera();
 		if (transition != null) {
 			transition.shiftCamera(camera);
 		}
-		worldRenderer.render(camera, player, direction, delta, monsters.isPlayerVisible());
+		worldRenderer.render(camera, player, direction, delta, !player.isAlive() || monsters.isPlayerVisible());
 		if (transition != null) {
 			transition.renderOldView();
 		}
 		hud.render(player, delta);
 		dialogBox.render();
 		String prompt = interactions.getPrompt();
-		if (prompt != null) {
+		if (prompt != null && player.isAlive()) {
 			dialogBox.renderPrompt(prompt);
 		}
-		if (ending.isOnBoard()) {
-			// En dernier, pour assombrir aussi le HUD
-			fade.render(ending.getDarkness());
+		float darkness = Math.max(ending.getDarkness(), spawnFade.getDarkness());
+		if (darkness > 0) {
+			fade.render(darkness); // en dernier, pour assombrir aussi le HUD
 		}
 	}
 
