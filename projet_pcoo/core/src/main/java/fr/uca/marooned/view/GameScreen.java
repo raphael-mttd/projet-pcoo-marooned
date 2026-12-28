@@ -14,6 +14,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.DialogueController;
 import fr.uca.marooned.controller.EndingController;
+import fr.uca.marooned.controller.HealController;
 import fr.uca.marooned.controller.InteractionController;
 import fr.uca.marooned.controller.MonsterController;
 import fr.uca.marooned.controller.PlayerController;
@@ -65,6 +66,7 @@ public class GameScreen extends ScreenAdapter {
 	private EndingController ending; // la scène de fin du jeu
 	private MonsterController monsters;
 	private AttackController attacks; // les coups d'Edward
+	private HealController heal; // les noix de coco mangées
 	private Hud hud;
 	private ScreenFade fade; // le fondu au noir du départ
 	private Map<String, ItemDefinition> items; // le contenu de items.json
@@ -88,6 +90,7 @@ public class GameScreen extends ScreenAdapter {
 		ending = new EndingController(dialogues);
 		monsters = new MonsterController();
 		attacks = new AttackController();
+		heal = new HealController(dialogues);
 		worldRenderer = new WorldRenderer(ending, attacks);
 
 		visitedWorlds.clear();
@@ -142,6 +145,7 @@ public class GameScreen extends ScreenAdapter {
 	public void render(float delta) {
 		boolean interact = controller.consumeInteract();
 		boolean attack = controller.consumeAttack();
+		boolean eat = controller.consumeHeal();
 		if (controller.consumeRefuse()) {
 			dialogues.refuse(); // sans effet s'il n'y a pas de question
 		}
@@ -174,6 +178,9 @@ public class GameScreen extends ScreenAdapter {
 				monsters.push(hit, attacks.getAim());
 			}
 			monsters.update(player, delta);
+			if (eat) {
+				heal.eatCoconut(player);
+			}
 		} else {
 			attacks.update(player, Vector2.Zero, false, delta); // termine le coup en cours, sans en donner d'autre
 		}

@@ -14,6 +14,7 @@ public class PlayerController extends InputAdapter {
 	private boolean interactRequested;
 	private boolean attackRequested;
 	private boolean refuseRequested;
+	private boolean healRequested;
 	private final CollisionSystem collisionSystem;
 	private final Rectangle box = new Rectangle();
 
@@ -52,6 +53,13 @@ public class PlayerController extends InputAdapter {
 		return requested;
 	}
 
+	/** Vrai une seule fois par appui sur F. */
+	public boolean consumeHeal() {
+		boolean requested = healRequested;
+		healRequested = false;
+		return requested;
+	}
+
 	@Override
 	public boolean keyDown(int keycode) {
 		if (keycode == Keys.E) {
@@ -64,6 +72,10 @@ public class PlayerController extends InputAdapter {
 		}
 		if (keycode == Keys.X) {
 			refuseRequested = true;
+			return true;
+		}
+		if (keycode == Keys.F) {
+			healRequested = true;
 			return true;
 		}
 		return false;

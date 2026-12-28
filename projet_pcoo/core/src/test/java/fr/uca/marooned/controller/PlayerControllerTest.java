@@ -118,8 +118,16 @@ public class PlayerControllerTest {
     }
 
     @Test
+    public void healIsConsumedOnlyOnce() {
+        assertFalse(controller.consumeHeal());
+        assertTrue(controller.keyDown(Keys.F));
+        assertTrue(controller.consumeHeal());
+        assertFalse(controller.consumeHeal());
+    }
+
+    @Test
     public void otherKeysDoNotInteract() {
-        assertFalse(controller.keyDown(Keys.F));
+        assertFalse(controller.keyDown(Keys.G));
         assertFalse(controller.consumeInteract());
     }
 

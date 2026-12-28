@@ -36,5 +36,5 @@ git restore projet_pcoo/assets/assets.txt
 git switch -
 ```
 
-Commandes du jeu : ZQSD ou les flèches pour bouger, E pour parler, ramasser et ouvrir.
-À essayer : ramasser les noix de coco, parler à Barnaby en haut de l'escalier, trouver la clé en bas à gauche, ouvrir la porte, prendre les portails à droite et en bas.
+Commandes du jeu : ZQSD ou les flèches pour bouger, E pour parler, ramasser, ouvrir et accepter, X pour refuser, Espace pour attaquer, F pour manger une noix de coco.
+À essayer : ramasser les noix de coco, parler à Barnaby en haut de l'escalier, lui échanger 3 noix de coco contre la clé et le coutelas, ouvrir la porte, prendre les portails à droite et en bas.
