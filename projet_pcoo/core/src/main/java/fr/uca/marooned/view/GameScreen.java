@@ -189,16 +189,23 @@ public class GameScreen extends ScreenAdapter {
 		}
 	}
 
-	/** Passe à la carte du portail, en défilant si le portail est au bord de la carte. */
 	private void changeMap(Portal portal) {
-		Vector2 side = sideOf(portal);
-		if (!side.isZero()) {
-			updateCamera();
-			worldRenderer.render(camera, player, Vector2.Zero, 0, false); // sans Edward, sinon on le verrait deux fois
-			transition = new MapTransition(captureView(), side);
-		}
-		enterMap(portal.getTargetMap(), portal.getTargetSpawnId());
-	}
+                Vector2 side = sideOf(portal);
+                if (!side.isZero()) {
+                        updateCamera();
+                        worldRenderer.render(camera, player, Vector2.Zero, 0, false); // sans Edward, sinon on le verrait deux fois
+                        transition = new MapTransition(captureView(), side);
+                }
+                // Écart entre Edward et le milieu du portail, à garder de l'autre côté
+                float offsetX = player.getX() + player.getWidth() / 2 - portal.getX() - portal.getWidth() / 2;
+                float offsetY = player.getY() + player.getHeight() / 2 - portal.getY() - portal.getHeight() / 2;
+                enterMap(portal.getTargetMap(), portal.getTargetSpawnId());
+                if (side.x != 0) {
+                        player.setPosition(player.getX(), player.getY() + offsetY); // passage à gauche ou à droite
+                } else if (side.y != 0) {
+                        player.setPosition(player.getX() + offsetX, player.getY()); // passage en haut ou en bas
+                }
+        }
 
 	/** Côté de la carte où se trouve le portail, ou (0, 0) s'il n'est pas au bord. */
 	private Vector2 sideOf(Portal portal) {
