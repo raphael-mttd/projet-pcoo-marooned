@@ -8,11 +8,36 @@ public class HealController {
     // La carte de départ a 4 noix de coco et Barnaby en veut 3 : une seule est en trop
     private static final int SPARE_COCONUTS = 1;
 
+    private static final float GLOW = 0.4f; // durée pendant laquelle Edward est vert, en secondes
+    private static final float NUMBER = 0.8f; // durée d'affichage des points de vie rendus
+
     private final DialogueController dialogues; // pour expliquer un refus
     private int eaten; // noix de coco déjà mangées
+    private int lastHeal; // points de vie rendus par la dernière noix
+    private float sinceHeal = NUMBER; // temps écoulé depuis le dernier soin
 
     public HealController(DialogueController dialogues) {
         this.dialogues = dialogues;
+    }
+
+    /** Appelée à chaque image : fait avancer l'effet du soin. */
+    public void update(float delta) {
+        sinceHeal += delta;
+    }
+
+    /** Vrai juste après un soin, pour teinter Edward en vert. */
+    public boolean isGlowing() {
+        return sinceHeal < GLOW;
+    }
+
+    /** Points de vie rendus par le dernier soin. */
+    public int getLastHeal() {
+        return lastHeal;
+    }
+
+    /** Avancée de l'affichage du soin, de 0 (début) à 1 (terminé). */
+    public float getProgress() {
+        return Math.min(sinceHeal / NUMBER, 1);
     }
 
     /** Mange une noix de coco. Sans effet si Edward n'en a pas ou si sa vie est pleine. */
@@ -20,10 +45,13 @@ public class HealController {
         if (!player.hasItem(NPC.COCONUT_ITEM_ID) || player.getHp() >= player.getMaxHp()) {
             return;
         }
+        int hpBefore = player.getHp();
         if (mustKeep(player)) {
             dialogues.say("Edward", "Je devrais peut-être les garder...");
         } else if (player.useItem(NPC.COCONUT_ITEM_ID)) { // le modèle retire la noix et rend la vie
             eaten++;
+            lastHeal = player.getHp() - hpBefore; // moins de 25 si la vie est presque pleine
+            sinceHeal = 0;
         }
     }
 

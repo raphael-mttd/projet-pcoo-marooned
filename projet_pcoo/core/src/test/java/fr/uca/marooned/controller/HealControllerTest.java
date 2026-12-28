@@ -43,6 +43,22 @@ public class HealControllerTest {
     }
 
     @Test
+    public void healEffectShowsTheRealAmountThenStops() {
+        assertFalse(heal.isGlowing());
+        assertEquals(1, heal.getProgress(), 0.001f); // rien à afficher
+        player.addItem("coconut", 1);
+        player.takeDamage(10);
+        heal.eatCoconut(player);
+        assertTrue(heal.isGlowing());
+        assertEquals(10, heal.getLastHeal()); // la vie ne dépasse pas son maximum
+        heal.update(0.5f);
+        assertFalse(heal.isGlowing());
+        assertTrue(heal.getProgress() < 1);
+        heal.update(0.5f);
+        assertEquals(1, heal.getProgress(), 0.001f);
+    }
+
+    @Test
     public void nothingIsEatenWithFullHealth() {
         player.addItem("cutlass", 1);
         player.addItem("coconut", 1);

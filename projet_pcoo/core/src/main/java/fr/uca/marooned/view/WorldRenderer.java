@@ -6,6 +6,7 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.EndingController;
+import fr.uca.marooned.controller.HealController;
 import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
@@ -21,12 +22,14 @@ public class WorldRenderer implements Disposable {
 	private final EntityRenderer entityRenderer = new EntityRenderer();
 	private final EndingController ending; // sait si un PNJ est en train de marcher
 	private final AttackController attacks; // sait qui frappe et qui est touché
+	private final HealController heal; // sait si Edward vient de se soigner
 	private MapRenderer mapRenderer;
 	private List<Entity> entities; // tout ce qu'il y a sur la carte
 
-	public WorldRenderer(EndingController ending, AttackController attacks) {
+	public WorldRenderer(EndingController ending, AttackController attacks, HealController heal) {
 		this.ending = ending;
 		this.attacks = attacks;
+		this.heal = heal;
 	}
 
 	/** Remplace la carte affichée. */
@@ -51,7 +54,7 @@ public class WorldRenderer implements Disposable {
 		drawObjects(camera);
 		drawCharacters(camera, player, delta, true); // ceux qui sont derrière Edward
 		if (withPlayer) {
-			entityRenderer.draw(player, direction, delta, camera.combined);
+			entityRenderer.draw(player, direction, delta, heal.isGlowing(), camera.combined);
 		}
 		drawCharacters(camera, player, delta, false); // ceux qui sont devant lui
 		if (attacks.isSwinging()) {
@@ -64,6 +67,9 @@ public class WorldRenderer implements Disposable {
 			// Tout devant, pour rester lisible sous un arbre
 			entityRenderer.drawDamage(damaged, attacks.getLastDamage(), attacks.getHitSide(),
 					attacks.getDamageProgress(), camera.combined);
+		}
+		if (withPlayer && heal.getProgress() < 1) {
+			entityRenderer.drawHeal(player, heal.getLastHeal(), heal.getProgress(), camera.combined);
 		}
 	}
 

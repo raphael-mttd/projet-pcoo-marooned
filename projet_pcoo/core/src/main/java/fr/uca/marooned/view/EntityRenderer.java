@@ -28,6 +28,7 @@ public class EntityRenderer implements Disposable {
         private static final int STRIKE_SIZE = 48; // taille de l'image d'un coup
         private static final int STRIKE_DISTANCE = 22; // le bout du coup arrive à 36 pixels du centre d'Edward
         private static final int NUMBER_RISE = 14; // de combien monte le nombre de dégâts, en pixels
+        private static final Color HEALED = new Color(0.45f, 1, 0.45f, 1); // teinte d'Edward après un soin
         private static final float NUMBER_SCALE = 1.2f; // taille du nombre, 1 = taille normale de la police
         private static final int NUMBER_SHIFT = 8; // décalage du nombre vers le côté touché, en pixels
 
@@ -46,8 +47,11 @@ public class EntityRenderer implements Disposable {
                 font.getRegion().getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear); // agrandi sans crénelage
         }
 
-        public void draw(Player player, Vector2 direction, float delta, Matrix4 projection) {
+        /** Dessine Edward, teinté en vert quand il vient de se soigner. */
+        public void draw(Player player, Vector2 direction, float delta, boolean healed, Matrix4 projection) {
+                batch.setColor(healed ? HEALED : Color.WHITE);
                 drawWalking(player, edward.getFrame(direction, delta), projection);
+                batch.setColor(Color.WHITE);
         }
 
         public void drawNpc(NPC npc, Vector2 direction, float delta, Matrix4 projection) {
@@ -98,19 +102,30 @@ public class EntityRenderer implements Disposable {
                 batch.end();
         }
 
-        /** Dessine les dégâts au centre du monstre, un peu décalés du côté touché.
-         * Le nombre monte et s'évapore : il s'efface de plus en plus vite (progress va de 0 à 1). */
+        /** Dessine les dégâts en blanc au centre du monstre, un peu décalés du côté touché. */
         public void drawDamage(Monster monster, int damage, Vector2 side, float progress, Matrix4 projection) {
+                drawNumber("-" + damage, Color.WHITE,
+                                monster.getX() + monster.getWidth() / 2 + side.x * NUMBER_SHIFT,
+                                monster.getY() - 2 + FRAME_SIZE / 2f + side.y * NUMBER_SHIFT, progress, projection);
+        }
+
+        /** Dessine les points de vie rendus, en vert au-dessus de la tête d'Edward. */
+        public void drawHeal(Player player, int amount, float progress, Matrix4 projection) {
+                drawNumber("+" + amount, Color.GREEN, player.getX() + player.getWidth() / 2,
+                                player.getY() + FRAME_SIZE + 4, progress, projection);
+        }
+
+        /** Dessine un nombre centré sur ce point. Il monte et s'évapore :
+         * il s'efface de plus en plus vite (progress va de 0 à 1). */
+        private void drawNumber(String text, Color color, float x, float centerY, float progress, Matrix4 projection) {
                 float alpha = 1 - progress * progress;
-                float x = monster.getX() + monster.getWidth() / 2 + side.x * NUMBER_SHIFT;
-                float y = monster.getY() - 2 + FRAME_SIZE / 2f + font.getCapHeight() / 2
-                                + side.y * NUMBER_SHIFT + progress * NUMBER_RISE;
+                float y = centerY + font.getCapHeight() / 2 + progress * NUMBER_RISE;
                 batch.setProjectionMatrix(projection);
                 batch.begin();
                 font.setColor(0, 0, 0, alpha); // ombre, pour rester lisible sur le sable
-                font.draw(batch, "-" + damage, x + 1, y - 1, 0, Align.center, false);
-                font.setColor(1, 1, 1, alpha);
-                font.draw(batch, "-" + damage, x, y, 0, Align.center, false);
+                font.draw(batch, text, x + 1, y - 1, 0, Align.center, false);
+                font.setColor(color.r, color.g, color.b, alpha);
+                font.draw(batch, text, x, y, 0, Align.center, false);
                 batch.end();
         }
 

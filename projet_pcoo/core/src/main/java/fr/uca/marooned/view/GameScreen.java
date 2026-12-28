@@ -91,7 +91,7 @@ public class GameScreen extends ScreenAdapter {
 		monsters = new MonsterController();
 		attacks = new AttackController();
 		heal = new HealController(dialogues);
-		worldRenderer = new WorldRenderer(ending, attacks);
+		worldRenderer = new WorldRenderer(ending, attacks, heal);
 
 		visitedWorlds.clear();
 		player = null;
@@ -146,6 +146,7 @@ public class GameScreen extends ScreenAdapter {
 		boolean interact = controller.consumeInteract();
 		boolean attack = controller.consumeAttack();
 		boolean eat = controller.consumeHeal();
+		heal.update(delta);
 		if (controller.consumeRefuse()) {
 			dialogues.refuse(); // sans effet s'il n'y a pas de question
 		}
