@@ -5,6 +5,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Player extends Entity implements Movable, Damageable {
+    public static final String COCONUT_ITEM_ID = "coconut";
+    public static final int COCONUT_HEAL_AMOUNT = 25;
+
+    public static final String CUTLASS_ITEM_ID = "cutlass";
+    public static final int BASE_ATTACK_DAMAGE = 10;
+    public static final int CUTLASS_DAMAGE_BONUS = 15;
+    public static final float ATTACK_RANGE = 48f;
+
     private final int maxHp;
     private int hp;
     private float speed;
@@ -70,6 +78,63 @@ public class Player extends Entity implements Movable, Damageable {
 
     @Override
     public boolean isAlive() { return hp > 0; }
+
+    /**
+     * Consomme un objet de l'inventaire et applique son effet.
+     * @return true si l'objet a été consommé.
+     */
+    public boolean useItem(String itemId) {
+        if (!isAlive() || itemId == null || itemId.isBlank()) {
+            return false;
+        }
+        if (COCONUT_ITEM_ID.equalsIgnoreCase(itemId)) {
+            if (hp >= maxHp || !removeItem(COCONUT_ITEM_ID, 1)) {
+                return false;
+            }
+            heal(COCONUT_HEAL_AMOUNT);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Calcule les dégâts d'attaque d'Edward (base + bonus coutelas si possédé).
+     */
+    public int getAttackDamage() {
+        int damage = BASE_ATTACK_DAMAGE;
+        if (hasItem(CUTLASS_ITEM_ID)) {
+            damage += CUTLASS_DAMAGE_BONUS;
+        }
+        return damage;
+    }
+
+    public float getAttackRange() {
+        return ATTACK_RANGE;
+    }
+
+    /**
+     * Tente d'attaquer une cible si elle est vivante et dans la portée d'attaque.
+     * @return dégâts infligés (0 si hors portée ou invalide).
+     */
+    public int attack(Entity target) {
+        if (!isAlive() || !(target instanceof Damageable damageable) || !damageable.isAlive()) {
+            return 0;
+        }
+        if (distanceToCenter(target) > ATTACK_RANGE) {
+            return 0;
+        }
+        int damage = getAttackDamage();
+        damageable.takeDamage(damage);
+        return damage;
+    }
+
+    private float distanceToCenter(Entity target) {
+        float myCenterX = getX() + getWidth() * 0.5f;
+        float myCenterY = getY() + getHeight() * 0.5f;
+        float targetCenterX = target.getX() + target.getWidth() * 0.5f;
+        float targetCenterY = target.getY() + target.getHeight() * 0.5f;
+        return (float) Math.hypot(targetCenterX - myCenterX, targetCenterY - myCenterY);
+    }
 
     public void addItem(String itemId, int quantity) {
         if (itemId == null || itemId.isBlank() || quantity <= 0) {
