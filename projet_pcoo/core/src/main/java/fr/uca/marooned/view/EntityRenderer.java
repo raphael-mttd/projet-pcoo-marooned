@@ -3,10 +3,13 @@ package fr.uca.marooned.view;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.Texture.TextureFilter;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Door;
@@ -24,8 +27,12 @@ public class EntityRenderer implements Disposable {
         private static final int STEP_LENGTH = 6; // un pas de monstre, en pixels
         private static final int STRIKE_SIZE = 48; // taille de l'image d'un coup
         private static final int STRIKE_DISTANCE = 22; // le bout du coup arrive à 36 pixels du centre d'Edward
+        private static final int NUMBER_RISE = 14; // de combien monte le nombre de dégâts, en pixels
+        private static final float NUMBER_SCALE = 1.2f; // taille du nombre, 1 = taille normale de la police
+        private static final int NUMBER_SHIFT = 8; // décalage du nombre vers le côté touché, en pixels
 
         private final SpriteBatch batch = new SpriteBatch();
+        private final BitmapFont font = new BitmapFont(); // police intégrée de LibGDX
         private final WalkAnimation edward = new WalkAnimation("sprites/edward.png");
         private final WalkAnimation barnaby = new WalkAnimation("sprites/barnaby_walk.png");
         private final Texture door = new Texture(Gdx.files.internal("sprites/door.png"));
@@ -33,6 +40,11 @@ public class EntityRenderer implements Disposable {
         private final TextureRegion punch = new TextureRegion(new Texture(Gdx.files.internal("sprites/punch.png")));
         private final TextureRegion slash = new TextureRegion(new Texture(Gdx.files.internal("sprites/slash.png")));
         private final Map<String, Texture> sprites = new HashMap<>(); // images déjà chargées
+
+        public EntityRenderer() {
+                font.getData().setScale(NUMBER_SCALE);
+                font.getRegion().getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear); // agrandi sans crénelage
+        }
 
         public void draw(Player player, Vector2 direction, float delta, Matrix4 projection) {
                 drawWalking(player, edward.getFrame(direction, delta), projection);
@@ -86,6 +98,22 @@ public class EntityRenderer implements Disposable {
                 batch.end();
         }
 
+        /** Dessine les dégâts au centre du monstre, un peu décalés du côté touché.
+         * Le nombre monte et s'évapore : il s'efface de plus en plus vite (progress va de 0 à 1). */
+        public void drawDamage(Monster monster, int damage, Vector2 side, float progress, Matrix4 projection) {
+                float alpha = 1 - progress * progress;
+                float x = monster.getX() + monster.getWidth() / 2 + side.x * NUMBER_SHIFT;
+                float y = monster.getY() - 2 + FRAME_SIZE / 2f + font.getCapHeight() / 2
+                                + side.y * NUMBER_SHIFT + progress * NUMBER_RISE;
+                batch.setProjectionMatrix(projection);
+                batch.begin();
+                font.setColor(0, 0, 0, alpha); // ombre, pour rester lisible sur le sable
+                font.draw(batch, "-" + damage, x + 1, y - 1, 0, Align.center, false);
+                font.setColor(1, 1, 1, alpha);
+                font.draw(batch, "-" + damage, x, y, 0, Align.center, false);
+                batch.end();
+        }
+
         /** Image sprites/identifiant.png, chargée une seule fois. */
         private Texture spriteOf(String id) {
                 return sprites.computeIfAbsent(id, key -> new Texture(Gdx.files.internal("sprites/" + key + ".png")));
@@ -110,6 +138,7 @@ public class EntityRenderer implements Disposable {
         @Override
         public void dispose() {
                 batch.dispose();
+                font.dispose();
                 edward.dispose();
                 barnaby.dispose();
                 boat.dispose();

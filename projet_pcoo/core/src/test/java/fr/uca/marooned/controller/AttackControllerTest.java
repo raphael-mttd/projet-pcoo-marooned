@@ -91,6 +91,42 @@ public class AttackControllerTest {
     }
 
     @Test
+    public void damageIsShownForAMoment() {
+        assertNull(attacks.getDamagedMonster());
+        strike();
+        assertSame(near, attacks.getDamagedMonster());
+        assertEquals(player.getAttackDamage(), attacks.getLastDamage()); // à mains nues
+        run(50); // 0,83 seconde
+        assertNull(attacks.getDamagedMonster());
+
+        int bareHands = attacks.getLastDamage();
+        player.addItem(Player.CUTLASS_ITEM_ID, 1);
+        strike();
+        assertEquals(player.getAttackDamage(), attacks.getLastDamage());
+        assertTrue(attacks.getLastDamage() > bareHands);
+    }
+
+    @Test
+    public void hitSideStaysTheSameWhenEdwardTurns() {
+        strike(); // le monstre est à gauche : il est touché sur son côté droit
+        assertEquals(1, attacks.getHitSide().x, 0.001f);
+        for (int i = 0; i < 15; i++) {
+            attacks.update(player, new Vector2(0, 1), false, FRAME);
+        }
+        assertEquals(1, attacks.getAim().y, 0.001f); // Edward regarde ailleurs
+        assertEquals(1, attacks.getHitSide().x, 0.001f);
+    }
+
+    @Test
+    public void missedStrikeShowsNoDamage() {
+        strike();
+        player.setPosition(300, 100); // hors de portée
+        run(30);
+        strike();
+        assertNull(attacks.getDamagedMonster());
+    }
+
+    @Test
     public void strikeOutOfReachHitsNothing() {
         player.setPosition(300, 100);
         attacks.update(player, new Vector2(0, 1), true, FRAME);

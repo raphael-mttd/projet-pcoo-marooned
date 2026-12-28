@@ -59,6 +59,12 @@ public class WorldRenderer implements Disposable {
 		}
 		// Dessiné après les personnages : ils passent sous le feuillage
 		mapRenderer.renderForeground(camera);
+		Monster damaged = attacks.getDamagedMonster();
+		if (damaged != null) {
+			// Tout devant, pour rester lisible sous un arbre
+			entityRenderer.drawDamage(damaged, attacks.getLastDamage(), attacks.getHitSide(),
+					attacks.getDamageProgress(), camera.combined);
+		}
 	}
 
 	/** Portes fermées, bateau et objets pas encore ramassés. */

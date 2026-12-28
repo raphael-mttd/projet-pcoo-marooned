@@ -13,11 +13,14 @@ public class AttackController {
     private static final float SWING = 0.15f; // durée d'affichage du coup
     private static final float HURT = 0.4f; // durée pendant laquelle le monstre touché est rouge et clignote
     private static final float BLINK = 0.1f; // durée d'un clignotement
+    private static final float NUMBER = 0.8f; // durée d'affichage du nombre de dégâts
 
     private final Vector2 aim = new Vector2(0, -1); // direction du coup, de longueur 1
     private List<Entity> entities = List.of(); // tout ce qu'il y a sur la carte
     private Monster hurtMonster; // le dernier monstre touché, ou null
     private Monster newHit; // le monstre touché à cette image, ou null
+    private final Vector2 hitSide = new Vector2(); // côté du monstre qui a été touché, de longueur 1
+    private int lastDamage; // dégâts du dernier coup réussi
     private float sinceAttack = COOLDOWN; // temps écoulé depuis le dernier coup
 
     /** À appeler à chaque changement de carte. */
@@ -56,6 +59,26 @@ public class AttackController {
         return aim;
     }
 
+    /** Monstre au-dessus duquel afficher les dégâts, ou null. */
+    public Monster getDamagedMonster() {
+        return sinceAttack < NUMBER ? hurtMonster : null;
+    }
+
+    /** Dégâts du dernier coup réussi. */
+    public int getLastDamage() {
+        return lastDamage;
+    }
+
+    /** Côté où le monstre a été touché : (1, 0) si Edward l'a frappé depuis la droite. */
+    public Vector2 getHitSide() {
+        return hitSide;
+    }
+
+    /** Avancée de l'affichage des dégâts, de 0 (début) à 1 (fin). */
+    public float getDamageProgress() {
+        return Math.min(sinceAttack / NUMBER, 1);
+    }
+
     /** Vrai juste après que ce monstre a été touché. */
     public boolean isHurt(Monster monster) {
         return monster == hurtMonster && sinceAttack < HURT;
@@ -71,13 +94,16 @@ public class AttackController {
         sinceAttack = 0;
         hurtMonster = null;
         Monster target = findNearest(player);
-        if (target != null && player.attack(target) > 0) {
+        int damage = target == null ? 0 : player.attack(target);
+        if (damage > 0) {
+            lastDamage = damage;
             hurtMonster = target;
             newHit = target;
             Vector2 toTarget = centerOf(target).sub(centerOf(player));
             if (!toTarget.isZero()) {
                 aim.set(toTarget).nor();
             }
+            hitSide.set(aim).scl(-1); // à l'opposé du coup, et fixe même si Edward se tourne ensuite
         }
     }
 
