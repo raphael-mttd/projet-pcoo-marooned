@@ -2,6 +2,7 @@ package fr.uca.marooned.controller;
 
 import fr.uca.marooned.engine.io.DialogueSequence;
 import fr.uca.marooned.engine.io.NpcDialogue;
+import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.NPC;
@@ -100,6 +101,20 @@ public class InteractionControllerTest {
         controller.update(player, true);
         assertFalse(dialogues.isTalking());
         assertFalse(player.hasItem("coconut"));
+    }
+
+    @Test
+    public void campfireHealsAndIsReportedOnlyOnce() {
+        InteractionController controller = controllerFor(new Campfire("f1", 17, 0, 24, 16));
+        player.takeDamage(40);
+        controller.update(player, false);
+        assertEquals("E : Se reposer", controller.getPrompt());
+        assertFalse(controller.hasRested());
+        controller.update(player, true);
+        assertTrue(controller.hasRested());
+        assertEquals(player.getMaxHp(), player.getHp());
+        controller.update(player, true); // ferme le message
+        assertFalse(controller.hasRested());
     }
 
     @Test

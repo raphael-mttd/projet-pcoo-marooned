@@ -20,6 +20,15 @@ public class HealController {
         this.dialogues = dialogues;
     }
 
+    /** Nombre de noix déjà mangées, pour la photo d'un feu de camp. */
+    public int getEaten() {
+        return eaten;
+    }
+
+    public void restore(int eaten) {
+        this.eaten = eaten;
+    }
+
     /** Appelée à chaque image : fait avancer l'effet du soin. */
     public void update(float delta) {
         sinceHeal += delta;

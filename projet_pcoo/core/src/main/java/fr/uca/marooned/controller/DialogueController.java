@@ -25,6 +25,23 @@ public class DialogueController {
         this.box = box;
     }
 
+    /** Où en sont les conversations, pour la photo d'un feu de camp. */
+    public record State(Map<String, String> progress, boolean endingPlayed) {
+        public State {
+            progress = Map.copyOf(progress);
+        }
+    }
+
+    public State save() {
+        return new State(progress, endingPlayed);
+    }
+
+    public void restore(State state) {
+        progress.clear();
+        progress.putAll(state.progress());
+        endingPlayed = state.endingPlayed();
+    }
+
     public boolean isTalking() {
         return box.isOpen();
     }

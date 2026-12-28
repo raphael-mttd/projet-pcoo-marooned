@@ -14,11 +14,13 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.DialogueController;
 import fr.uca.marooned.controller.EndingController;
+import fr.uca.marooned.controller.GameState;
 import fr.uca.marooned.controller.HealController;
 import fr.uca.marooned.controller.InteractionController;
 import fr.uca.marooned.controller.MonsterController;
 import fr.uca.marooned.controller.PlayerController;
 import fr.uca.marooned.controller.SpawnPatrolStrategy;
+import fr.uca.marooned.controller.WorldState;
 import fr.uca.marooned.engine.exception.DataParsingException;
 import fr.uca.marooned.engine.exception.MapLoadingException;
 import fr.uca.marooned.engine.factory.EntityFactory;
@@ -30,6 +32,7 @@ import fr.uca.marooned.engine.world.CollisionZone;
 import fr.uca.marooned.engine.world.GameWorldData;
 import fr.uca.marooned.engine.world.PlayerSpawn;
 import fr.uca.marooned.model.Boat;
+import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.ChaseMoveStrategy;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
@@ -68,15 +71,18 @@ public class GameScreen extends ScreenAdapter {
 	private MonsterController monsters;
 	private AttackController attacks; // les coups d'Edward
 	private HealController heal; // les noix de coco mangées
+	private String mapPath; // la carte affichée
 	private Hud hud;
 	private ScreenFade fade; // le fondu au noir du départ
 	private Map<String, ItemDefinition> items; // le contenu de items.json
 	private final Map<String, GameWorldData> visitedWorlds = new HashMap<>(); // cartes déjà chargées
 	private CollisionSystem collisionSystem;
 	private final ScreenManager screens;
+	private final GameState savedGame; // la partie à reprendre, ou null pour une nouvelle
 
-	public GameScreen(ScreenManager screens) {
+	public GameScreen(ScreenManager screens, GameState savedGame) {
 		this.screens = screens;
+		this.savedGame = savedGame;
 	}
 
 	@Override
@@ -96,7 +102,11 @@ public class GameScreen extends ScreenAdapter {
 
 		visitedWorlds.clear();
 		player = null;
-		enterMap(MAP_PATH, "default");
+		if (savedGame == null) {
+			enterMap(MAP_PATH, "default");
+		} else {
+			restore(savedGame);
+		}
 	}
 
 	/** Charge une carte et place Edward sur le point d'arrivée demandé. */
@@ -104,20 +114,56 @@ public class GameScreen extends ScreenAdapter {
 		// Une carte déjà visitée est réutilisée : les objets ramassés le restent
 		world = visitedWorlds.computeIfAbsent(path, this::loadWorld);
 
-		PlayerSpawn spawn = world.getPlayerSpawn(spawnId);
-		if (spawn == null) {
-			spawn = world.getDefaultPlayerSpawn();
-		}
-		if (spawn == null) {
-			throw new IllegalStateException("Aucun PlayerSpawn dans la carte " + path);
-		}
+		PlayerSpawn spawn = findSpawn(path, spawnId);
 		if (player == null) {
 			player = createPlayer(spawn);
 		} else {
 			// Même Player d'une carte à l'autre : il garde sa vie et son inventaire
 			player.setPosition(spawn.getX(), spawn.getY());
 		}
+		openMap(path);
+	}
 
+	/** Le point d'arrivée demandé sur une carte déjà chargée, ou celui par défaut. */
+	private PlayerSpawn findSpawn(String path, String spawnId) {
+		PlayerSpawn spawn = visitedWorlds.get(path).getPlayerSpawn(spawnId);
+		if (spawn == null) {
+			spawn = visitedWorlds.get(path).getDefaultPlayerSpawn();
+		}
+		if (spawn == null) {
+			throw new IllegalStateException("Aucun PlayerSpawn dans la carte " + path);
+		}
+		return spawn;
+	}
+
+	/** Prend la photo de toute la partie, au feu de camp (patron Memento). */
+	private GameState createState() {
+		Map<String, WorldState> worlds = new HashMap<>();
+		visitedWorlds.forEach((path, visited) -> worlds.put(path, new WorldState(visited.getEntities())));
+		return new GameState(mapPath, player.getX(), player.getY(), player.getInventorySnapshot(),
+			worlds, dialogues.save(), heal.getEaten());
+	}
+
+	/** Remet une partie neuve dans l'état de la photo. Edward revient avec toute sa vie. */
+	private void restore(GameState state) {
+		state.worlds().forEach((path, saved) -> {
+			GameWorldData fresh = loadWorld(path);
+			saved.applyTo(fresh.getEntities());
+			visitedWorlds.put(path, fresh);
+		});
+		world = visitedWorlds.get(state.mapPath());
+		player = createPlayer(findSpawn(MAP_PATH, "default")); // même vie et même vitesse qu'au début du jeu
+		player.setPosition(state.x(), state.y());
+		state.inventory().forEach(player::addItem);
+		dialogues.restore(state.dialogues());
+		heal.restore(state.eaten());
+		hud.skipFoundEffect(player);
+		openMap(state.mapPath());
+	}
+
+	/** Affiche la carte et prévient tous les contrôleurs. */
+	private void openMap(String path) {
+		mapPath = path;
 		worldRenderer.setMap(path, world.getEntities());
 		interactions = new InteractionController(world.getEntities(), items, dialogues);
 		collisionSystem = createCollisionSystem();
@@ -162,6 +208,9 @@ public class GameScreen extends ScreenAdapter {
 		Door openedDoor = interactions.getOpenedDoor();
 		if (openedDoor != null) {
 			collisionSystem.removeWall(CollisionSystem.boxOf(openedDoor));
+		}
+		if (interactions.hasRested()) {
+			screens.saveCheckpoint(createState());
 		}
 		Portal portal = interactions.getUsedPortal();
 		if (portal != null) {
@@ -306,12 +355,15 @@ public class GameScreen extends ScreenAdapter {
 		camera.update();
 	}
 
-	/** La fabrique de base, avec en plus le type Tiled « Boat » et les stratégies « patrol » et « chase ». */
+	/** La fabrique de base, avec en plus les types Tiled « Boat » et « Campfire », et les stratégies « patrol », « patrol_vertical » et « chase ». */
 	private EntityFactory createEntityFactory() {
 		EntityFactory factory = new EntityFactory();
 		factory.registerCreator("Boat", data -> new Boat(
 			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
-		factory.registerMoveStrategy("patrol", SpawnPatrolStrategy::new);
+		factory.registerCreator("Campfire", data -> new Campfire(
+			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
+		factory.registerMoveStrategy("patrol", () -> new SpawnPatrolStrategy(false));
+		factory.registerMoveStrategy("patrol_vertical", () -> new SpawnPatrolStrategy(true));
 		// Sans cible au départ : MonsterController lui donne Edward
 		factory.registerMoveStrategy("chase", () -> new ChaseMoveStrategy(0));
 		return factory;
@@ -374,8 +426,8 @@ public class GameScreen extends ScreenAdapter {
 		}
 	}
 
-	/** On ne traverse ni les PNJ, ni les portes fermées. */
+	/** On ne traverse ni les PNJ, ni les feux de camp, ni les portes fermées. */
 	private boolean isBlocking(Entity entity) {
-		return entity instanceof NPC || (entity instanceof Door door && !door.isOpen());
+		return entity instanceof NPC || entity instanceof Campfire || (entity instanceof Door door && !door.isOpen());
 	}
 }

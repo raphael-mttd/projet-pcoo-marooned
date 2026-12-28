@@ -59,6 +59,16 @@ public class HealControllerTest {
     }
 
     @Test
+    public void restoredGameRemembersEatenCoconuts() {
+        player.addItem("coconut", 2);
+        player.takeDamage(60);
+        heal.restore(1); // une noix déjà mangée avant le feu de camp
+        heal.eatCoconut(player);
+        assertEquals(40, player.getHp());
+        assertEquals(1, heal.getEaten());
+    }
+
+    @Test
     public void nothingIsEatenWithFullHealth() {
         player.addItem("cutlass", 1);
         player.addItem("coconut", 1);

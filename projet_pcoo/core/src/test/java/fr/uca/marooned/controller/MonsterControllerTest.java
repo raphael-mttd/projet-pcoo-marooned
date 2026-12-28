@@ -17,7 +17,7 @@ public class MonsterControllerTest {
 
     private final Player player = new Player("edward", 0, 0, 15, 24, 100, 150);
     private final Monster crab = new Monster("m1", "giant_crab", 200, 200, 24, 16, 30, 60, 15,
-            new SpawnPatrolStrategy());
+            new SpawnPatrolStrategy(false));
     private final MonsterController monsters = new MonsterController();
 
     @Before
@@ -110,6 +110,37 @@ public class MonsterControllerTest {
     }
 
     @Test
+    public void verticalCrabPatrolsUpAndDown() {
+        crab.setMoveStrategy(new SpawnPatrolStrategy(true));
+        float[] range = verticalRange();
+        assertEquals(150, range[0], 0.01f);
+        assertEquals(250, range[1], 0.01f);
+        assertEquals(200, crab.getX(), 0); // jamais sur le côté
+    }
+
+    @Test
+    public void verticalCrabTurnsBackAtWalls() {
+        crab.setMoveStrategy(new SpawnPatrolStrategy(true));
+        // Murs à 20 pixels du crabe, en haut et en bas (il fait 16 de haut)
+        enterMapWithWalls(new Rectangle(180, 236, 60, 20), new Rectangle(180, 160, 60, 20));
+        float[] range = verticalRange();
+        assertEquals(180, range[0], 0.01f);
+        assertEquals(220, range[1], 0.01f);
+    }
+
+    @Test
+    public void verticalPatrolZoneFollowsPushedCrab() {
+        crab.setMoveStrategy(new SpawnPatrolStrategy(true));
+        run(10);
+        monsters.push(crab, new Vector2(1, 1)); // en diagonale
+        run(10);
+        float[] range = verticalRange();
+        float shift = (float) (16 / Math.sqrt(2));
+        assertEquals(150 + shift, range[0], 0.05f);
+        assertEquals(250 + shift, range[1], 0.05f);
+    }
+
+    @Test
     public void skeletonChasesEdwardWhenHeIsNear() {
         Monster skeleton = enterMapWithSkeleton();
         player.setPosition(260, 200); // à 60 pixels
@@ -151,6 +182,18 @@ public class MonsterControllerTest {
         for (int i = 0; i < frames; i++) {
             monsters.update(player, FRAME);
         }
+    }
+
+    /** Comme patrolRange(), mais de bas en haut. */
+    private float[] verticalRange() {
+        float min = crab.getY();
+        float max = crab.getY();
+        for (int i = 0; i < 1200; i++) {
+            run(1);
+            min = Math.min(min, crab.getY());
+            max = Math.max(max, crab.getY());
+        }
+        return new float[] {min, max};
     }
 
     /** Positions extrêmes du crabe pendant 20 secondes. */

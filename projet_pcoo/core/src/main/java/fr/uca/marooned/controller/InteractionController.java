@@ -2,6 +2,7 @@ package fr.uca.marooned.controller;
 
 import com.badlogic.gdx.math.Rectangle;
 import fr.uca.marooned.engine.io.ItemDefinition;
+import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Interactable;
 import fr.uca.marooned.model.NPC;
@@ -23,6 +24,7 @@ public class InteractionController {
     private Interactable nearby; // l'élément à portée, ou null
     private Portal usedPortal; // le portail emprunté, ou null
 private Door openedDoor; // la porte ouverte à cette image, ou null
+    private boolean rested; // Edward s'est reposé à un feu à cette image
 
     public InteractionController(List<Entity> entities, Map<String, ItemDefinition> items,
                                  DialogueController dialogues) {
@@ -35,6 +37,7 @@ private Door openedDoor; // la porte ouverte à cette image, ou null
 	public void update(Player player, boolean interact) {
 	    usedPortal = null;
 	    openedDoor = null;
+	    rested = false;
 	    if (dialogues.isTalking()) {
 	        nearby = null;
 	        if (interact) {
@@ -55,6 +58,9 @@ private Door openedDoor; // la porte ouverte à cette image, ou null
 				dialogues.talkTo(npc, player); // le modèle n'a pas accès à l'affichage
 	        } else if (nearby instanceof Portal portal) {
 	            usedPortal = portal; // portail qui demande d'appuyer sur E
+	        } else if (nearby instanceof Campfire) {
+	            rested = true;
+	            dialogues.say("Feu de camp", "Edward se repose et reprend des forces. S'il meurt, la partie reprendra ici.");
 	        } else if (nearby instanceof Door door) {
 	            if (door.isOpen()) {
 	                openedDoor = door;
@@ -87,6 +93,11 @@ private Door openedDoor; // la porte ouverte à cette image, ou null
 	                        + "La clé ouvre la grande porte en bois.");
 	            },
 	            () -> dialogues.talkTo(npc, player));
+	}
+
+	/** Vrai si Edward vient de se reposer. GameScreen s'en sert pour enregistrer la partie. */
+	public boolean hasRested() {
+	    return rested;
 	}
 
 	/** Porte ouverte à cette image, ou null. GameScreen s'en sert pour libérer le passage. */

@@ -7,6 +7,7 @@ maps/tiles.png
 sprites/barnaby_walk.png
 sprites/boat.png
 sprites/bone_key.png
+sprites/campfire.png
 sprites/coconut.png
 sprites/cutlass.png
 sprites/door.png

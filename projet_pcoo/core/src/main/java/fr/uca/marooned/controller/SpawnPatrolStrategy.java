@@ -5,15 +5,35 @@ import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.MoveStrategy;
 import fr.uca.marooned.model.PatrolMoveStrategy;
 
-/** Patrouille autour du point de départ du monstre, et fait demi-tour devant un mur. */
+/** Patrouille autour du point de départ du monstre, de gauche à droite ou de haut en bas, et fait demi-tour devant un mur. */
 public class SpawnPatrolStrategy implements MoveStrategy {
+    private final boolean vertical; // de haut en bas, au lieu de gauche à droite
     private MoveStrategy patrol; // créée au premier déplacement, quand on connaît le monstre
     private float minX;
     private float maxX;
     private float expectedX; // où le monstre devrait être, si aucun mur ne l'a arrêté
 
+    public SpawnPatrolStrategy(boolean vertical) {
+        this.vertical = vertical;
+    }
+
+    /** PatrolMoveStrategy ne connaît que l'horizontale : pour la verticale, on échange x et y le temps du calcul. */
     @Override
     public void updatePosition(Entity entity, float delta) {
+        if (vertical) {
+            swapAxes(entity);
+            patrol(entity, delta);
+            swapAxes(entity);
+        } else {
+            patrol(entity, delta);
+        }
+    }
+
+    private void swapAxes(Entity entity) {
+        entity.setPosition(entity.getY(), entity.getX());
+    }
+
+    private void patrol(Entity entity, float delta) {
         if (patrol == null) {
             float radius = entity instanceof Monster monster ? monster.getPatrolRadius() : 0;
             setZone(entity.getX() - radius, entity.getX() + radius);
@@ -27,10 +47,11 @@ public class SpawnPatrolStrategy implements MoveStrategy {
     }
 
     /** Déplace la zone avec le monstre quand il est poussé, sinon il croirait avoir touché un mur. */
-    public void moveZone(float dx) {
+    public void moveZone(float dx, float dy) {
+        float shift = vertical ? dy : dx;
         if (patrol != null) {
-            setZone(minX + dx, maxX + dx);
-            expectedX += dx;
+            setZone(minX + shift, maxX + shift);
+            expectedX += shift;
         }
     }
 

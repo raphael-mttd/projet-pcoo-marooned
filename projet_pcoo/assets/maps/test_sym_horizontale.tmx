@@ -97,7 +97,7 @@
    <properties>
     <property name="aggroRadius" type="float" value="200"/>
     <property name="damage" type="int" value="20"/>
-    <property name="hp" type="int" value="50"/>
+    <property name="hp" type="int" value="60"/>
     <property name="monsterType" value="skeleton"/>
     <property name="speed" type="float" value="70"/>
     <property name="strategy" value="chase"/>

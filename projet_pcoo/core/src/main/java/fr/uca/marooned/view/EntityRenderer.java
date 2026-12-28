@@ -12,6 +12,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import fr.uca.marooned.model.Boat;
+import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Monster;
@@ -28,6 +29,8 @@ public class EntityRenderer implements Disposable {
         private static final int STRIKE_SIZE = 48; // taille de l'image d'un coup
         private static final int STRIKE_DISTANCE = 22; // le bout du coup arrive à 36 pixels du centre d'Edward
         private static final int NUMBER_RISE = 14; // de combien monte le nombre de dégâts, en pixels
+        private static final int FLAME_FRAMES = 3; // images de la flamme, côte à côte
+        private static final float FLAME_DURATION = 0.15f; // durée d'une image de la flamme, en secondes
         private static final Color HEALED = new Color(0.45f, 1, 0.45f, 1); // teinte d'Edward après un soin
         private static final float NUMBER_SCALE = 1.2f; // taille du nombre, 1 = taille normale de la police
         private static final int NUMBER_SHIFT = 8; // décalage du nombre vers le côté touché, en pixels
@@ -40,6 +43,7 @@ public class EntityRenderer implements Disposable {
         private final Texture boat = new Texture(Gdx.files.internal("sprites/boat.png"));
         private final TextureRegion punch = new TextureRegion(new Texture(Gdx.files.internal("sprites/punch.png")));
         private final TextureRegion slash = new TextureRegion(new Texture(Gdx.files.internal("sprites/slash.png")));
+        private float flameTime; // temps écoulé, pour animer les feux de camp
         private final Map<String, Texture> sprites = new HashMap<>(); // images déjà chargées
 
         public EntityRenderer() {
@@ -145,6 +149,14 @@ public class EntityRenderer implements Disposable {
                 batch.begin();
                 batch.draw(boat, entity.getX(), entity.getY());
                 batch.end();
+        }
+
+        /** Dessine un feu de camp, avec sprites/campfire.png : les images de la flamme se suivent en boucle. */
+        public void drawCampfire(Campfire campfire, float delta, Matrix4 projection) {
+                flameTime += delta;
+                int frame = (int) (flameTime / FLAME_DURATION) % FLAME_FRAMES;
+                drawWalking(campfire, new TextureRegion(spriteOf("campfire"),
+                                frame * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE), projection);
         }
 
         /** Dessine une porte fermée, à la taille de son rectangle Tiled. */

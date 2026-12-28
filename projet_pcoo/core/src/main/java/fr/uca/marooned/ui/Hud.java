@@ -55,6 +55,15 @@ public class Hud implements Disposable {
         }
     }
 
+    /** Affiche sans effet les pièces déjà possédées, quand la partie reprend à un feu de camp. */
+    public void skipFoundEffect(Player player) {
+        for (String part : shipParts) {
+            if (player.hasItem(part)) {
+                foundSince.put(part, FOUND_DURATION);
+            }
+        }
+    }
+
     /** Appelée à chaque image : la vie au centre, les objets à gauche, les pièces du bateau à droite. */
     public void render(Player player, float delta) {
 		drawHealthBar(player);

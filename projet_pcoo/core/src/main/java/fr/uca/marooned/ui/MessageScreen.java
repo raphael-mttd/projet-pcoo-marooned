@@ -1,7 +1,6 @@
 package fr.uca.marooned.ui;
 
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture.TextureFilter;
@@ -12,7 +11,9 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
-/** Écran simple : un titre, un texte d'aide, et une action pour Entrée et Échap. */
+import java.util.Map;
+
+/** Écran simple : un titre, un texte d'aide, et une action par touche. */
 public class MessageScreen extends ScreenAdapter {
     private static final float WIDTH = 640;
     private static final float HEIGHT = 480;
@@ -20,19 +21,17 @@ public class MessageScreen extends ScreenAdapter {
     private final String title;
     private final Color titleColor;
     private final String help;
-    private final Runnable onEnter; // ce que fait la touche Entrée
-    private final Runnable onEscape; // ce que fait la touche Échap
+    private final Map<Integer, Runnable> actions; // ce que fait chaque touche
 
     private Viewport viewport;
     private SpriteBatch batch;
     private BitmapFont font;
 
-    public MessageScreen(String title, Color titleColor, String help, Runnable onEnter, Runnable onEscape) {
+    public MessageScreen(String title, Color titleColor, String help, Map<Integer, Runnable> actions) {
         this.title = title;
         this.titleColor = titleColor;
         this.help = help;
-        this.onEnter = onEnter;
-        this.onEscape = onEscape;
+        this.actions = actions;
     }
 
     /** Appelée par LibGDX quand l'écran s'affiche. */
@@ -59,11 +58,12 @@ public class MessageScreen extends ScreenAdapter {
         font.draw(batch, help, 0, 200, WIDTH, Align.center, false);
         batch.end();
 
-        // En dernier : ces actions peuvent changer d'écran, et donc libérer celui-ci
-        if (Gdx.input.isKeyJustPressed(Keys.ENTER)) {
-            onEnter.run();
-        } else if (Gdx.input.isKeyJustPressed(Keys.ESCAPE)) {
-            onEscape.run();
+        // En dernier : une action peut changer d'écran, et donc libérer celui-ci
+        for (Map.Entry<Integer, Runnable> action : actions.entrySet()) {
+            if (Gdx.input.isKeyJustPressed(action.getKey())) {
+                action.getValue().run();
+                return;
+            }
         }
     }
 

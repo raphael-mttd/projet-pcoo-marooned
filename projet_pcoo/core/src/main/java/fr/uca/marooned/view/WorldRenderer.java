@@ -8,6 +8,7 @@ import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.EndingController;
 import fr.uca.marooned.controller.HealController;
 import fr.uca.marooned.model.Boat;
+import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Monster;
@@ -86,7 +87,7 @@ public class WorldRenderer implements Disposable {
 		}
 	}
 
-	/** PNJ et monstres vivants (ou tout juste vaincus), soit derrière Edward, soit devant lui. */
+	/** PNJ, feux de camp et monstres vivants (ou tout juste vaincus), soit derrière Edward, soit devant lui. */
 	private void drawCharacters(OrthographicCamera camera, Player player, float delta, boolean behind) {
 		for (Entity entity : entities) {
 			if (entity.getY() > player.getY() != behind) {
@@ -94,6 +95,8 @@ public class WorldRenderer implements Disposable {
 			}
 			if (entity instanceof NPC npc) {
 				entityRenderer.drawNpc(npc, ending.getDirectionOf(npc), delta, camera.combined);
+			} else if (entity instanceof Campfire campfire) {
+				entityRenderer.drawCampfire(campfire, delta, camera.combined);
 			} else if (entity instanceof Monster monster
 					&& (monster.isAlive() || attacks.isHurt(monster)) && attacks.isVisible(monster)) {
 				entityRenderer.drawMonster(monster, attacks.isHurt(monster), camera.combined);

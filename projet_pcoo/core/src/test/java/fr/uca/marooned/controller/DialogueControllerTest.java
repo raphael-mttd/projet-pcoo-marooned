@@ -88,6 +88,20 @@ public class DialogueControllerTest {
     }
 
     @Test
+    public void restoredConversationGoesBackToTheSavedPoint() {
+        DialogueController.State start = dialogues.save();
+        dialogues.talkTo(barnaby, player);
+        while (dialogues.isTalking()) {
+            dialogues.advance();
+        }
+        assertTrue(dialogues.hasMet(barnaby));
+        dialogues.restore(start);
+        assertFalse(dialogues.hasMet(barnaby));
+        dialogues.talkTo(barnaby, player);
+        assertEquals("Bonjour", view.getLine());
+    }
+
+    @Test
     public void npcWithoutDialogueSaysNothing() {
         dialogues.talkTo(npc("parrot"), player);
         assertFalse(dialogues.isTalking());

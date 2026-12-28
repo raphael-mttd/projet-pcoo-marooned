@@ -76,11 +76,12 @@ public class MonsterController {
     /** Le monstre touché glisse en arrière, et sa zone de patrouille avec lui. */
     private void slide(Monster monster, float delta) {
         float startX = monster.getX();
+        float startY = monster.getY();
         float distance = PUSH_DISTANCE / PUSH_DURATION * Math.min(delta, pushTime);
         monster.move(pushDirection.x * distance, pushDirection.y * distance);
         keepOutOfWalls(monster);
         if (monster.getMoveStrategy() instanceof SpawnPatrolStrategy patrol) {
-            patrol.moveZone(monster.getX() - startX);
+            patrol.moveZone(monster.getX() - startX, monster.getY() - startY);
         }
         pushTime -= delta;
         if (pushTime <= 0) {
