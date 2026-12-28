@@ -8,9 +8,11 @@ sprites/barnaby_walk.png
 sprites/boat.png
 sprites/bone_key.png
 sprites/coconut.png
+sprites/cutlass.png
 sprites/door.png
 sprites/edward.png
 sprites/giant_crab.png
+sprites/punch.png
 sprites/ship_compass.png
 sprites/ship_plank.png
 sprites/ship_sail.png

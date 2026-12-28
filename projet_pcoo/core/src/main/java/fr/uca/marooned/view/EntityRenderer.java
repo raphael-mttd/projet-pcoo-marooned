@@ -22,14 +22,15 @@ public class EntityRenderer implements Disposable {
 
         private static final int FRAME_SIZE = 32;
         private static final int STEP_LENGTH = 6; // un pas de monstre, en pixels
-        private static final int SLASH_SIZE = 48; // taille de l'image d'un coup
-        private static final int SLASH_DISTANCE = 22; // le bout du coup arrive à 36 pixels du centre d'Edward
+        private static final int STRIKE_SIZE = 48; // taille de l'image d'un coup
+        private static final int STRIKE_DISTANCE = 22; // le bout du coup arrive à 36 pixels du centre d'Edward
 
         private final SpriteBatch batch = new SpriteBatch();
         private final WalkAnimation edward = new WalkAnimation("sprites/edward.png");
         private final WalkAnimation barnaby = new WalkAnimation("sprites/barnaby_walk.png");
         private final Texture door = new Texture(Gdx.files.internal("sprites/door.png"));
         private final Texture boat = new Texture(Gdx.files.internal("sprites/boat.png"));
+        private final TextureRegion punch = new TextureRegion(new Texture(Gdx.files.internal("sprites/punch.png")));
         private final TextureRegion slash = new TextureRegion(new Texture(Gdx.files.internal("sprites/slash.png")));
         private final Map<String, Texture> sprites = new HashMap<>(); // images déjà chargées
 
@@ -73,14 +74,15 @@ public class EntityRenderer implements Disposable {
                 batch.setColor(Color.WHITE);
         }
 
-        /** Dessine le coup d'Edward autour de lui : l'image, tournée vers la droite, pivote vers la cible. */
-        public void drawSlash(Player player, Vector2 aim, Matrix4 projection) {
-                float half = SLASH_SIZE / 2f;
+        /** Dessine le coup d'Edward, de poing ou de coutelas : l'image, tournée vers la droite, pivote vers la cible. */
+        public void drawStrike(Player player, Vector2 aim, Matrix4 projection) {
+                TextureRegion image = player.hasItem(Player.CUTLASS_ITEM_ID) ? slash : punch;
+                float half = STRIKE_SIZE / 2f;
                 batch.setProjectionMatrix(projection);
                 batch.begin();
-                batch.draw(slash, player.getX() + player.getWidth() / 2 - half + aim.x * SLASH_DISTANCE,
-                                player.getY() + player.getHeight() / 2 - half + aim.y * SLASH_DISTANCE,
-                                half, half, SLASH_SIZE, SLASH_SIZE, 1, 1, aim.angleDeg());
+                batch.draw(image, player.getX() + player.getWidth() / 2 - half + aim.x * STRIKE_DISTANCE,
+                                player.getY() + player.getHeight() / 2 - half + aim.y * STRIKE_DISTANCE,
+                                half, half, STRIKE_SIZE, STRIKE_SIZE, 1, 1, aim.angleDeg());
                 batch.end();
         }
 
@@ -112,6 +114,7 @@ public class EntityRenderer implements Disposable {
                 barnaby.dispose();
                 boat.dispose();
                 door.dispose();
+                punch.getTexture().dispose();
                 slash.getTexture().dispose();
                 for (Texture sprite : sprites.values()) {
                         sprite.dispose();

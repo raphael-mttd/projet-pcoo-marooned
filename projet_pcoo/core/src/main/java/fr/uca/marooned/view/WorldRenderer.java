@@ -55,7 +55,7 @@ public class WorldRenderer implements Disposable {
 		}
 		drawCharacters(camera, player, delta, false); // ceux qui sont devant lui
 		if (attacks.isSwinging()) {
-			entityRenderer.drawSlash(player, attacks.getAim(), camera.combined);
+			entityRenderer.drawStrike(player, attacks.getAim(), camera.combined);
 		}
 		// Dessiné après les personnages : ils passent sous le feuillage
 		mapRenderer.renderForeground(camera);

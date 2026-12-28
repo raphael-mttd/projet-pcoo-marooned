@@ -81,10 +81,10 @@ public class GameScreen extends ScreenAdapter {
 		camera = new OrthographicCamera();
 		viewport = new FitViewport(VIEW_WIDTH, VIEW_HEIGHT, camera);
 		dialogBox = new DialogBox();
-		hud = new Hud();
 		fade = new ScreenFade();
 		dialogues = new DialogueController(loadDialogues(), dialogBox);
 		items = loadItems();
+		hud = new Hud(items);
 		ending = new EndingController(dialogues);
 		monsters = new MonsterController();
 		attacks = new AttackController();
@@ -190,7 +190,7 @@ public class GameScreen extends ScreenAdapter {
 		if (transition != null) {
 			transition.renderOldView();
 		}
-		hud.render(player);
+		hud.render(player, delta);
 		dialogBox.render();
 		String prompt = interactions.getPrompt();
 		if (prompt != null) {
