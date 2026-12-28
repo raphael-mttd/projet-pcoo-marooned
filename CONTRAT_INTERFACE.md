@@ -101,6 +101,11 @@ Zone de transition permettant de changer de carte `.tmx`.
 ### 2.7 `Boat`
 Bateau de la scène de fin. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` depuis `GameScreen`, avec `registerCreator("Boat", ...)`.
 
+### 2.8 `Campfire`
+**Prévu, pas encore codé : ne pas en poser sur une carte pour l'instant, elle ne se chargerait plus.**
+
+Feu de camp servant de point de reprise. Avec la touche d'interaction, le joueur s'y repose : il retrouve toute sa vie, et y reprendra avec son inventaire après une mort. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type sera ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+
 ---
 
 ## 3. Signatures minimales du package `fr.uca.marooned.model`
