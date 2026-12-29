@@ -17,18 +17,16 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
    - `TiledMapParserTest`, ligne 301 : `"/assets\\maps\\island.tmx"`
    - `JsonDataLoaderTest`, ligne 356 : `"/assets\\data\\cp-items.json"`
 
+3. **Lire `requiredWeaponId` dans `EntityFactory.createMonster()`** : c'est l'arme qu'il faut pour blesser un monstre, ajoutée par Bastien dans `Monster`. Propriété facultative de type texte, vide par défaut (toutes les armes le blessent). Il suffit de la passer à `monster.setRequiredWeaponId(...)`. Ensuite, je mettrai `cutlass` aux squelettes dans Tiled et j'enlèverai ma règle de `AttackController`.
+
 ## Bastien
 
-1. **Pousser sur `feat/nico-integration`, dans `projet_pcoo/`** (et pas dans `projet-pco/`). Tes deux derniers commits sur `feat/bastien` ajoutent puis suppriment les mêmes fichiers : il n'y a rien à récupérer dedans. Si tu as du travail plus récent, il n'est pas encore en ligne.
-
-2. **Relire ce que j'ai ajouté dans ta partie**
+1. **Relire ce que j'ai ajouté dans ta partie**
    - `model/Boat.java` : le bateau de la fin.
    - `model/Campfire.java` : le feu de camp, qui rend toute la vie.
    - `controller/SpawnPatrolStrategy.java` : la patrouille des crabes. Elle utilise ta `PatrolMoveStrategy` sans la modifier.
 
-3. **À garder**, car mon code s'en sert : `NPC.isQuestCompleted()`, `COCONUT_ITEM_ID` et `BARNABY_REQUIRED_COCONUTS`.
-
-4. **Facultatif, avec Raphaël** : la règle « un squelette ne craint que le coutelas » est dans mon `AttackController`. Elle serait mieux dans `Monster`, avec une propriété réglable dans Tiled.
+2. **À garder**, car mon code s'en sert : `NPC.isQuestCompleted()`, `COCONUT_ITEM_ID` et `BARNABY_REQUIRED_COCONUTS`.
 
 `ChaseMoveStrategy` est déjà branchée sur les squelettes, tu n'as rien à faire.
 

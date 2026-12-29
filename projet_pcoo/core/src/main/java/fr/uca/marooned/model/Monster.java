@@ -11,9 +11,16 @@ public class Monster extends Entity implements Movable, Damageable {
     private MoveStrategy moveStrategy;
     private float patrolRadius = 64f;
     private float aggroRadius = 128f;
+    private String requiredWeaponId; // null ou vide = vulnérable à toutes les attaques
 
     public Monster(String id, String monsterType, float x, float y, float width, float height,
                    int maxHp, float speed, int damage, MoveStrategy moveStrategy) {
+        this(id, monsterType, x, y, width, height, maxHp, speed, damage, moveStrategy, null);
+    }
+
+    public Monster(String id, String monsterType, float x, float y, float width, float height,
+                   int maxHp, float speed, int damage, MoveStrategy moveStrategy,
+                   String requiredWeaponId) {
         super(id, "Monster", x, y, width, height);
         this.monsterType = Objects.requireNonNull(monsterType, "monsterType requis");
         this.maxHp = Math.max(1, maxHp);
@@ -21,6 +28,7 @@ public class Monster extends Entity implements Movable, Damageable {
         this.speed = Math.max(0f, speed);
         this.damage = Math.max(0, damage);
         this.moveStrategy = moveStrategy;
+        setRequiredWeaponId(requiredWeaponId);
     }
 
     @Override
@@ -76,4 +84,21 @@ public class Monster extends Entity implements Movable, Damageable {
     public void setPatrolRadius(float patrolRadius) { this.patrolRadius = Math.max(0f, patrolRadius); }
     public float getAggroRadius() { return aggroRadius; }
     public void setAggroRadius(float aggroRadius) { this.aggroRadius = Math.max(0f, aggroRadius); }
+
+    public String getRequiredWeaponId() { return requiredWeaponId; }
+
+    public void setRequiredWeaponId(String requiredWeaponId) {
+        if (requiredWeaponId == null || requiredWeaponId.isBlank()) {
+            this.requiredWeaponId = null;
+        } else {
+            this.requiredWeaponId = requiredWeaponId.trim();
+        }
+    }
+
+    public boolean canBeDamagedBy(String weaponId) {
+        if (requiredWeaponId == null) {
+            return true;
+        }
+        return requiredWeaponId.equals(weaponId);
+    }
 }
