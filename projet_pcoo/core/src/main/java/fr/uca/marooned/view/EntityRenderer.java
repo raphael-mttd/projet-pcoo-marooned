@@ -39,6 +39,7 @@ public class EntityRenderer implements Disposable {
         private static final int STRIKE_DISTANCE = 22; // le bout du coup arrive à 36 pixels du centre d'Edward
         private static final int NUMBER_RISE = 14; // de combien monte le nombre de dégâts, en pixels
         private static final int ITEM_JUMP = 14; // hauteur du saut d'un objet qui apparaît, en pixels
+        private static final float HEARTH_CENTER = 4; // milieu des pierres d'un feu de camp, au-dessus du bas de son image
         private static final float SIGNAL_BLINK = 0.1f; // durée d'un clignotement du boss avant sa charge
         private static final int LOOT_SIZE = 28; // taille de l'objet volé
         private static final float LOOT_DISTANCE = 9; // du milieu du crabe à l'objet, à hauteur des pinces
@@ -268,13 +269,13 @@ public class EntityRenderer implements Disposable {
                 batch.end();
         }
 
-        /** Dessine la terre brûlée autour d'un feu de camp, centrée sous lui. */
+        /** Dessine la terre brûlée autour d'un feu de camp, centrée sous ses pierres. */
         public void drawScorch(Campfire campfire, Matrix4 projection) {
                 Texture scorch = spriteOf("scorch");
                 batch.setProjectionMatrix(projection);
                 batch.begin();
                 batch.draw(scorch, campfire.getX() + (campfire.getWidth() - scorch.getWidth()) / 2,
-                                campfire.getY() + (campfire.getHeight() - scorch.getHeight()) / 2);
+                                campfire.getY() + HEARTH_CENTER - scorch.getHeight() / 2f);
                 batch.end();
         }
 
