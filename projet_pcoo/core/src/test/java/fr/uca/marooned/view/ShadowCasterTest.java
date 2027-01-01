@@ -7,6 +7,7 @@ import org.junit.Test;
 
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -30,8 +31,8 @@ public class ShadowCasterTest {
 	}
 
 	@Test
-	public void showsTheWallAndWhatIsInFront() {
-		assertFalse(isHidden(110, 50)); // le mur
+	public void shadowStartsAtTheNearestSide() {
+		assertTrue(isHidden(101, 50)); // le mur lui-même
 		assertFalse(isHidden(80, 50)); // devant
 		assertFalse(isHidden(20, 50)); // dans le dos d'Edward
 	}
@@ -45,8 +46,25 @@ public class ShadowCasterTest {
 	public void touchingWallsDoNotShadeEachOther() {
 		Rectangle next = new Rectangle(120, 0, 200, 40); // collé à droite du premier
 		assertTrue(isHiddenBy(List.of(wall), 200, 20));
-		assertFalse(isHiddenBy(List.of(wall, next), 200, 20)); // un seul bloc, visible en entier
+		eye.set(200, -50); // en dessous des deux
+		assertFalse(isHiddenBy(List.of(wall, next), 110, 20)); // une seule face, visible en entier
+		assertFalse(isHiddenBy(List.of(wall, next), 130, 20));
 		assertTrue(isHiddenBy(List.of(wall, next), 200, 60)); // le sol derrière reste caché
+	}
+
+	@Test
+	public void faceIsSeenFromBelowOnly() {
+		eye.set(110, -50);
+		assertFalse(isHidden(110, 20)); // la face
+		assertTrue(isHidden(110, 80)); // le dessus
+		eye.set(110, 150);
+		assertTrue(isHidden(110, 20));
+	}
+
+	@Test
+	public void noFaceWhereAnotherWallIsAttachedBelow() {
+		List<Rectangle> walls = List.of(new Rectangle(0, 0, 300, 60), new Rectangle(100, -80, 20, 80));
+		assertEquals(3, new ShadowCaster(walls).getFaces().size()); // à gauche, à droite, et sous le mur du bas
 	}
 
 	@Test

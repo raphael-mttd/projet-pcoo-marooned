@@ -22,6 +22,9 @@ public class SightRenderer implements Disposable {
 	private static final float CHANGE_SPEED = 4; // vitesse à laquelle la lumière change
 	private static final float FLICKER = 4; // la flamme fait bouger le bord de la lumière
 	private static final float FLICKER_SPEED = 9;
+	private static final float FACE_SHADE = 0.75f; // la face d'un mur s'assombrit plus vite que le sol, de 0 à 1
+	private static final float FACE_STEP = 16; // une face est assombrie par bandes de cette largeur
+	private static final float GRAZING = 12; // à cette distance sous un mur, on voit bien sa face
 	private static final float FAR = 2000; // plus loin que les bords de l'écran
 	private static final int SLICES = 48; // le cercle de lumière est découpé en parts
 
@@ -52,6 +55,7 @@ public class SightRenderer implements Disposable {
 		shapes.setProjectionMatrix(projection);
 		shapes.begin(ShapeRenderer.ShapeType.Filled);
 		drawDistance(eye);
+		drawFaces(eye);
 		shapes.setColor(Color.BLACK);
 		for (float[] q : shadows.shadowsFrom(eye)) {
 			shapes.triangle(q[0], q[1], q[2], q[3], q[4], q[5]);
@@ -68,6 +72,26 @@ public class SightRenderer implements Disposable {
 		Color dark = new Color(0, 0, 0, darkness);
 		drawRing(eye, edge * CLEAR_PART, edge, clear, dark);
 		drawRing(eye, edge, FAR, dark, dark);
+	}
+
+	/** Assombrit les faces des murs : de plus en plus avec la distance, et jusqu'au noir si Edward n'est pas en dessous. */
+	private void drawFaces(Vector2 eye) {
+		for (Rectangle face : shadows.getFaces()) {
+			float hidden = 1 - MathUtils.clamp((face.y - eye.y) / GRAZING, 0, 1);
+			float right = face.x + face.width;
+			for (float x = face.x; x < right; x += FACE_STEP) {
+				float end = Math.min(x + FACE_STEP, right);
+				Color from = faceShade(eye, x, face.y, hidden);
+				Color to = faceShade(eye, end, face.y, hidden);
+				shapes.rect(x, face.y, end - x, face.height, from, to, to, from);
+			}
+		}
+	}
+
+	/** Le noir à poser à cet endroit d'une face. hidden : 1 si Edward ne peut pas la voir. */
+	private Color faceShade(Vector2 eye, float x, float y, float hidden) {
+		float distance = Math.min(eye.dst(x, y) / radius, 1);
+		return new Color(0, 0, 0, Math.max(hidden, FACE_SHADE * darkness * distance));
 	}
 
 	/** Un anneau qui passe d'une couleur à l'autre, du bord intérieur au bord extérieur. */

@@ -6,9 +6,11 @@ import com.badlogic.gdx.math.Vector2;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Calcule les ombres des murs : les zones qu'ils cachent à celui qui regarde.
- * Des murs collés forment un seul bloc : seul le contour du bloc fait de l'ombre, et le bloc reste visible. */
+/** Calcule ce que les murs cachent à celui qui regarde.
+ * Un mur a deux parties : sa face, tournée vers la caméra, qu'on voit quand on est en dessous, et son dessus, toujours
+ * caché. L'ombre part donc du côté du mur le plus proche. Des murs collés forment un seul bloc. */
 public class ShadowCaster {
+	private static final float FACE_HEIGHT = 46; // hauteur de la face dans cave_walls.png
 	private static final float STRETCH = 50; // l'ombre s'étire bien au-delà de l'écran
 	private static final float OUTSIDE = 0.5f; // pour regarder juste à côté d'un mur, en pixels
 
@@ -16,36 +18,77 @@ public class ShadowCaster {
 	private record Edge(Vector2 start, Vector2 end, Vector2 outward) {
 	}
 
+	private final List<Rectangle> faces = new ArrayList<>();
+	private final List<Rectangle> tops = new ArrayList<>();
 	private final List<Edge> outline = new ArrayList<>();
 
 	public ShadowCaster(List<Rectangle> walls) {
 		for (Rectangle wall : walls) {
-			float right = wall.x + wall.width;
-			float top = wall.y + wall.height;
-			for (float[] part : freeParts(walls, wall.x - OUTSIDE, wall.y, top, true)) {
-				outline.add(new Edge(new Vector2(wall.x, part[0]), new Vector2(wall.x, part[1]), new Vector2(-1, 0)));
-			}
-			for (float[] part : freeParts(walls, right + OUTSIDE, wall.y, top, true)) {
-				outline.add(new Edge(new Vector2(right, part[0]), new Vector2(right, part[1]), new Vector2(1, 0)));
-			}
-			for (float[] part : freeParts(walls, wall.y - OUTSIDE, wall.x, right, false)) {
-				outline.add(new Edge(new Vector2(part[0], wall.y), new Vector2(part[1], wall.y), new Vector2(0, -1)));
-			}
-			for (float[] part : freeParts(walls, top + OUTSIDE, wall.x, right, false)) {
-				outline.add(new Edge(new Vector2(part[0], top), new Vector2(part[1], top), new Vector2(0, 1)));
-			}
+			split(wall, walls);
 		}
+		addOutline(tops, tops); // les dessus font de l'ombre même sur les faces
+		addOutline(faces, walls);
 	}
 
-	/** Un quadrilatère (x, y, x, y...) derrière chaque morceau du contour qui tourne le dos à l'œil. */
+	/** Les faces des murs. Au moteur de rendu de les assombrir selon la place d'Edward. */
+	public List<Rectangle> getFaces() {
+		return faces;
+	}
+
+	/** Les zones cachées, en quadrilatères (x, y, x, y...) : le dessus des murs, et tout ce qui est derrière eux. */
 	public List<float[]> shadowsFrom(Vector2 eye) {
 		List<float[]> shadows = new ArrayList<>();
+		for (Rectangle top : tops) {
+			float right = top.x + top.width;
+			float up = top.y + top.height;
+			shadows.add(new float[] {top.x, top.y, right, top.y, right, up, top.x, up});
+		}
 		for (Edge edge : outline) {
 			if (new Vector2(eye).sub(edge.start()).dot(edge.outward()) < 0) {
 				shadows.add(stretch(edge.start(), edge.end(), eye));
 			}
 		}
 		return shadows;
+	}
+
+	/** Sépare un mur en faces et en dessus. Il n'y a une face que là où rien n'est collé sous le mur. */
+	private void split(Rectangle wall, List<Rectangle> walls) {
+		float height = Math.min(FACE_HEIGHT, wall.height);
+		float right = wall.x + wall.width;
+		float end = wall.x; // où s'arrête la face précédente
+		for (float[] part : freeParts(walls, wall.y - OUTSIDE, wall.x, right, false)) {
+			faces.add(new Rectangle(part[0], wall.y, part[1] - part[0], height));
+			addTop(end, wall.y, part[0], wall.y + height);
+			end = part[1];
+		}
+		addTop(end, wall.y, right, wall.y + height);
+		addTop(wall.x, wall.y + height, right, wall.y + wall.height);
+	}
+
+	private void addTop(float left, float bottom, float right, float up) {
+		if (right > left && up > bottom) {
+			tops.add(new Rectangle(left, bottom, right - left, up - bottom));
+		}
+	}
+
+	/** Ajoute au contour les côtés de ces blocs qui ne touchent aucun des voisins. */
+	private void addOutline(List<Rectangle> blocks, List<Rectangle> neighbours) {
+		for (Rectangle block : blocks) {
+			float right = block.x + block.width;
+			float up = block.y + block.height;
+			for (float[] part : freeParts(neighbours, block.x - OUTSIDE, block.y, up, true)) {
+				outline.add(new Edge(new Vector2(block.x, part[0]), new Vector2(block.x, part[1]), new Vector2(-1, 0)));
+			}
+			for (float[] part : freeParts(neighbours, right + OUTSIDE, block.y, up, true)) {
+				outline.add(new Edge(new Vector2(right, part[0]), new Vector2(right, part[1]), new Vector2(1, 0)));
+			}
+			for (float[] part : freeParts(neighbours, block.y - OUTSIDE, block.x, right, false)) {
+				outline.add(new Edge(new Vector2(part[0], block.y), new Vector2(part[1], block.y), new Vector2(0, -1)));
+			}
+			for (float[] part : freeParts(neighbours, up + OUTSIDE, block.x, right, false)) {
+				outline.add(new Edge(new Vector2(part[0], up), new Vector2(part[1], up), new Vector2(0, 1)));
+			}
+		}
 	}
 
 	/** Les parties d'un côté, de from à to, qui ne sont pas collées à un autre mur.
