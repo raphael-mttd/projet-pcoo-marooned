@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "id": "torch",
+      "name": "Torche",
+      "category": "tool",
+      "description": "Une vieille torche qui brûle encore. Elle éclaire bien plus loin dans la grotte.",
+      "stackable": false,
+      "maxStack": 1,
+      "properties": {}
+    }
+  ]
+}

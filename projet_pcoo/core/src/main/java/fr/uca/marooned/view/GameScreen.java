@@ -62,6 +62,7 @@ import fr.uca.marooned.ui.ScreenFade;
 import fr.uca.marooned.ui.ScreenManager;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -99,6 +100,7 @@ public class GameScreen extends ScreenAdapter {
 	private FadeController spawnFade; // le fondu quand Edward apparaît ou meurt
 	private Map<String, ItemDefinition> items; // le contenu de items.json
 	private final Map<String, GameWorldData> visitedWorlds = new HashMap<>(); // cartes déjà chargées
+	private final ScreenShake shake = new ScreenShake(); // l'écran tremble quand la grille s'ouvre
 	private CollisionSystem collisionSystem;
 	private final ScreenManager screens;
 	private final GameState savedGame; // la partie à reprendre, ou null pour une nouvelle
@@ -194,7 +196,7 @@ public class GameScreen extends ScreenAdapter {
 	/** Affiche la carte et prévient tous les contrôleurs. */
 	private void openMap(String path) {
 		mapPath = path;
-		worldRenderer.setMap(path, world.getEntities());
+		worldRenderer.setMap(path, world.getEntities(), toRectangles(world.getCollisionZones()));
 		interactions = new InteractionController(world.getEntities(), items, dialogues);
 		collisionSystem = createCollisionSystem();
 		ending.enterMap(world.getEntities(), worldRenderer::getPath, collisionSystem);
@@ -314,6 +316,7 @@ public class GameScreen extends ScreenAdapter {
 			PuzzleGate openedGate = puzzle.consumeOpenedGate();
 			if (openedGate != null) {
 				collisionSystem.removeWall(CollisionSystem.boxOf(openedGate));
+				shake.start();
 			}
 			if (eat) {
 				heal.eatCoconut(player);
@@ -327,6 +330,9 @@ public class GameScreen extends ScreenAdapter {
 	/** Dessine le monde, puis l'interface, puis le voile noir. */
 	private void draw(Vector2 direction, float delta) {
 		updateCamera();
+		shake.update(delta);
+		camera.translate(0, shake.getOffset());
+		camera.update();
 		if (transition != null) {
 			transition.shiftCamera(camera);
 		}
@@ -537,7 +543,10 @@ public class GameScreen extends ScreenAdapter {
 
 	private Map<String, ItemDefinition> loadItems() {
 		try {
-			return new JsonDataLoader().loadItems("data/items.json");
+			JsonDataLoader loader = new JsonDataLoader();
+			Map<String, ItemDefinition> items = new LinkedHashMap<>(loader.loadItems("data/items.json"));
+			items.putAll(loader.loadItems("data/cave_items.json")); // la torche de la grotte
+			return items;
 		} catch (DataParsingException e) {
 			throw new IllegalStateException("Impossible de charger les objets", e);
 		}

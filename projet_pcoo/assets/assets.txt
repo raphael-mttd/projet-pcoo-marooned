@@ -1,3 +1,4 @@
+data/cave_items.json
 data/dialogues.json
 data/hints.json
 data/items.json
@@ -36,6 +37,7 @@ sprites/skeleton_captain.png
 sprites/slash.png
 sprites/sweat.png
 sprites/swell.png
+sprites/torch.png
 ui/font-list.fnt
 ui/font-subtitle.fnt
 ui/font-window.fnt

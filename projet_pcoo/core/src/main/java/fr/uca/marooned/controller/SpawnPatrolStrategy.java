@@ -17,11 +17,6 @@ public class SpawnPatrolStrategy implements MoveStrategy {
         this.vertical = vertical;
     }
 
-    /** Vrai si le monstre va de haut en bas. */
-    public boolean isVertical() {
-        return vertical;
-    }
-
     /** PatrolMoveStrategy ne connaît que l'horizontale : pour la verticale, on échange x et y le temps du calcul. */
     @Override
     public void updatePosition(Entity entity, float delta) {

@@ -3,6 +3,7 @@ package fr.uca.marooned.view;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -33,8 +34,12 @@ public class WorldRenderer implements Disposable {
 	static final float WAVE_HEIGHT = 3; // de combien une vague soulève le bateau, en pixels
 	private static final float WAVE_PERIOD = 2.4f; // durée d'une vague, en secondes : comme l'animation de sea.png
 
+	private static final String TORCH = "torch"; // identifiant de la torche dans cave_items.json
+
 	private final EntityRenderer entityRenderer = new EntityRenderer();
+	private final SightRenderer sight = new SightRenderer(); // cache ce qu'Edward ne voit pas
 	private final OpeningAnimation openings = new OpeningAnimation(); // portes et grilles en train de s'ouvrir
+	private final MonsterFacings facings = new MonsterFacings(); // de quel côté regardent les monstres
 	private float waveTime; // temps écoulé, pour faire monter et descendre le bateau
 	private final EndingController ending; // sait si un PNJ est en train de marcher
 	private final AttackController attacks; // sait qui frappe et qui est touché
@@ -43,6 +48,7 @@ public class WorldRenderer implements Disposable {
 	private final PuzzleController puzzle; // sait quelles dalles sont allumées
 	private MapRenderer mapRenderer;
 	private List<Entity> entities; // tout ce qu'il y a sur la carte
+	private List<Rectangle> walls; // les murs, qui cachent ce qu'il y a derrière
 
 	public WorldRenderer(EndingController ending, AttackController attacks, HealController heal,
 			RewardController rewards, PuzzleController puzzle) {
@@ -54,13 +60,15 @@ public class WorldRenderer implements Disposable {
 	}
 
 	/** Remplace la carte affichée. */
-	public void setMap(String path, List<Entity> entities) {
+	public void setMap(String path, List<Entity> entities, List<Rectangle> walls) {
 		if (mapRenderer != null) {
 			mapRenderer.dispose();
 		}
 		mapRenderer = new MapRenderer(path);
 		this.entities = entities;
+		this.walls = walls;
 		openings.clear();
+		facings.clear();
 	}
 
 	/** Points d'un trajet du calque « Cutscene » de la carte affichée. */
@@ -85,6 +93,9 @@ public class WorldRenderer implements Disposable {
 		}
 		// Dessiné après les personnages : ils passent sous le feuillage
 		mapRenderer.renderForeground(camera);
+		if (mapRenderer.isDark()) {
+			drawDarkness(camera, player, delta);
+		}
 		Monster damaged = attacks.getDamagedMonster();
 		if (damaged != null) {
 			// Tout devant, pour rester lisible sous un arbre
@@ -94,6 +105,14 @@ public class WorldRenderer implements Disposable {
 		if (withPlayer && heal.getProgress() < 1) {
 			entityRenderer.drawHeal(player, heal.getLastHeal(), heal.getProgress(), camera.combined);
 		}
+	}
+
+	/** Cache ce qu'Edward ne voit pas. Il voit plus loin avec la torche, et toute la pièce dans une salle éclairée. */
+	private void drawDarkness(OrthographicCamera camera, Player player, float delta) {
+		Vector2 eye = new Vector2(player.getX() + player.getWidth() / 2, player.getY() + player.getHeight() / 2);
+		boolean inLitRoom = mapRenderer.getLitRooms().stream().anyMatch(room -> room.contains(eye));
+		sight.update(player.hasItem(TORCH), inLitRoom, delta);
+		sight.render(eye, walls, camera.combined);
 	}
 
 	/** Portes, dalles, terre brûlée, corde, bateau et objets pas encore ramassés. */
@@ -146,7 +165,8 @@ public class WorldRenderer implements Disposable {
 				entityRenderer.drawSign(sign, camera.combined);
 			} else if (entity instanceof Monster monster
 					&& (monster.isAlive() || attacks.isHurt(monster)) && attacks.isVisible(monster)) {
-				entityRenderer.drawMonster(monster, attacks.isHurt(monster), camera.combined);
+				boolean hurt = attacks.isHurt(monster);
+				entityRenderer.drawMonster(monster, facings.getFacing(monster, hurt, delta), hurt, camera.combined);
 				GuardedItem loot = lootOf(monster);
 				if (loot != null) {
 					entityRenderer.drawLoot(monster, loot.getItemId(), camera.combined);
@@ -171,6 +191,7 @@ public class WorldRenderer implements Disposable {
 	@Override
 	public void dispose() {
 		entityRenderer.dispose();
+		sight.dispose();
 		if (mapRenderer != null) {
 			mapRenderer.dispose();
 		}

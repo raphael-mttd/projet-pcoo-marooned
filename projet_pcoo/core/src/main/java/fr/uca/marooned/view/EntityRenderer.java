@@ -16,7 +16,6 @@ import fr.uca.marooned.controller.AmbushMoveStrategy;
 import fr.uca.marooned.controller.BossMoveStrategy;
 import fr.uca.marooned.controller.FleeMoveStrategy;
 import fr.uca.marooned.controller.PuzzleController.Light;
-import fr.uca.marooned.controller.SpawnPatrolStrategy;
 import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.Door;
@@ -40,11 +39,9 @@ public class EntityRenderer implements Disposable {
         private static final int STRIKE_DISTANCE = 22; // le bout du coup arrive à 36 pixels du centre d'Edward
         private static final int NUMBER_RISE = 14; // de combien monte le nombre de dégâts, en pixels
         private static final int ITEM_JUMP = 14; // hauteur du saut d'un objet qui apparaît, en pixels
-        private static final String CRAB = "giant_crab"; // marche toujours de côté
-        private static final float CRAB_CENTER = 12.5f; // milieu du crabe dans son image, à partir du bas
         private static final float SIGNAL_BLINK = 0.1f; // durée d'un clignotement du boss avant sa charge
-        private static final int LOOT_SIZE = 20; // taille de l'objet sur le dos du voleur
-        private static final int LOOT_HEIGHT = 8; // de combien il dépasse au-dessus du voleur
+        private static final int LOOT_SIZE = 16; // taille de l'objet sur le dos du voleur
+        private static final int LOOT_HEIGHT = 0; // de combien il est au-dessus du milieu du voleur : ses yeux restent visibles
         private static final float SWEAT_DURATION = 0.2f; // durée d'une image des gouttes de sueur
         private static final int SWEAT_HEIGHT = 2;
         private static final int DIRT_FRAMES = 8; // changements d'image de la terre pendant une sortie du sol
@@ -111,9 +108,10 @@ public class EntityRenderer implements Disposable {
                 batch.end();
         }
 
-        /** Dessine un monstre, avec sprites/type.png : deux images côte à côte, alternées quand il avance.
+        /** Dessine un monstre, avec sprites/type.png : deux images par ligne, alternées quand il avance,
+         * et une ligne par côté (voir Facing).
          * Il est teinté en rouge quand il vient d'être touché. */
-        public void drawMonster(Monster monster, boolean hurt, Matrix4 projection) {
+        public void drawMonster(Monster monster, Facing facing, boolean hurt, Matrix4 projection) {
                 if (AmbushMoveStrategy.isUnderground(monster)
                                 && monster.getMoveStrategy() instanceof AmbushMoveStrategy ambush) {
                         drawRising(monster, ambush.getProgress(), projection);
@@ -121,19 +119,16 @@ public class EntityRenderer implements Disposable {
                 }
                 int step = ((int) (monster.getX() / STEP_LENGTH) + (int) (monster.getY() / STEP_LENGTH)) % 2;
                 int size = sizeOf(monster);
-                TextureRegion frame = new TextureRegion(spriteOf(monster.getMonsterType()), step * size, 0, size, size);
+                TextureRegion frame = new TextureRegion(spriteOf(monster.getMonsterType()), step * size, facing.row() * size, size, size);
+                frame.flip(facing.flipped(), false);
                 batch.setColor(hurt ? Color.SCARLET : colorOf(monster));
-                if (isTurnedCrab(monster)) {
-                        drawTurned(monster, frame, projection);
-                } else {
-                        drawWalking(monster, frame, projection);
-                }
+                drawWalking(monster, frame, projection);
                 batch.setColor(Color.WHITE);
         }
 
         /** Taille de l'image d'un monstre : 32 pixels, ou plus pour un boss. */
         private int sizeOf(Monster monster) {
-                return spriteOf(monster.getMonsterType()).getHeight();
+                return spriteOf(monster.getMonsterType()).getWidth() / 2; // deux images par ligne
         }
 
         /** Un boss clignote en orange avant de charger, et devient gris quand il récupère. */
@@ -171,26 +166,6 @@ public class EntityRenderer implements Disposable {
                         batch.draw(new TextureRegion(spriteOf("sweat"), frame * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE),
                                         x - FRAME_SIZE / 2f, y + SWEAT_HEIGHT);
                 }
-                batch.end();
-        }
-
-        /** Un crabe marche de côté : s'il va de haut en bas, son corps doit être tourné. */
-        private boolean isTurnedCrab(Monster monster) {
-                if (!CRAB.equals(monster.getMonsterType())) {
-                        return false;
-                }
-                return monster.getMoveStrategy() instanceof SpawnPatrolStrategy patrol && patrol.isVertical()
-                                || monster.getMoveStrategy() instanceof FleeMoveStrategy flee && flee.isVertical();
-        }
-
-        /** Image tournée d'un quart de tour, le haut vers la droite, centrée sur la boîte de collision. */
-        private void drawTurned(Entity entity, TextureRegion frame, Matrix4 projection) {
-                float half = FRAME_SIZE / 2f;
-                batch.setProjectionMatrix(projection);
-                batch.begin();
-                batch.draw(frame, entity.getX() + entity.getWidth() / 2 - CRAB_CENTER,
-                                entity.getY() + entity.getHeight() / 2 - half,
-                                half, half, FRAME_SIZE, FRAME_SIZE, 1, 1, -90);
                 batch.end();
         }
 

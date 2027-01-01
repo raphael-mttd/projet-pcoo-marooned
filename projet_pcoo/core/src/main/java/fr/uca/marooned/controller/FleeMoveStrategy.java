@@ -95,11 +95,6 @@ public class FleeMoveStrategy implements MoveStrategy {
         return time;
     }
 
-    /** Vrai s'il court plutôt de haut en bas. */
-    public boolean isVertical() {
-        return phase != Phase.CALM && Math.abs(heading.y) > Math.abs(heading.x);
-    }
-
     /** Vrai s'il a perdu de la vie depuis l'image d'avant. */
     private boolean wasHit(Entity entity) {
         int hp = entity instanceof Monster monster ? monster.getHp() : 0;

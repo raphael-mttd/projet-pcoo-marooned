@@ -11,6 +11,8 @@ import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.maps.MapLayer;
 import com.badlogic.gdx.maps.MapObject;
 import com.badlogic.gdx.maps.objects.PolylineMapObject;
+import com.badlogic.gdx.maps.objects.RectangleMapObject;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,6 +58,23 @@ public class MapRenderer implements Disposable {
 
     public TiledMap getMap() {
         return map;
+    }
+
+    /** Vrai si la carte a la propriété Tiled « dark » : on n'y voit que ce qu'Edward peut voir. */
+    public boolean isDark() {
+        return map.getProperties().get("dark", false, Boolean.class);
+    }
+
+    /** Les salles éclairées : les rectangles du calque Tiled « LitRooms », s'il existe. */
+    public List<Rectangle> getLitRooms() {
+        List<Rectangle> rooms = new ArrayList<>();
+        MapLayer layer = map.getLayers().get("LitRooms");
+        if (layer != null) {
+            for (RectangleMapObject room : layer.getObjects().getByType(RectangleMapObject.class)) {
+                rooms.add(room.getRectangle());
+            }
+        }
+        return rooms;
     }
 
     /** Points de la ligne brisée qui porte ce nom dans le calque Tiled « Cutscene ». */
