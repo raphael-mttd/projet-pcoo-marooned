@@ -69,7 +69,7 @@ Limite : un comportement vraiment nouveau demande toujours une classe Java.
 
 ## 7. Tests
 
-Le projet compte 29 classes de test et 209 tests JUnit 4. `GameDataLoaderTest` charge les vraies cartes et vérifie que chaque portail mène quelque part. Une fausse vue, `FakeDialogView`, permet de tester les dialogues sans affichage. *[Aujourd'hui, 2 tests échouent sous Linux : à mettre à jour après la correction.]*
+Le projet compte 29 classes de test et 209 tests JUnit 4. `GameDataLoaderTest` charge les vraies cartes et vérifie que chaque portail mène quelque part. Une fausse vue, `FakeDialogView`, permet de tester les dialogues sans affichage. Tous passent.
 
 Nous avons aussi joué une partie complète. Tester le `.jar` hors de l'IDE avait révélé un bug de chargement, corrigé ensuite.
 

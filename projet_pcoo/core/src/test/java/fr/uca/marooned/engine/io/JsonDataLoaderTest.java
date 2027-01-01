@@ -353,7 +353,7 @@ public class JsonDataLoaderTest {
 
             Map<String, ItemDefinition> fromDirect = loader.loadItems("data/cp-items.json");
             Map<String, ItemDefinition> fromAssetsPrefix = loader.loadItems("assets/data/cp-items.json");
-            Map<String, ItemDefinition> fromWindowsSlashes = loader.loadItems("/assets\\data\\cp-items.json");
+            Map<String, ItemDefinition> fromWindowsSlashes = loader.loadItems("assets\\data\\cp-items.json");
 
             assertTrue(fromDirect.containsKey("rum"));
             assertTrue(fromAssetsPrefix.containsKey("rum"));

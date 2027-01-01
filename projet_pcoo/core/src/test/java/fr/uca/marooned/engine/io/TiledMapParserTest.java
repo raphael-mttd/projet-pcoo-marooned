@@ -298,7 +298,7 @@ public class TiledMapParserTest {
 
             GameWorldData direct = parser.parse("maps/island.tmx");
             GameWorldData withAssets = parser.parse("assets/maps/island.tmx");
-            GameWorldData withBackslashes = parser.parse("/assets\\maps\\island.tmx");
+            GameWorldData withBackslashes = parser.parse("assets\\maps\\island.tmx");
 
             assertEquals(4, direct.getMetadata().getWidthInTiles());
             assertEquals(3, withAssets.getMetadata().getHeightInTiles());

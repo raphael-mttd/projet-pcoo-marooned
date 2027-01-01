@@ -63,7 +63,7 @@ Créature hostile peuplant l'île (ex. crabe géant, squelette pirate).
 | `hp` | `int` | **Oui** | — | Points de vie de départ et maximums. |
 | `speed` | `float` | **Oui** | — | Vitesse de déplacement. |
 | `damage` | `int` | **Oui** | — | Dégâts infligés par attaque. |
-| `strategy` | `string` | **Oui** | — | Clé de la `MoveStrategy` enregistrée (ex. `"patrol"`, `"chase"`, `"stationary"`). `GameScreen` ajoute `"patrol_vertical"` (de haut en bas), `"ambush"` (caché sous terre jusqu'à ce que le joueur approche), `"boss"` (charge jusqu'à un mur) et `"flee"` (s'enfuit quand le joueur approche, puis s'arrête, essoufflé). |
+| `strategy` | `string` | **Oui** | — | Clé de la `MoveStrategy` enregistrée (ex. `"patrol"`, `"chase"`, `"stationary"`). `MaroonedEntityFactory` ajoute `"patrol_vertical"` (de haut en bas), `"ambush"` (caché sous terre jusqu'à ce que le joueur approche), `"boss"` (charge jusqu'à un mur) et `"flee"` (s'enfuit quand le joueur approche, puis s'arrête, essoufflé). |
 | `patrolRadius` | `float` | Non | `64.0` | Rayon de patrouille autour du point d'apparition. |
 | `aggroRadius` | `float` | Non | `128.0` | Distance de détection du joueur. |
 | `requiredWeaponId` | `string` | Non | `""` | Identifiant de la seule arme qui blesse ce monstre (ex. `"cutlass"`). Vide : toutes les attaques le blessent. |
@@ -113,13 +113,13 @@ Zone de transition permettant de changer de carte `.tmx`.
 | `requiresInteraction` | `bool` | Non | `false` | `false` = déclenchement au contact ; `true` = déclenchement sur action du joueur. |
 
 ### 2.7 `Boat`
-Bateau de la scène de fin. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` depuis `GameScreen`, avec `registerCreator("Boat", ...)`.
+Bateau de la scène de fin. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` par `MaroonedEntityFactory`, avec `registerCreator("Boat", ...)`.
 
 ### 2.8 `Campfire`
-Feu de camp servant de point de reprise. Avec la touche d'interaction, le joueur s'y repose : il retrouve toute sa vie, et la partie est enregistrée. Après une mort, elle peut reprendre dans l'état où elle était à ce moment-là. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+Feu de camp servant de point de reprise. Avec la touche d'interaction, le joueur s'y repose : il retrouve toute sa vie, et la partie est enregistrée. Après une mort, elle peut reprendre dans l'état où elle était à ce moment-là. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` par `MaroonedEntityFactory`, comme `Boat`.
 
 ### 2.9 `GuardedItem`
-Objet caché tant que ses gardiens sont en vie (ex. une pièce du bateau). Il apparaît quand ils sont tous vaincus, et se ramasse ensuite comme un `Item`. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+Objet caché tant que ses gardiens sont en vie (ex. une pièce du bateau). Il apparaît quand ils sont tous vaincus, et se ramasse ensuite comme un `Item`. Ce type est ajouté à la `Factory` par `MaroonedEntityFactory`, comme `Boat`.
 
 | Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
 | :--- | :--- | :---: | :--- | :--- |
@@ -128,7 +128,7 @@ Objet caché tant que ses gardiens sont en vie (ex. une pièce du bateau). Il ap
 | `dropped` | `bool` | Non | `false` | `true` = l'objet tombe là où meurt son gardien (le premier de la liste) ; `false` = il apparaît à sa place dans Tiled. Si le gardien a la stratégie `"flee"`, il tient l'objet entre ses pinces. |
 
 ### 2.10 `PressurePlate`
-Dalle d'une énigme. Le joueur marche sur toutes les dalles de la carte dans le bon ordre pour ouvrir la `PuzzleGate`. Une erreur remet l'énigme à zéro. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+Dalle d'une énigme. Le joueur marche sur toutes les dalles de la carte dans le bon ordre pour ouvrir la `PuzzleGate`. Une erreur remet l'énigme à zéro. Ce type est ajouté à la `Factory` par `MaroonedEntityFactory`, comme `Boat`.
 
 | Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
 | :--- | :--- | :---: | :--- | :--- |
@@ -136,17 +136,17 @@ Dalle d'une énigme. Le joueur marche sur toutes les dalles de la carte dans le 
 | `order` | `int` | **Oui** | — | Place de la dalle dans la solution : 1, 2, 3... sans trou ni doublon. |
 
 ### 2.11 `PuzzleGate`
-Grille qui bloque le passage jusqu'à ce que l'énigme de la carte soit résolue. Une seule énigme par carte : une grille, et au moins une `PressurePlate`. Le passage se libère quand la grille a fini de remonter. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+Grille qui bloque le passage jusqu'à ce que l'énigme de la carte soit résolue. Une seule énigme par carte : une grille, et au moins une `PressurePlate`. Le passage se libère quand la grille a fini de remonter. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` par `MaroonedEntityFactory`, comme `Boat`.
 
 ### 2.12 `Sign`
-Panneau que le joueur lit avec la touche d'interaction, autant de fois qu'il veut. Il bloque le passage. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+Panneau que le joueur lit avec la touche d'interaction, autant de fois qu'il veut. Il bloque le passage. Ce type est ajouté à la `Factory` par `MaroonedEntityFactory`, comme `Boat`.
 
 | Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `text` | `string` | **Oui** | — | Texte affiché dans la boîte de dialogue. |
 
 ### 2.13 `EscapeRope`
-Corde qui ramène le joueur ailleurs (ex. devant l'entrée de la grotte) avec la touche d'interaction, autant de fois qu'il veut. Elle est cachée tant que ses gardiens sont en vie. C'est un `Portal` : elle utilise les mêmes propriétés pour la destination. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+Corde qui ramène le joueur ailleurs (ex. devant l'entrée de la grotte) avec la touche d'interaction, autant de fois qu'il veut. Elle est cachée tant que ses gardiens sont en vie. C'est un `Portal` : elle utilise les mêmes propriétés pour la destination. Ce type est ajouté à la `Factory` par `MaroonedEntityFactory`, comme `Boat`.
 
 | Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
 | :--- | :--- | :---: | :--- | :--- |
