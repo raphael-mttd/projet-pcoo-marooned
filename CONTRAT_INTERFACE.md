@@ -105,6 +105,14 @@ Bateau de la scène de fin. Aucune propriété personnalisée : seules sa positi
 ### 2.8 `Campfire`
 Feu de camp servant de point de reprise. Avec la touche d'interaction, le joueur s'y repose : il retrouve toute sa vie, et la partie est enregistrée. Après une mort, elle peut reprendre dans l'état où elle était à ce moment-là. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
 
+### 2.9 `GuardedItem`
+Objet caché tant que ses gardiens sont en vie (ex. une pièce du bateau). Il apparaît quand ils sont tous vaincus, et se ramasse ensuite comme un `Item`. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+
+| Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `itemId` | `string` | **Oui** | — | Identifiant de l'objet, comme pour `Item`. |
+| `guards` | `string` | **Oui** | — | ID Tiled des monstres qui le gardent, sur la même carte, séparés par des virgules (ex. `"53"` ou `"53, 54"`). |
+
 ---
 
 ## 3. Signatures minimales du package `fr.uca.marooned.model`
