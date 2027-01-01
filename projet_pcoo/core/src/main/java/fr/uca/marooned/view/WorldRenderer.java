@@ -19,6 +19,7 @@ import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.model.PressurePlate;
 import fr.uca.marooned.model.PuzzleGate;
+import fr.uca.marooned.model.Sign;
 import fr.uca.marooned.model.WorldItem;
 
 import java.util.List;
@@ -106,7 +107,7 @@ public class WorldRenderer implements Disposable {
 		return !item.isCollected() && !(item instanceof GuardedItem guarded && !guarded.isRevealed());
 	}
 
-	/** PNJ, feux de camp et monstres vivants (ou tout juste vaincus), soit derrière Edward, soit devant lui. */
+	/** PNJ, feux de camp, panneaux et monstres vivants (ou tout juste vaincus), soit derrière Edward, soit devant lui. */
 	private void drawCharacters(OrthographicCamera camera, Player player, float delta, boolean behind) {
 		for (Entity entity : entities) {
 			if (entity.getY() > player.getY() != behind) {
@@ -116,6 +117,8 @@ public class WorldRenderer implements Disposable {
 				entityRenderer.drawNpc(npc, ending.getDirectionOf(npc), delta, camera.combined);
 			} else if (entity instanceof Campfire campfire) {
 				entityRenderer.drawCampfire(campfire, delta, camera.combined);
+			} else if (entity instanceof Sign sign) {
+				entityRenderer.drawSign(sign, camera.combined);
 			} else if (entity instanceof Monster monster
 					&& (monster.isAlive() || attacks.isHurt(monster)) && attacks.isVisible(monster)) {
 				entityRenderer.drawMonster(monster, attacks.isHurt(monster), camera.combined);

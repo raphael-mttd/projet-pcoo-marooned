@@ -47,6 +47,7 @@ import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.model.PressurePlate;
 import fr.uca.marooned.model.PuzzleGate;
+import fr.uca.marooned.model.Sign;
 import fr.uca.marooned.model.Portal;
 import fr.uca.marooned.physics.CollisionSystem;
 import fr.uca.marooned.ui.DialogBox;
@@ -447,6 +448,8 @@ public class GameScreen extends ScreenAdapter {
 			data.getX(), data.getY(), data.getWidth(), data.getHeight()));
 		factory.registerCreator("PuzzleGate", data -> new PuzzleGate(
 			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
+		factory.registerCreator("Sign", data -> new Sign(
+			data.getId(), data.getRequiredString("text"), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
 		// « guards » : identifiants Tiled des gardiens, séparés par des virgules
 		factory.registerCreator("GuardedItem", data -> new GuardedItem(
 			data.getId(), data.getRequiredString("itemId"), List.of(data.getRequiredString("guards").trim().split("\\s*,\\s*")),
@@ -518,7 +521,8 @@ public class GameScreen extends ScreenAdapter {
 
 	/** On ne traverse ni les PNJ, ni les feux de camp, ni les portes fermées. */
 	private boolean isBlocking(Entity entity) {
-		return entity instanceof NPC || entity instanceof Campfire || (entity instanceof Door door && !door.isOpen())
+		return entity instanceof NPC || entity instanceof Campfire || entity instanceof Sign
+			|| (entity instanceof Door door && !door.isOpen())
 			|| (entity instanceof PuzzleGate gate && !gate.isOpen());
 	}
 }

@@ -8,6 +8,7 @@ import fr.uca.marooned.model.Interactable;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.model.Portal;
+import fr.uca.marooned.model.Sign;
 import fr.uca.marooned.model.WorldItem;
 import fr.uca.marooned.model.Door;
 
@@ -61,6 +62,8 @@ private Door openedDoor; // la porte ouverte à cette image, ou null
 	        } else if (nearby instanceof Campfire) {
 	            rested = true;
 	            dialogues.say("Feu de camp", "Edward se repose et reprend des forces. S'il meurt, la partie reprendra ici.");
+	        } else if (nearby instanceof Sign sign) {
+	            dialogues.say("Panneau", sign.getText());
 	        } else if (nearby instanceof Door door) {
 	            if (door.isOpen()) {
 	                openedDoor = door;

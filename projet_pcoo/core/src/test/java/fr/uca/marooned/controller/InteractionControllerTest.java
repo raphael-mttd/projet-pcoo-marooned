@@ -8,6 +8,7 @@ import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.model.Portal;
+import fr.uca.marooned.model.Sign;
 import fr.uca.marooned.model.WorldItem;
 import java.util.List;
 import java.util.Map;
@@ -101,6 +102,19 @@ public class InteractionControllerTest {
         controller.update(player, true);
         assertFalse(dialogues.isTalking());
         assertFalse(player.hasItem("coconut"));
+    }
+
+    @Test
+    public void signShowsItsText() {
+        InteractionController controller = controllerFor(new Sign("s1", "Attention aux crabes", 17, 0, 24, 16));
+        controller.update(player, false);
+        assertEquals("E : Lire le panneau", controller.getPrompt());
+        controller.update(player, true);
+        assertEquals("Attention aux crabes", view.getLine());
+        controller.update(player, true); // ferme le message
+        assertFalse(view.isOpen());
+        controller.update(player, true); // on peut le relire
+        assertTrue(view.isOpen());
     }
 
     @Test

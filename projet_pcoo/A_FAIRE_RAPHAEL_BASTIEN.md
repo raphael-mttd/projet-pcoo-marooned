@@ -24,6 +24,7 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
    - `model/Campfire.java` : le feu de camp, qui rend toute la vie.
    - `model/GuardedItem.java` : un objet qui n'apparaît qu'une fois ses gardiens vaincus. Il hérite de ton `WorldItem`, sans le modifier.
    - `model/PressurePlate.java` et `model/PuzzleGate.java` : les dalles de l'énigme et la grille qu'elles ouvrent.
+   - `model/Sign.java` : un panneau à lire.
    - `controller/SpawnPatrolStrategy.java` : la patrouille des crabes. Elle utilise ta `PatrolMoveStrategy` sans la modifier.
 
 2. **À garder**, car mon code s'en sert : `NPC.isQuestCompleted()`, `COCONUT_ITEM_ID` et `BARNABY_REQUIRED_COCONUTS`.
@@ -80,6 +81,7 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
 | Un objet caché tant que ses gardiens sont en vie | `GuardedItem` | `itemId` = l'objet, `guards` = les ID Tiled des monstres, séparés par des virgules (`53` ou `53, 54`) |
 | Une dalle d'énigme | `PressurePlate` | `symbol` = `sun`, `moon`, `star` ou `wave`, `order` = sa place dans la solution (1, 2, 3...), taille 32x32 |
 | La grille ouverte par les dalles | `PuzzleGate` | rien, une seule énigme par carte |
+| Un panneau à lire | `Sign` | `text` = le texte affiché, taille 24x16 |
 | Un monstre qui ne craint qu'une arme | `Monster` | `requiredWeaponId` = l'arme (sans elle, tout le blesse) |
 
 Le plus simple est de copier un monstre déjà placé sur une carte de test, puis de changer ses valeurs.

@@ -124,6 +124,13 @@ Dalle d'une énigme. Le joueur marche sur toutes les dalles de la carte dans le 
 ### 2.11 `PuzzleGate`
 Grille qui bloque le passage jusqu'à ce que l'énigme de la carte soit résolue. Une seule énigme par carte : une grille, et au moins une `PressurePlate`. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
 
+### 2.12 `Sign`
+Panneau que le joueur lit avec la touche d'interaction, autant de fois qu'il veut. Il bloque le passage. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+
+| Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `text` | `string` | **Oui** | — | Texte affiché dans la boîte de dialogue. |
+
 ---
 
 ## 3. Signatures minimales du package `fr.uca.marooned.model`

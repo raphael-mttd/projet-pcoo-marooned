@@ -20,6 +20,7 @@ sprites/punch.png
 sprites/ship_compass.png
 sprites/ship_plank.png
 sprites/ship_sail.png
+sprites/sign.png
 sprites/skeleton.png
 sprites/slash.png
 ui/font-list.fnt

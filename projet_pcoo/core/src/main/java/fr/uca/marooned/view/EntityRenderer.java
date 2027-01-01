@@ -24,6 +24,7 @@ import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.model.PressurePlate;
 import fr.uca.marooned.model.PuzzleGate;
+import fr.uca.marooned.model.Sign;
 import fr.uca.marooned.model.WorldItem;
 import java.util.HashMap;
 import java.util.Map;
@@ -209,6 +210,10 @@ public class EntityRenderer implements Disposable {
                 int frame = (int) (flameTime / FLAME_DURATION) % FLAME_FRAMES;
                 drawWalking(campfire, new TextureRegion(spriteOf("campfire"),
                                 frame * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE), projection);
+        }
+
+        public void drawSign(Sign sign, Matrix4 projection) {
+                drawWalking(sign, new TextureRegion(spriteOf("sign")), projection);
         }
 
         /** Dessine une dalle : dans plates.png, une colonne par symbole et une ligne par éclairage. */
