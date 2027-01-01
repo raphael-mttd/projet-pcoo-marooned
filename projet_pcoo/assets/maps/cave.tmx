@@ -151,7 +151,7 @@
     <property name="targetSpawnId" value="from_cave"/>
    </properties>
   </object>
-  <object id="4" type="EscapeRope" x="480" y="36" width="32" height="84">
+  <object id="4" type="EscapeRope" x="480" y="4" width="32" height="116">
    <properties>
     <property name="guards" value="19"/>
     <property name="targetMap" value="maps/test_sym_verticale.tmx"/>

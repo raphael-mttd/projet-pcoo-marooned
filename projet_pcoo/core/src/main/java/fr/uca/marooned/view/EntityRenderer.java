@@ -40,10 +40,13 @@ public class EntityRenderer implements Disposable {
         private static final int NUMBER_RISE = 14; // de combien monte le nombre de dégâts, en pixels
         private static final int ITEM_JUMP = 14; // hauteur du saut d'un objet qui apparaît, en pixels
         private static final float SIGNAL_BLINK = 0.1f; // durée d'un clignotement du boss avant sa charge
-        private static final int LOOT_SIZE = 16; // taille de l'objet sur le dos du voleur
-        private static final int LOOT_HEIGHT = 0; // de combien il est au-dessus du milieu du voleur : ses yeux restent visibles
+        private static final int LOOT_SIZE = 28; // taille de l'objet volé
+        private static final float LOOT_DISTANCE = 9; // du milieu du crabe à l'objet, à hauteur des pinces
+        private static final int[] CRAB_TILT = {-90, -45, 0, 45, -90}; // de combien giant_crab.png est tourné, pour chaque ligne
+        private static final float CRAB_CENTER = 10; // milieu du crabe au-dessus de ses pieds
+        private static final float TILTED_CRAB_CENTER = 14; // pareil quand il est tourné
         private static final float SWEAT_DURATION = 0.2f; // durée d'une image des gouttes de sueur
-        private static final int SWEAT_HEIGHT = 2;
+        private static final int SWEAT_HEIGHT = 6;
         private static final int DIRT_FRAMES = 8; // changements d'image de la terre pendant une sortie du sol
         private static final int FLAME_FRAMES = 3; // images de la flamme, côte à côte
         private static final float FLAME_DURATION = 0.15f; // durée d'une image de la flamme, en secondes
@@ -154,18 +157,29 @@ public class EntityRenderer implements Disposable {
                 drawWalking(monster, dirt, projection);
         }
 
-        /** Dessine l'objet volé sur le dos du voleur, et des gouttes de sueur quand il est essoufflé. */
-        public void drawLoot(Monster thief, String itemId, Matrix4 projection) {
-                float x = thief.getX() + thief.getWidth() / 2;
-                float y = thief.getY() + thief.getHeight() / 2;
+        /** Dessine l'objet volé, tenu entre les pinces du voleur. À appeler avant drawMonster : ses pinces et ses yeux
+         * passent devant. L'objet penche avec lui (voir Facing). */
+        public void drawLoot(Monster thief, Facing facing, String itemId, Matrix4 projection) {
+                float tilt = facing.flipped() ? -CRAB_TILT[facing.row()] : CRAB_TILT[facing.row()];
+                float half = LOOT_SIZE / 2f;
+                float x = thief.getX() + thief.getWidth() / 2 - LOOT_DISTANCE * MathUtils.sinDeg(tilt);
+                float y = thief.getY() + (tilt == 0 ? CRAB_CENTER : TILTED_CRAB_CENTER) + LOOT_DISTANCE * MathUtils.cosDeg(tilt);
                 batch.setProjectionMatrix(projection);
                 batch.begin();
-                batch.draw(spriteOf(itemId), x - LOOT_SIZE / 2f, y - LOOT_SIZE / 2f + LOOT_HEIGHT, LOOT_SIZE, LOOT_SIZE);
-                if (thief.getMoveStrategy() instanceof FleeMoveStrategy flee && flee.getPhase() == FleeMoveStrategy.Phase.TIRED) {
-                        int frame = (int) (flee.getTime() / SWEAT_DURATION) % 2;
-                        batch.draw(new TextureRegion(spriteOf("sweat"), frame * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE),
-                                        x - FRAME_SIZE / 2f, y + SWEAT_HEIGHT);
+                batch.draw(new TextureRegion(spriteOf(itemId)), x - half, y - half, half, half, LOOT_SIZE, LOOT_SIZE, 1, 1, tilt);
+                batch.end();
+        }
+
+        /** Dessine des gouttes de sueur au-dessus d'un voleur essoufflé. */
+        public void drawSweat(Monster thief, Matrix4 projection) {
+                if (!(thief.getMoveStrategy() instanceof FleeMoveStrategy flee) || flee.getPhase() != FleeMoveStrategy.Phase.TIRED) {
+                        return;
                 }
+                int frame = (int) (flee.getTime() / SWEAT_DURATION) % 2;
+                batch.setProjectionMatrix(projection);
+                batch.begin();
+                batch.draw(new TextureRegion(spriteOf("sweat"), frame * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE),
+                                thief.getX() + (thief.getWidth() - FRAME_SIZE) / 2, thief.getY() + thief.getHeight() / 2 + SWEAT_HEIGHT);
                 batch.end();
         }
 

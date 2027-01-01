@@ -26,9 +26,15 @@ public class SightRenderer implements Disposable {
 	private static final int SLICES = 48; // le cercle de lumière est découpé en parts
 
 	private final ShapeRenderer shapes = new ShapeRenderer();
+	private ShadowCaster shadows; // les ombres des murs de la carte affichée
 	private float radius = BARE_RADIUS;
 	private float darkness = BARE_DARKNESS;
 	private float time;
+
+	/** À appeler à chaque changement de carte. */
+	public void setWalls(List<Rectangle> walls) {
+		shadows = new ShadowCaster(walls);
+	}
 
 	/** Fait grandir ou baisser la lumière petit à petit. Une salle éclairée n'a pas de noir au loin. */
 	public void update(boolean hasTorch, boolean inLitRoom, float delta) {
@@ -40,18 +46,16 @@ public class SightRenderer implements Disposable {
 	}
 
 	/** Assombrit ce qui est loin, puis cache ce qui est derrière les murs. */
-	public void render(Vector2 eye, List<Rectangle> walls, Matrix4 projection) {
+	public void render(Vector2 eye, Matrix4 projection) {
 		Gdx.gl.glEnable(GL20.GL_BLEND);
 		Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
 		shapes.setProjectionMatrix(projection);
 		shapes.begin(ShapeRenderer.ShapeType.Filled);
 		drawDistance(eye);
 		shapes.setColor(Color.BLACK);
-		for (Rectangle wall : walls) {
-			for (float[] q : ShadowCaster.shadowsOf(wall, eye)) {
-				shapes.triangle(q[0], q[1], q[2], q[3], q[4], q[5]);
-				shapes.triangle(q[0], q[1], q[4], q[5], q[6], q[7]);
-			}
+		for (float[] q : shadows.shadowsFrom(eye)) {
+			shapes.triangle(q[0], q[1], q[2], q[3], q[4], q[5]);
+			shapes.triangle(q[0], q[1], q[4], q[5], q[6], q[7]);
 		}
 		shapes.end();
 		Gdx.gl.glDisable(GL20.GL_BLEND);

@@ -24,8 +24,15 @@ Chaque carte Tiled doit respecter exactement la nomenclature de calques suivante
 | `Collisions` | *Object Layer* (Calque d'objets) | Zones rectangulaires ou géométriques infranchissables (falaises, murs, récifs, coques d'épave). | Extrait par `engine` sous forme de boîtes englobantes (rectangles) dans `GameWorldData` pour la détection de collisions (`physics`, Développeur 3). |
 | `Entities` | *Object Layer* (Calque d'objets) | Points d'apparition et objets interactifs instanciés dynamiquement par la `Factory`. | Lu par `engine`, converti en instances concrètes de `Entity` dans `GameWorldData`. |
 | `Cutscene` | *Object Layer* (Calque d'objets) | Trajets de la scène de fin : lignes brisées (*polylines*) nommées `barnaby` et `boat`. | Lu par `view`. Obligatoire seulement sur la carte où se joue la fin. |
+| `LitRooms` | *Object Layer* (Calque d'objets) | Salles éclairées d'une carte sombre : un rectangle par salle. Quand Edward y est, il voit toute la pièce (ex. l'arène du capitaine). | Lu par `view`. Facultatif, utile seulement si la carte a la propriété `dark`. |
 
 `Ground`, `Walls` et `Foreground` doivent exister dans **chaque** carte, même vides : sinon `MapRenderer` refuse de l'afficher.
+
+### Propriété personnalisée de la carte
+
+| Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `dark` | `bool` | Non | `false` | `true` = carte sombre (ex. la grotte) : ce qui est derrière un mur du calque `Collisions` est caché, et Edward voit mal au loin tant qu'il n'a pas l'objet `torch`. Lue par `view`. |
 
 ### Règles générales sur les objets Tiled (`Entities`)
 - Les coordonnées `x`, `y`, `width` et `height` définissent la position et la boîte de collision initiale de l'entité.
@@ -71,6 +78,8 @@ Personnage non-joueur avec lequel le joueur peut dialoguer (ex. Barnaby).
 | `dialogueId` | `string` | Non | `npcId` | Identifiant de la séquence de dialogue initiale dans `dialogues.json`. |
 | `strategy` | `string` | Non | `"stationary"` | Clé de la `MoveStrategy` du PNJ (ex. `"stationary"`, `"wander"`). |
 
+Les indices d'un PNJ sont dans `assets/data/hints.json`, au même format que `dialogues.json`, sous l'identifiant `dialogueId` + `_hints`. L'`id` de chaque séquence est celui de l'objet à trouver.
+
 ### 2.4 `Item`
 Objet ramassable posé dans le monde (instancié en `WorldItem`).
 
@@ -79,6 +88,8 @@ Objet ramassable posé dans le monde (instancié en `WorldItem`).
 | `itemId` | `string` | **Oui** | — | Identifiant de l'objet dans `assets/data/items.json` (ex. `"coconut"`, `"bone_key"`, `"cutlass"`, `"ship_plank"`). |
 | `quantity` | `int` | Non | `1` | Quantité ajoutée à l'inventaire lors du ramassage. |
 | `respawn` | `bool` | Non | `false` | Indique si l'objet peut réapparaître après rechargement de la carte. |
+
+Les objets de la grotte (`torch`) sont définis dans `assets/data/cave_items.json`, au même format que `items.json`.
 
 ### 2.5 `Door`
 Passage ou obstacle ouvrable, potentiellement verrouillé par un objet clé.
@@ -89,6 +100,8 @@ Passage ou obstacle ouvrable, potentiellement verrouillé par un objet clé.
 | `locked` | `bool` | Non | `false` | Indique si la porte est initialement verrouillée. |
 | `requiredItemId` | `string` | Conditionnel | `""` | Obligatoire si `locked == true`. Identifiant de l'objet requis (ex. `"bone_key"`). |
 | `consumeKey` | `bool` | Non | `true` | Indique si l'objet requis est consommé lors du déverrouillage. |
+
+Les collisions suivent le panneau pendant qu'il tourne. La porte ouverte reste un obstacle : son panneau est rangé contre le haut du passage, vers la droite. Le rectangle doit faire 32 x 64 pixels et fermer un passage qui va de gauche à droite.
 
 ### 2.6 `Portal`
 Zone de transition permettant de changer de carte `.tmx`.
@@ -112,7 +125,7 @@ Objet caché tant que ses gardiens sont en vie (ex. une pièce du bateau). Il ap
 | :--- | :--- | :---: | :--- | :--- |
 | `itemId` | `string` | **Oui** | — | Identifiant de l'objet, comme pour `Item`. |
 | `guards` | `string` | **Oui** | — | ID Tiled des monstres qui le gardent, sur la même carte, séparés par des virgules (ex. `"53"` ou `"53, 54"`). |
-| `dropped` | `bool` | Non | `false` | `true` = l'objet tombe là où meurt son gardien (le premier de la liste) ; `false` = il apparaît à sa place dans Tiled. Si le gardien a la stratégie `"flee"`, il porte l'objet sur son dos. |
+| `dropped` | `bool` | Non | `false` | `true` = l'objet tombe là où meurt son gardien (le premier de la liste) ; `false` = il apparaît à sa place dans Tiled. Si le gardien a la stratégie `"flee"`, il tient l'objet entre ses pinces. |
 
 ### 2.10 `PressurePlate`
 Dalle d'une énigme. Le joueur marche sur toutes les dalles de la carte dans le bon ordre pour ouvrir la `PuzzleGate`. Une erreur remet l'énigme à zéro. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
@@ -123,7 +136,7 @@ Dalle d'une énigme. Le joueur marche sur toutes les dalles de la carte dans le 
 | `order` | `int` | **Oui** | — | Place de la dalle dans la solution : 1, 2, 3... sans trou ni doublon. |
 
 ### 2.11 `PuzzleGate`
-Grille qui bloque le passage jusqu'à ce que l'énigme de la carte soit résolue. Une seule énigme par carte : une grille, et au moins une `PressurePlate`. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+Grille qui bloque le passage jusqu'à ce que l'énigme de la carte soit résolue. Une seule énigme par carte : une grille, et au moins une `PressurePlate`. Le passage se libère quand la grille a fini de remonter. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
 
 ### 2.12 `Sign`
 Panneau que le joueur lit avec la touche d'interaction, autant de fois qu'il veut. Il bloque le passage. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.

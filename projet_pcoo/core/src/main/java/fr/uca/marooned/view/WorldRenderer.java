@@ -11,6 +11,7 @@ import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.EndingController;
 import fr.uca.marooned.controller.FleeMoveStrategy;
 import fr.uca.marooned.controller.HealController;
+import fr.uca.marooned.controller.OpeningController;
 import fr.uca.marooned.controller.PuzzleController;
 import fr.uca.marooned.controller.RewardController;
 import fr.uca.marooned.model.Boat;
@@ -38,7 +39,6 @@ public class WorldRenderer implements Disposable {
 
 	private final EntityRenderer entityRenderer = new EntityRenderer();
 	private final SightRenderer sight = new SightRenderer(); // cache ce qu'Edward ne voit pas
-	private final OpeningAnimation openings = new OpeningAnimation(); // portes et grilles en train de s'ouvrir
 	private final MonsterFacings facings = new MonsterFacings(); // de quel côté regardent les monstres
 	private float waveTime; // temps écoulé, pour faire monter et descendre le bateau
 	private final EndingController ending; // sait si un PNJ est en train de marcher
@@ -46,17 +46,18 @@ public class WorldRenderer implements Disposable {
 	private final HealController heal; // sait si Edward vient de se soigner
 	private final RewardController rewards; // sait si un objet est en train d'apparaître
 	private final PuzzleController puzzle; // sait quelles dalles sont allumées
+	private final OpeningController openings; // sait de combien une porte ou une grille est ouverte
 	private MapRenderer mapRenderer;
 	private List<Entity> entities; // tout ce qu'il y a sur la carte
-	private List<Rectangle> walls; // les murs, qui cachent ce qu'il y a derrière
 
 	public WorldRenderer(EndingController ending, AttackController attacks, HealController heal,
-			RewardController rewards, PuzzleController puzzle) {
+			RewardController rewards, PuzzleController puzzle, OpeningController openings) {
 		this.ending = ending;
 		this.attacks = attacks;
 		this.heal = heal;
 		this.rewards = rewards;
 		this.puzzle = puzzle;
+		this.openings = openings;
 	}
 
 	/** Remplace la carte affichée. */
@@ -66,8 +67,7 @@ public class WorldRenderer implements Disposable {
 		}
 		mapRenderer = new MapRenderer(path);
 		this.entities = entities;
-		this.walls = walls;
-		openings.clear();
+		sight.setWalls(walls);
 		facings.clear();
 	}
 
@@ -82,7 +82,7 @@ public class WorldRenderer implements Disposable {
 		ScreenUtils.clear(0, 0, 0, 1);
 		waveTime += delta;
 		mapRenderer.renderBackground(camera);
-		drawObjects(camera, delta);
+		drawObjects(camera);
 		drawCharacters(camera, player, delta, true); // ceux qui sont derrière Edward
 		if (withPlayer) {
 			entityRenderer.draw(player, direction, delta, heal.isGlowing(), boatProjection(camera));
@@ -112,14 +112,14 @@ public class WorldRenderer implements Disposable {
 		Vector2 eye = new Vector2(player.getX() + player.getWidth() / 2, player.getY() + player.getHeight() / 2);
 		boolean inLitRoom = mapRenderer.getLitRooms().stream().anyMatch(room -> room.contains(eye));
 		sight.update(player.hasItem(TORCH), inLitRoom, delta);
-		sight.render(eye, walls, camera.combined);
+		sight.render(eye, camera.combined);
 	}
 
 	/** Portes, dalles, terre brûlée, corde, bateau et objets pas encore ramassés. */
-	private void drawObjects(OrthographicCamera camera, float delta) {
+	private void drawObjects(OrthographicCamera camera) {
 		for (Entity entity : entities) {
 			if (entity instanceof Door door) {
-				entityRenderer.drawDoor(door, openings.getProgress(door, door.isOpen(), delta), camera.combined);
+				entityRenderer.drawDoor(door, openings.getProgress(door, door.isOpen()), camera.combined);
 			} else if (entity instanceof Campfire campfire) {
 				entityRenderer.drawScorch(campfire, camera.combined); // sous les personnages
 			} else if (entity instanceof PressurePlate plate) {
@@ -160,22 +160,24 @@ public class WorldRenderer implements Disposable {
 			} else if (entity instanceof Campfire campfire) {
 				entityRenderer.drawCampfire(campfire, delta, camera.combined);
 			} else if (entity instanceof PuzzleGate gate) {
-				entityRenderer.drawGate(gate, openings.getProgress(gate, gate.isOpen(), delta), camera.combined);
+				entityRenderer.drawGate(gate, openings.getProgress(gate, gate.isOpen()), camera.combined);
 			} else if (entity instanceof Sign sign) {
 				entityRenderer.drawSign(sign, camera.combined);
 			} else if (entity instanceof Monster monster
 					&& (monster.isAlive() || attacks.isHurt(monster)) && attacks.isVisible(monster)) {
 				boolean hurt = attacks.isHurt(monster);
-				entityRenderer.drawMonster(monster, facings.getFacing(monster, hurt, delta), hurt, camera.combined);
+				Facing facing = facings.getFacing(monster, hurt, delta);
 				GuardedItem loot = lootOf(monster);
 				if (loot != null) {
-					entityRenderer.drawLoot(monster, loot.getItemId(), camera.combined);
+					entityRenderer.drawLoot(monster, facing, loot.getItemId(), camera.combined);
 				}
+				entityRenderer.drawMonster(monster, facing, hurt, camera.combined);
+				entityRenderer.drawSweat(monster, camera.combined);
 			}
 		}
 	}
 
-	/** L'objet que ce voleur porte sur son dos, ou null. Il le lâche quand il est vaincu. */
+	/** L'objet que ce voleur tient entre ses pinces, ou null. Il le lâche quand il est vaincu. */
 	private GuardedItem lootOf(Monster monster) {
 		if (!monster.isAlive() || !(monster.getMoveStrategy() instanceof FleeMoveStrategy)) {
 			return null;

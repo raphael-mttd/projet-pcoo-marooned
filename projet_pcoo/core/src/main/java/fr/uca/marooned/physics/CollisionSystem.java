@@ -23,6 +23,11 @@ public class CollisionSystem {
 	    walls.remove(wall);
 	}
 
+    /** Ajoute un obstacle, par exemple le panneau d'une porte ouverte. */
+	public void addWall(Rectangle wall) {
+	    walls.add(wall);
+	}
+
     /** Rectangle occupé par une entité. */
     public static Rectangle boxOf(Entity entity) {
         return new Rectangle(entity.getX(), entity.getY(), entity.getWidth(), entity.getHeight());

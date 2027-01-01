@@ -22,6 +22,7 @@ import fr.uca.marooned.controller.GameState;
 import fr.uca.marooned.controller.HealController;
 import fr.uca.marooned.controller.InteractionController;
 import fr.uca.marooned.controller.MonsterController;
+import fr.uca.marooned.controller.OpeningController;
 import fr.uca.marooned.controller.PauseController;
 import fr.uca.marooned.controller.PlayerController;
 import fr.uca.marooned.controller.PuzzleController;
@@ -88,6 +89,7 @@ public class GameScreen extends ScreenAdapter {
 	private MonsterController monsters;
 	private AttackController attacks; // les coups d'Edward
 	private PuzzleController puzzle; // l'énigme des dalles
+	private OpeningController openings; // les portes et les grilles qui s'ouvrent
 	private RewardController rewards; // les objets gardés par des monstres
 	private HealController heal; // les noix de coco mangées
 	private String mapPath; // la carte affichée
@@ -130,7 +132,8 @@ public class GameScreen extends ScreenAdapter {
 		heal = new HealController(dialogues);
 		rewards = new RewardController();
 		puzzle = new PuzzleController();
-		worldRenderer = new WorldRenderer(ending, attacks, heal, rewards, puzzle);
+		openings = new OpeningController();
+		worldRenderer = new WorldRenderer(ending, attacks, heal, rewards, puzzle, openings);
 
 		visitedWorlds.clear();
 		player = null;
@@ -204,6 +207,7 @@ public class GameScreen extends ScreenAdapter {
 		attacks.enterMap(world.getEntities());
 		rewards.enterMap(world.getEntities());
 		puzzle.enterMap(world.getEntities());
+		openings.enterMap(world.getEntities(), collisionSystem);
 		controller = new PlayerController(collisionSystem);
 		Gdx.input.setInputProcessor(controller);
 	}
@@ -275,6 +279,7 @@ public class GameScreen extends ScreenAdapter {
 			keyHelp.toggle();
 		}
 		heal.update(delta);
+		openings.update(delta);
 		if (controller.consumeRefuse()) {
 			dialogues.refuse(); // sans effet s'il n'y a pas de question
 		}
@@ -289,7 +294,7 @@ public class GameScreen extends ScreenAdapter {
 		}
 		Door openedDoor = interactions.getOpenedDoor();
 		if (openedDoor != null) {
-			collisionSystem.removeWall(CollisionSystem.boxOf(openedDoor));
+			openings.start(openedDoor);
 		}
 		if (interactions.hasRested()) {
 			screens.saveCheckpoint(createState());
@@ -315,7 +320,7 @@ public class GameScreen extends ScreenAdapter {
 			puzzle.update(player, delta);
 			PuzzleGate openedGate = puzzle.consumeOpenedGate();
 			if (openedGate != null) {
-				collisionSystem.removeWall(CollisionSystem.boxOf(openedGate));
+				openings.start(openedGate);
 				shake.start();
 			}
 			if (eat) {
