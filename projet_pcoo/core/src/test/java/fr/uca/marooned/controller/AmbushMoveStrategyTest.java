@@ -64,6 +64,26 @@ public class AmbushMoveStrategyTest {
     }
 
     @Test
+    public void goesBackTheWayItCameWhenEdwardIsLost() {
+        player.setPosition(270, 200);
+        run(51); // il sort
+        player.setPosition(300, 200);
+        run(80);
+        player.setPosition(skeleton.getX(), 320); // un virage : d'abord à droite, puis vers le haut
+        run(60);
+        float cornerX = skeleton.getX();
+        assertTrue(skeleton.getY() > 240);
+
+        player.setPosition(2000, 2000);
+        run(30);
+        assertEquals(cornerX, skeleton.getX(), 16); // il redescend d'abord, sans couper le virage
+        assertTrue(skeleton.getY() < 240);
+        run(200);
+        assertEquals(200, skeleton.getX(), 0.1f);
+        assertEquals(200, skeleton.getY(), 0.1f);
+    }
+
+    @Test
     public void otherMonstersAreNeverUnderground() {
         assertFalse(AmbushMoveStrategy.isUnderground(
                 new Monster("m1", "giant_crab", 0, 0, 24, 16, 30, 50, 15, new SpawnPatrolStrategy(false))));
