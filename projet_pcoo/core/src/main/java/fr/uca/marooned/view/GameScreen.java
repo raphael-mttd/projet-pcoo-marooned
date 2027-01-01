@@ -12,6 +12,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import fr.uca.marooned.controller.AmbushMoveStrategy;
+import fr.uca.marooned.controller.BossMoveStrategy;
 import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.DialogueController;
 import fr.uca.marooned.controller.EndingController;
@@ -52,6 +53,7 @@ import fr.uca.marooned.model.Portal;
 import fr.uca.marooned.physics.CollisionSystem;
 import fr.uca.marooned.ui.DialogBox;
 import fr.uca.marooned.ui.Hud;
+import fr.uca.marooned.ui.BossBar;
 import fr.uca.marooned.ui.KeyHelp;
 import fr.uca.marooned.ui.PauseMenu;
 import fr.uca.marooned.ui.ScreenFade;
@@ -89,6 +91,7 @@ public class GameScreen extends ScreenAdapter {
 	private PauseController pause; // les choix du menu pause
 	private PauseMenu pauseMenu; // dessine le menu pause
 	private KeyHelp keyHelp; // l'aide aux touches, en bas à droite
+	private BossBar bossBar; // la vie du boss, pendant le combat
 	private Hud hud;
 	private ScreenFade fade; // dessine le voile noir
 	private FadeController spawnFade; // le fondu quand Edward apparaît ou meurt
@@ -113,6 +116,7 @@ public class GameScreen extends ScreenAdapter {
 		pause = new PauseController();
 		pauseMenu = new PauseMenu();
 		keyHelp = new KeyHelp();
+		bossBar = new BossBar();
 		dialogues = new DialogueController(loadDialogues(), dialogBox);
 		items = loadItems();
 		hud = new Hud(items);
@@ -328,6 +332,10 @@ public class GameScreen extends ScreenAdapter {
 			transition.renderOldView();
 		}
 		hud.render(player, delta);
+		Monster boss = monsters.getFightingBoss();
+		if (boss != null && !dialogues.isTalking()) {
+			bossBar.render(boss);
+		}
 		dialogBox.render();
 		if (player.isAlive() && !dialogues.isTalking() && !ending.isOnBoard() && !pause.isOpen()) {
 			keyHelp.render(); // cachée pendant un dialogue, qui prend la même place
@@ -412,6 +420,7 @@ public class GameScreen extends ScreenAdapter {
 			fade.dispose();
 			pauseMenu.dispose();
 			keyHelp.dispose();
+			bossBar.dispose();
 			if (transition != null) {
 				transition.dispose();
 				transition = null;
@@ -436,7 +445,7 @@ public class GameScreen extends ScreenAdapter {
 		camera.update();
 	}
 
-	/** La fabrique de base, avec en plus les types Tiled « Boat » et « Campfire », et les stratégies « patrol », « patrol_vertical », « chase » et « ambush ». */
+	/** La fabrique de base, avec en plus les types Tiled « Boat » et « Campfire », et les stratégies « patrol », « patrol_vertical », « chase », « ambush » et « boss ». */
 	private EntityFactory createEntityFactory() {
 		EntityFactory factory = new EntityFactory();
 		factory.registerCreator("Boat", data -> new Boat(
@@ -459,6 +468,7 @@ public class GameScreen extends ScreenAdapter {
 		// Sans cible au départ : MonsterController lui donne Edward
 		factory.registerMoveStrategy("chase", () -> new ChaseMoveStrategy(0));
 		factory.registerMoveStrategy("ambush", AmbushMoveStrategy::new);
+		factory.registerMoveStrategy("boss", BossMoveStrategy::new);
 		return factory;
 	}
 

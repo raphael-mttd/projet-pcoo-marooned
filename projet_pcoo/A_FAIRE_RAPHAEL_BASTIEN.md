@@ -41,7 +41,7 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
   |---|---|---|
   | 1. La voile | Visible dès le début, mais derrière une porte fermée : il faut la clé de Barnaby | Codé, à placer sur la carte |
   | 2. La planche | Cachée, elle apparaît quand les squelettes en embuscade sont vaincus, avec le coutelas de Barnaby | Codé, à placer sur la carte |
-  | 3. Le compas | Dans la grotte : un petit labyrinthe, des dalles à activer dans le bon ordre, puis un mini-boss | Dalles codées, reste le mini-boss et la carte |
+  | 3. Le compas | Dans la grotte : un petit labyrinthe, des dalles à activer dans le bon ordre, puis un mini-boss | Codé, reste la carte |
 
   - Dans la grotte : des couloirs d'au moins 3 tuiles, l'indice pour l'ordre des dalles caché dans le labyrinthe, et un feu de camp entre les dalles et le mini-boss.
   - Les squelettes foncent tout droit sans contourner les murs, donc ils se bloqueraient dans le labyrinthe. On peut les mettre dans de petites salles, ou créer un autre monstre pour les couloirs (à voir).
@@ -78,6 +78,7 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
 | Un crabe qui va de haut en bas | `Monster` | `strategy` = `patrol_vertical`, taille 16x24 |
 | Un squelette qui poursuit | `Monster` | `strategy` = `chase`, `aggroRadius` = distance de détection, `requiredWeaponId` = `cutlass` |
 | Un squelette caché, qui sort du sol | `Monster` | `strategy` = `ambush`, `aggroRadius` = distance à laquelle il sort (100 par exemple), `requiredWeaponId` = `cutlass` |
+| Le mini-boss | `Monster` | `monsterType` = `skeleton_captain`, `strategy` = `boss`, `aggroRadius` = distance à laquelle il se réveille, `requiredWeaponId` = `cutlass`, taille 30x40 |
 | Un objet caché tant que ses gardiens sont en vie | `GuardedItem` | `itemId` = l'objet, `guards` = les ID Tiled des monstres, séparés par des virgules (`53` ou `53, 54`) |
 | Une dalle d'énigme | `PressurePlate` | `symbol` = `sun`, `moon`, `star` ou `wave`, `order` = sa place dans la solution (1, 2, 3...), taille 32x32 |
 | La grille ouverte par les dalles | `PuzzleGate` | rien, une seule énigme par carte |

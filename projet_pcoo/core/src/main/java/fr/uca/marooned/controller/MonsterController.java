@@ -2,6 +2,7 @@ package fr.uca.marooned.controller;
 
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import fr.uca.marooned.controller.BossMoveStrategy.Phase;
 import fr.uca.marooned.model.ChaseMoveStrategy;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Monster;
@@ -36,13 +37,18 @@ public class MonsterController {
                     monster.setMoveStrategy(new ChaseMoveStrategy(player, monster.getAggroRadius()));
                 } else if (monster.getMoveStrategy() instanceof AmbushMoveStrategy ambush) {
                     ambush.setTarget(player, monster.getAggroRadius());
+                } else if (monster.getMoveStrategy() instanceof BossMoveStrategy boss) {
+                    boss.setTarget(player, monster.getAggroRadius());
                 }
             }
         }
     }
 
-    /** Fait reculer un monstre dans cette direction, pendant les prochaines images. */
+    /** Fait reculer un monstre dans cette direction, pendant les prochaines images. Un boss ne recule pas. */
     public void push(Monster monster, Vector2 direction) {
+        if (BossMoveStrategy.phaseOf(monster) != null) {
+            return;
+        }
         pushed = monster;
         pushDirection.set(direction).nor();
         pushTime = PUSH_DURATION;
@@ -59,11 +65,24 @@ public class MonsterController {
                 } else if (monster.isAlive()) {
                     move(monster, step);
                 }
-                if (monster.isAlive() && !AmbushMoveStrategy.isUnderground(monster)) {
+                if (monster.isAlive() && isDangerous(monster)) {
                     hurtOnContact(monster, player);
                 }
             }
         }
+    }
+
+    /** Le boss en plein combat, ou null. */
+    public Monster getFightingBoss() {
+        for (Entity entity : entities) {
+            if (entity instanceof Monster monster && monster.isAlive()) {
+                Phase phase = BossMoveStrategy.phaseOf(monster);
+                if (phase != null && phase != Phase.SLEEP) {
+                    return monster;
+                }
+            }
+        }
+        return null;
     }
 
     /** Faux une fois sur deux pendant l'invincibilité, pour faire clignoter Edward. */
@@ -97,6 +116,11 @@ public class MonsterController {
         Rectangle box = CollisionSystem.boxOf(monster);
         collisions.resolve(box);
         monster.setPosition(box.x, box.y);
+    }
+
+    /** Un monstre sous terre ou un boss qui récupère ne blesse pas. */
+    private boolean isDangerous(Monster monster) {
+        return !AmbushMoveStrategy.isUnderground(monster) && BossMoveStrategy.phaseOf(monster) != Phase.REST;
     }
 
     private void hurtOnContact(Monster monster, Player player) {

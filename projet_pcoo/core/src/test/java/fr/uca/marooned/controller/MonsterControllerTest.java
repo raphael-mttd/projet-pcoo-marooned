@@ -10,6 +10,8 @@ import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 public class MonsterControllerTest {
@@ -177,6 +179,41 @@ public class MonsterControllerTest {
         assertEquals(100, player.getHp());
         run(20); // il est sorti
         assertEquals(80, player.getHp());
+    }
+
+    @Test
+    public void bossIsHarmlessWhileResting() {
+        BossMoveStrategy strategy = new BossMoveStrategy();
+        Monster boss = enterMapWithBoss(strategy);
+        player.setPosition(300, 200);
+        assertNull(monsters.getFightingBoss()); // il dort encore
+        for (int i = 0; i < 300 && strategy.getPhase() != BossMoveStrategy.Phase.REST; i++) {
+            run(1);
+            player.setPosition(0, 380); // loin de la charge
+            if (strategy.getPhase() == BossMoveStrategy.Phase.SLEEP || strategy.getPhase() == BossMoveStrategy.Phase.WALK) {
+                player.setPosition(300, 200);
+            }
+        }
+        assertSame(boss, monsters.getFightingBoss());
+        int hp = player.getHp();
+        player.setPosition(boss.getX(), boss.getY());
+        run(80);
+        assertEquals(hp, player.getHp());
+    }
+
+    @Test
+    public void bossIsNotPushed() {
+        Monster boss = enterMapWithBoss(new BossMoveStrategy());
+        monsters.push(boss, new Vector2(1, 0));
+        run(10);
+        assertEquals(200, boss.getX(), 0);
+    }
+
+    private Monster enterMapWithBoss(BossMoveStrategy strategy) {
+        Monster boss = new Monster("b1", "skeleton_captain", 200, 200, 30, 40, 200, 60, 25, strategy);
+        boss.setAggroRadius(150);
+        monsters.enterMap(List.of(boss), new CollisionSystem(List.of(), 400, 400), player);
+        return boss;
     }
 
     private Monster enterMapWithSkeleton(Rectangle... walls) {

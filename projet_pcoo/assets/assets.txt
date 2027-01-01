@@ -22,6 +22,7 @@ sprites/ship_plank.png
 sprites/ship_sail.png
 sprites/sign.png
 sprites/skeleton.png
+sprites/skeleton_captain.png
 sprites/slash.png
 ui/font-list.fnt
 ui/font-subtitle.fnt

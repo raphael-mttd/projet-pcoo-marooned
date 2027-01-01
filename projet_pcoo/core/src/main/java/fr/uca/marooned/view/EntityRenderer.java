@@ -13,6 +13,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import fr.uca.marooned.controller.AmbushMoveStrategy;
+import fr.uca.marooned.controller.BossMoveStrategy;
 import fr.uca.marooned.controller.PuzzleController.Light;
 import fr.uca.marooned.controller.SpawnPatrolStrategy;
 import fr.uca.marooned.model.Boat;
@@ -39,6 +40,7 @@ public class EntityRenderer implements Disposable {
         private static final int ITEM_JUMP = 14; // hauteur du saut d'un objet qui apparaît, en pixels
         private static final String CRAB = "giant_crab"; // marche toujours de côté
         private static final float CRAB_CENTER = 12.5f; // milieu du crabe dans son image, à partir du bas
+        private static final float SIGNAL_BLINK = 0.1f; // durée d'un clignotement du boss avant sa charge
         private static final int DIRT_FRAMES = 8; // changements d'image de la terre pendant une sortie du sol
         private static final int FLAME_FRAMES = 3; // images de la flamme, côte à côte
         private static final float FLAME_DURATION = 0.15f; // durée d'une image de la flamme, en secondes
@@ -79,7 +81,7 @@ public class EntityRenderer implements Disposable {
                 batch.begin();
                 batch.draw(
                         frame,
-                        entity.getX() + (entity.getWidth() - FRAME_SIZE) / 2,
+                        entity.getX() + (entity.getWidth() - frame.getRegionWidth()) / 2,
                         entity.getY() - 2
                 );
                 batch.end();
@@ -108,15 +110,32 @@ public class EntityRenderer implements Disposable {
                         return;
                 }
                 int step = ((int) (monster.getX() / STEP_LENGTH) + (int) (monster.getY() / STEP_LENGTH)) % 2;
-                TextureRegion frame = new TextureRegion(spriteOf(monster.getMonsterType()),
-                                step * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE);
-                batch.setColor(hurt ? Color.SCARLET : Color.WHITE);
+                int size = sizeOf(monster);
+                TextureRegion frame = new TextureRegion(spriteOf(monster.getMonsterType()), step * size, 0, size, size);
+                batch.setColor(hurt ? Color.SCARLET : colorOf(monster));
                 if (isTurnedCrab(monster)) {
                         drawTurned(monster, frame, projection);
                 } else {
                         drawWalking(monster, frame, projection);
                 }
                 batch.setColor(Color.WHITE);
+        }
+
+        /** Taille de l'image d'un monstre : 32 pixels, ou plus pour un boss. */
+        private int sizeOf(Monster monster) {
+                return spriteOf(monster.getMonsterType()).getHeight();
+        }
+
+        /** Un boss clignote en orange avant de charger, et devient gris quand il récupère. */
+        private Color colorOf(Monster monster) {
+                if (monster.getMoveStrategy() instanceof BossMoveStrategy boss) {
+                        switch (boss.getPhase()) {
+                                case AIM: return (int) (boss.getTime() / SIGNAL_BLINK) % 2 == 0 ? Color.ORANGE : Color.WHITE;
+                                case REST: return Color.GRAY;
+                                default: break;
+                        }
+                }
+                return Color.WHITE;
         }
 
         /** Monstre qui sort du sol : on ne voit que le haut de son image, de plus en plus grand,
@@ -164,11 +183,11 @@ public class EntityRenderer implements Disposable {
         public void drawDamage(Monster monster, int damage, Vector2 side, float progress, Matrix4 projection) {
                 float x = monster.getX() + monster.getWidth() / 2;
                 if (damage == 0) {
-                        drawNumber("0", Color.LIGHT_GRAY, x, monster.getY() + FRAME_SIZE + 4, progress, projection);
+                        drawNumber("0", Color.LIGHT_GRAY, x, monster.getY() + sizeOf(monster) + 4, progress, projection);
                         return;
                 }
                 drawNumber("-" + damage, Color.WHITE, x + side.x * NUMBER_SHIFT,
-                                monster.getY() - 2 + FRAME_SIZE / 2f + side.y * NUMBER_SHIFT, progress, projection);
+                                monster.getY() - 2 + sizeOf(monster) / 2f + side.y * NUMBER_SHIFT, progress, projection);
         }
 
         /** Dessine les points de vie rendus, en vert au-dessus de la tête d'Edward. */
