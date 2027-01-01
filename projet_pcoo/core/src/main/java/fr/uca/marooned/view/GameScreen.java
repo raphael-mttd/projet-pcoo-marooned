@@ -22,6 +22,7 @@ import fr.uca.marooned.controller.InteractionController;
 import fr.uca.marooned.controller.MonsterController;
 import fr.uca.marooned.controller.PauseController;
 import fr.uca.marooned.controller.PlayerController;
+import fr.uca.marooned.controller.RewardController;
 import fr.uca.marooned.controller.SpawnPatrolStrategy;
 import fr.uca.marooned.controller.WorldState;
 import fr.uca.marooned.engine.exception.DataParsingException;
@@ -39,6 +40,7 @@ import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.ChaseMoveStrategy;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
+import fr.uca.marooned.model.GuardedItem;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
@@ -76,6 +78,7 @@ public class GameScreen extends ScreenAdapter {
 	private EndingController ending; // la scène de fin du jeu
 	private MonsterController monsters;
 	private AttackController attacks; // les coups d'Edward
+	private RewardController rewards; // les objets gardés par des monstres
 	private HealController heal; // les noix de coco mangées
 	private String mapPath; // la carte affichée
 	private PauseController pause; // les choix du menu pause
@@ -112,7 +115,8 @@ public class GameScreen extends ScreenAdapter {
 		monsters = new MonsterController();
 		attacks = new AttackController();
 		heal = new HealController(dialogues);
-		worldRenderer = new WorldRenderer(ending, attacks, heal);
+		rewards = new RewardController();
+		worldRenderer = new WorldRenderer(ending, attacks, heal, rewards);
 
 		visitedWorlds.clear();
 		player = null;
@@ -184,6 +188,7 @@ public class GameScreen extends ScreenAdapter {
 		ending.enterMap(world.getEntities(), worldRenderer::getPath, collisionSystem);
 		monsters.enterMap(world.getEntities(), collisionSystem, player);
 		attacks.enterMap(world.getEntities());
+		rewards.enterMap(world.getEntities());
 		controller = new PlayerController(collisionSystem);
 		Gdx.input.setInputProcessor(controller);
 	}
@@ -290,6 +295,7 @@ public class GameScreen extends ScreenAdapter {
 				monsters.push(hit, attacks.getAim());
 			}
 			monsters.update(player, delta);
+			rewards.update(delta);
 			if (eat) {
 				heal.eatCoconut(player);
 			}
@@ -425,6 +431,10 @@ public class GameScreen extends ScreenAdapter {
 			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
 		factory.registerCreator("Campfire", data -> new Campfire(
 			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
+		// « guards » : identifiants Tiled des gardiens, séparés par des virgules
+		factory.registerCreator("GuardedItem", data -> new GuardedItem(
+			data.getId(), data.getRequiredString("itemId"), List.of(data.getRequiredString("guards").trim().split("\\s*,\\s*")),
+			data.getX(), data.getY(), data.getWidth(), data.getHeight()));
 		factory.registerMoveStrategy("patrol", () -> new SpawnPatrolStrategy(false));
 		factory.registerMoveStrategy("patrol_vertical", () -> new SpawnPatrolStrategy(true));
 		// Sans cible au départ : MonsterController lui donne Edward

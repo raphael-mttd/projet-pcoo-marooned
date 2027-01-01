@@ -7,10 +7,12 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.EndingController;
 import fr.uca.marooned.controller.HealController;
+import fr.uca.marooned.controller.RewardController;
 import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
+import fr.uca.marooned.model.GuardedItem;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
@@ -24,13 +26,16 @@ public class WorldRenderer implements Disposable {
 	private final EndingController ending; // sait si un PNJ est en train de marcher
 	private final AttackController attacks; // sait qui frappe et qui est touché
 	private final HealController heal; // sait si Edward vient de se soigner
+	private final RewardController rewards; // sait si un objet est en train d'apparaître
 	private MapRenderer mapRenderer;
 	private List<Entity> entities; // tout ce qu'il y a sur la carte
 
-	public WorldRenderer(EndingController ending, AttackController attacks, HealController heal) {
+	public WorldRenderer(EndingController ending, AttackController attacks, HealController heal,
+			RewardController rewards) {
 		this.ending = ending;
 		this.attacks = attacks;
 		this.heal = heal;
+		this.rewards = rewards;
 	}
 
 	/** Remplace la carte affichée. */
@@ -81,10 +86,15 @@ public class WorldRenderer implements Disposable {
 				entityRenderer.drawDoor(door, camera.combined);
 			} else if (entity instanceof Boat boat) {
 				entityRenderer.drawBoat(boat, camera.combined);
-			} else if (entity instanceof WorldItem item && !item.isCollected()) {
-				entityRenderer.drawItem(item, camera.combined);
+			} else if (entity instanceof WorldItem item && isShown(item)) {
+				entityRenderer.drawItem(item, rewards.getProgress(item), camera.combined);
 			}
 		}
+	}
+
+	/** Faux pour un objet déjà ramassé, ou encore caché. */
+	private boolean isShown(WorldItem item) {
+		return !item.isCollected() && !(item instanceof GuardedItem guarded && !guarded.isRevealed());
 	}
 
 	/** PNJ, feux de camp et monstres vivants (ou tout juste vaincus), soit derrière Edward, soit devant lui. */

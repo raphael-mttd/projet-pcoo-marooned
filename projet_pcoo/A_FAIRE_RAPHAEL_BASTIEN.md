@@ -22,6 +22,7 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
 1. **Relire ce que j'ai ajouté dans ta partie**
    - `model/Boat.java` : le bateau de la fin.
    - `model/Campfire.java` : le feu de camp, qui rend toute la vie.
+   - `model/GuardedItem.java` : un objet qui n'apparaît qu'une fois ses gardiens vaincus. Il hérite de ton `WorldItem`, sans le modifier.
    - `controller/SpawnPatrolStrategy.java` : la patrouille des crabes. Elle utilise ta `PatrolMoveStrategy` sans la modifier.
 
 2. **À garder**, car mon code s'en sert : `NPC.isQuestCompleted()`, `COCONUT_ITEM_ID` et `BARNABY_REQUIRED_COCONUTS`.
@@ -76,6 +77,7 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
 | Un crabe qui va de haut en bas | `Monster` | `strategy` = `patrol_vertical`, taille 16x24 |
 | Un squelette qui poursuit | `Monster` | `strategy` = `chase`, `aggroRadius` = distance de détection, `requiredWeaponId` = `cutlass` |
 | Un squelette caché, qui sort du sol | `Monster` | `strategy` = `ambush`, `aggroRadius` = distance à laquelle il sort (80 par exemple), `requiredWeaponId` = `cutlass` |
+| Un objet caché tant que ses gardiens sont en vie | `GuardedItem` | `itemId` = l'objet, `guards` = les ID Tiled des monstres, séparés par des virgules (`53` ou `53, 54`) |
 | Un monstre qui ne craint qu'une arme | `Monster` | `requiredWeaponId` = l'arme (sans elle, tout le blesse) |
 
 Le plus simple est de copier un monstre déjà placé sur une carte de test, puis de changer ses valeurs.

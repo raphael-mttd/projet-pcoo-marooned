@@ -2,6 +2,7 @@ package fr.uca.marooned.controller;
 
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
+import fr.uca.marooned.model.GuardedItem;
 import fr.uca.marooned.model.Interactable;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
@@ -50,6 +51,9 @@ public class WorldState {
     /** Refait l'interaction avec un joueur fictif, qui a l'objet demandé : Edward ne gagne et ne perd rien. */
     private void use(Entity entity) {
         Player standIn = new Player("stand-in", 0, 0, 1, 1, 1, 0);
+        if (entity instanceof GuardedItem item) {
+            item.reveal(); // sinon on ne pourrait pas le ramasser
+        }
         if (entity instanceof Door door && !door.getRequiredItemId().isBlank()) {
             standIn.addItem(door.getRequiredItemId(), 1);
         } else if (entity instanceof NPC) {

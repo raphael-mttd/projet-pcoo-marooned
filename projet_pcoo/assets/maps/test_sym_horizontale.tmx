@@ -88,8 +88,9 @@
     <property name="spawnId" value="from_top"/>
    </properties>
   </object>
-  <object id="51" type="Item" x="320" y="400" width="16" height="16">
+  <object id="51" type="GuardedItem" x="320" y="400" width="16" height="16">
    <properties>
+    <property name="guards" value="53"/>
     <property name="itemId" value="ship_sail"/>
    </properties>
   </object>

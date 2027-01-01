@@ -100,8 +100,9 @@
     <property name="strategy" value="chase"/>
    </properties>
   </object>
-  <object id="51" type="Item" x="600" y="500" width="16" height="16">
+  <object id="51" type="GuardedItem" x="600" y="500" width="16" height="16">
    <properties>
+    <property name="guards" value="54"/>
     <property name="itemId" value="ship_plank"/>
    </properties>
   </object>

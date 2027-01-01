@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.Texture.TextureFilter;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
@@ -31,6 +32,7 @@ public class EntityRenderer implements Disposable {
         private static final int STRIKE_SIZE = 48; // taille de l'image d'un coup
         private static final int STRIKE_DISTANCE = 22; // le bout du coup arrive à 36 pixels du centre d'Edward
         private static final int NUMBER_RISE = 14; // de combien monte le nombre de dégâts, en pixels
+        private static final int ITEM_JUMP = 14; // hauteur du saut d'un objet qui apparaît, en pixels
         private static final String CRAB = "giant_crab"; // marche toujours de côté
         private static final float CRAB_CENTER = 12.5f; // milieu du crabe dans son image, à partir du bas
         private static final int DIRT_FRAMES = 8; // changements d'image de la terre pendant une sortie du sol
@@ -79,12 +81,17 @@ public class EntityRenderer implements Disposable {
                 batch.end();
         }
 
-        /** Dessine un objet au sol, avec l'image sprites/identifiant.png. */
-        public void drawItem(WorldItem item, Matrix4 projection) {
+        /** Dessine un objet au sol, avec l'image sprites/identifiant.png.
+         * Pendant son apparition (progress va de 0 à 1), il grandit, saute et brille. */
+        public void drawItem(WorldItem item, float progress, Matrix4 projection) {
+                float size = FRAME_SIZE * Math.min(2 * progress, 1); // taille normale à la moitié
+                float jump = ITEM_JUMP * MathUtils.sin(MathUtils.PI * progress);
                 batch.setProjectionMatrix(projection);
                 batch.begin();
-                batch.draw(spriteOf(item.getItemId()), item.getX() + (item.getWidth() - FRAME_SIZE) / 2,
-                                item.getY() + (item.getHeight() - FRAME_SIZE) / 2);
+                batch.setColor(progress < 1 ? Color.GOLD : Color.WHITE);
+                batch.draw(spriteOf(item.getItemId()), item.getX() + (item.getWidth() - size) / 2,
+                                item.getY() + (item.getHeight() - size) / 2 + jump, size, size);
+                batch.setColor(Color.WHITE);
                 batch.end();
         }
 

@@ -2,6 +2,7 @@ package fr.uca.marooned.controller;
 
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
+import fr.uca.marooned.model.GuardedItem;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
@@ -30,6 +31,16 @@ public class WorldStateTest {
         assertTrue(after.barnaby.isQuestCompleted());
         assertTrue(after.door.isOpen());
         assertFalse(after.monster.isAlive());
+    }
+
+    @Test
+    public void guardedItemAlreadyTakenStaysTaken() {
+        GuardedItem taken = new GuardedItem("9", "ship_sail", List.of(), 0, 0, 16, 16);
+        taken.reveal();
+        taken.interact(player);
+        GuardedItem reloaded = new GuardedItem("9", "ship_sail", List.of(), 0, 0, 16, 16);
+        new WorldState(List.of(taken)).applyTo(List.of(reloaded));
+        assertTrue(reloaded.isCollected());
     }
 
     @Test
