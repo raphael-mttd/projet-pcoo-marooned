@@ -9,7 +9,7 @@
           "lines": [
             "Holà, moussaillon ! Tu as survécu au récif du Diable, à ce que je vois.",
             "Moi, c'est Barnaby. Voilà trois lunes que mon propre navire s'est brisé sur ces rochers.",
-            "Si tu veux quitter cette île maudite, il faudra remettre en état la vieille chaloupe échouée au sud."
+            "Si tu veux quitter cette île maudite, il faudra remettre en état la vieille chaloupe échouée sur la plage."
           ],
           "nextSequenceId": "quest_briefing"
         },
@@ -17,8 +17,8 @@
           "id": "quest_briefing",
           "lines": [
             "Il nous manque les pièces du navire : des planches de coque, une voile rapiécée et un compas de navigation.",
-            "Prends garde aux crabes géants et aux squelettes qui rôdent près des ruines. Fouille la plage pour trouver un coutelas et quelques noix de coco !",
-            "On raconte que le vieux coffre du fortin renferme la voile, mais sa grille est fermée par une clé en os."
+            "Rapporte-moi 3 noix de coco, et je te donnerai ma clé en os et mon vieux coutelas. J'ai une de ces faims !",
+            "La clé ouvre la grande porte en os, à l'est. Et prends garde aux squelettes : seul un coutelas peut les blesser !"
           ],
           "nextSequenceId": "quest_reminder"
         },
@@ -26,7 +26,7 @@
           "id": "quest_reminder",
           "lines": [
             "Alors, du nouveau sur ces pièces du navire ?",
-            "Cherche la clé en os près de la crique et si la porte du fortin te bloque le passage."
+            "Mon offre tient toujours : 3 noix de coco contre ma clé en os et mon vieux coutelas. Il y en a sous les palmiers !"
           ],
           "nextSequenceId": "quest_reminder"
         },
