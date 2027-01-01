@@ -2,6 +2,7 @@ data/dialogues.json
 data/items.json
 maps/cave.png
 maps/cave.tmx
+maps/mountain.png
 maps/test.tmx
 maps/test_sym_horizontale.tmx
 maps/test_sym_verticale.tmx
@@ -15,6 +16,7 @@ sprites/cutlass.png
 sprites/dirt.png
 sprites/door.png
 sprites/edward.png
+sprites/escape_rope.png
 sprites/gate.png
 sprites/giant_crab.png
 sprites/plates.png

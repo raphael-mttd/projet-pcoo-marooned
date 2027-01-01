@@ -36,10 +36,10 @@ public class WorldStateTest {
 
     @Test
     public void guardedItemAlreadyTakenStaysTaken() {
-        GuardedItem taken = new GuardedItem("9", "ship_sail", List.of(), 0, 0, 16, 16);
+        GuardedItem taken = new GuardedItem("9", "ship_sail", List.of(), false, 0, 0, 16, 16);
         taken.reveal();
         taken.interact(player);
-        GuardedItem reloaded = new GuardedItem("9", "ship_sail", List.of(), 0, 0, 16, 16);
+        GuardedItem reloaded = new GuardedItem("9", "ship_sail", List.of(), false, 0, 0, 16, 16);
         new WorldState(List.of(taken)).applyTo(List.of(reloaded));
         assertTrue(reloaded.isCollected());
     }

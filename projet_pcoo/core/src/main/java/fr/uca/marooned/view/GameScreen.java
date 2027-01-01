@@ -42,6 +42,7 @@ import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.ChaseMoveStrategy;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
+import fr.uca.marooned.model.EscapeRope;
 import fr.uca.marooned.model.GuardedItem;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
@@ -356,6 +357,8 @@ public class GameScreen extends ScreenAdapter {
                         updateCamera();
                         worldRenderer.render(camera, player, Vector2.Zero, 0, false); // sans Edward, sinon on le verrait deux fois
                         transition = new MapTransition(captureView(), side);
+                } else {
+                        spawnFade = new FadeController(); // grotte ou corde : pas de défilement, l'écran sort du noir
                 }
                 // Écart entre Edward et le milieu du portail, à garder de l'autre côté
                 float offsetX = player.getX() + player.getWidth() / 2 - portal.getX() - portal.getWidth() / 2;
@@ -462,6 +465,11 @@ public class GameScreen extends ScreenAdapter {
 		// « guards » : identifiants Tiled des gardiens, séparés par des virgules
 		factory.registerCreator("GuardedItem", data -> new GuardedItem(
 			data.getId(), data.getRequiredString("itemId"), List.of(data.getRequiredString("guards").trim().split("\\s*,\\s*")),
+			data.getOptionalBoolean("dropped", false),
+			data.getX(), data.getY(), data.getWidth(), data.getHeight()));
+		factory.registerCreator("EscapeRope", data -> new EscapeRope(
+			data.getId(), data.getRequiredString("targetMap"), data.getRequiredString("targetSpawnId"),
+			List.of(data.getRequiredString("guards").trim().split("\\s*,\\s*")),
 			data.getX(), data.getY(), data.getWidth(), data.getHeight()));
 		factory.registerMoveStrategy("patrol", () -> new SpawnPatrolStrategy(false));
 		factory.registerMoveStrategy("patrol_vertical", () -> new SpawnPatrolStrategy(true));

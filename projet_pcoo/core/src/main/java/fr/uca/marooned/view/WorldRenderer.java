@@ -13,6 +13,7 @@ import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
+import fr.uca.marooned.model.EscapeRope;
 import fr.uca.marooned.model.GuardedItem;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
@@ -85,7 +86,7 @@ public class WorldRenderer implements Disposable {
 		}
 	}
 
-	/** Portes et grilles fermées, dalles, terre brûlée, bateau et objets pas encore ramassés. */
+	/** Portes et grilles fermées, dalles, terre brûlée, corde, bateau et objets pas encore ramassés. */
 	private void drawObjects(OrthographicCamera camera) {
 		for (Entity entity : entities) {
 			if (entity instanceof Door door && !door.isOpen()) {
@@ -98,6 +99,8 @@ public class WorldRenderer implements Disposable {
 				entityRenderer.drawPlate(plate, puzzle.getLight(plate), camera.combined);
 			} else if (entity instanceof Boat boat) {
 				entityRenderer.drawBoat(boat, camera.combined);
+			} else if (entity instanceof EscapeRope rope && rope.isRevealed()) {
+				entityRenderer.drawRope(rope, rewards.getProgress(rope), camera.combined);
 			} else if (entity instanceof WorldItem item && isShown(item)) {
 				entityRenderer.drawItem(item, rewards.getProgress(item), camera.combined);
 			}

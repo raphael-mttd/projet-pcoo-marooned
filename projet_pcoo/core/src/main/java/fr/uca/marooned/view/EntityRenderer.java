@@ -20,6 +20,7 @@ import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
+import fr.uca.marooned.model.EscapeRope;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
@@ -233,6 +234,18 @@ public class EntityRenderer implements Disposable {
 
         public void drawSign(Sign sign, Matrix4 projection) {
                 drawWalking(sign, new TextureRegion(spriteOf("sign")), projection);
+        }
+
+        /** Dessine la corde, accrochée en haut de sa zone. Pendant son apparition (progress de 0 à 1), elle descend du plafond. */
+        public void drawRope(EscapeRope rope, float progress, Matrix4 projection) {
+                Texture sprite = spriteOf("escape_rope");
+                int visible = Math.round(sprite.getHeight() * progress); // seul le bas de la corde est déjà sorti
+                TextureRegion end = new TextureRegion(sprite, 0, sprite.getHeight() - visible, sprite.getWidth(), visible);
+                batch.setProjectionMatrix(projection);
+                batch.begin();
+                batch.draw(end, rope.getX() + (rope.getWidth() - sprite.getWidth()) / 2,
+                                rope.getY() + rope.getHeight() - visible);
+                batch.end();
         }
 
         /** Dessine la terre brûlée autour d'un feu de camp, centrée sous lui. */
