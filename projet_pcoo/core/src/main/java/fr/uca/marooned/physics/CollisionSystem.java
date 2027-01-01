@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CollisionSystem {
+    private static final int MAX_PUSHES = 8; // évite une boucle sans fin si la boîte est coincée
+
     private final List<Rectangle> walls;
     private final float mapWidth;
     private final float mapHeight;
@@ -35,13 +37,33 @@ public class CollisionSystem {
 
     /** Ressort la boîte des murs et la garde dans la carte. */
     public void resolve(Rectangle box) {
-        for (Rectangle wall : walls) {
-            if (box.overlaps(wall)) {
-                pushOut(box, wall);
+        for (int i = 0; i < MAX_PUSHES; i++) {
+            Rectangle wall = findMostOverlapped(box);
+            if (wall == null) {
+                break;
             }
+            pushOut(box, wall);
         }
         box.x = MathUtils.clamp(box.x, 0, mapWidth - box.width);
         box.y = MathUtils.clamp(box.y, 0, mapHeight - box.height);
+    }
+
+    /** Le mur que la boîte recouvre le plus, ou null. En commençant par lui, on glisse le long de deux murs
+     * collés sans s'accrocher là où ils se rejoignent. */
+    private Rectangle findMostOverlapped(Rectangle box) {
+        Rectangle most = null;
+        float largest = 0;
+        for (Rectangle wall : walls) {
+            if (box.overlaps(wall)) {
+                float width = Math.min(box.x + box.width, wall.x + wall.width) - Math.max(box.x, wall.x);
+                float height = Math.min(box.y + box.height, wall.y + wall.height) - Math.max(box.y, wall.y);
+                if (most == null || width * height > largest) {
+                    most = wall;
+                    largest = width * height;
+                }
+            }
+        }
+        return most;
     }
 
     /** Repousse la boîte par le côté le plus proche. */

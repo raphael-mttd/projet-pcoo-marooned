@@ -26,6 +26,17 @@ public class CollisionSystemTest {
     }
 
     @Test
+    public void boxSlidesAlongTwoTouchingWalls() {
+        Rectangle above = new Rectangle(100, 150, 50, 50); // collé au-dessus du premier
+        for (List<Rectangle> walls : List.of(List.of(wall, above), List.of(above, wall))) {
+            Rectangle box = new Rectangle(148, 131, 20, 20); // monte en poussant vers la gauche
+            new CollisionSystem(walls, 200, 200).resolve(box);
+            assertEquals(150, box.x, DELTA);
+            assertEquals(131, box.y, DELTA); // pas repoussée vers le bas
+        }
+    }
+
+    @Test
     public void boxTouchingTheWallDoesNotMove() {
         assertResolved(80, 115, 80, 115);
     }

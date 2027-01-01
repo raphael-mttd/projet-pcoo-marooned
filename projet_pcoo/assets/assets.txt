@@ -2,6 +2,7 @@ data/cave_items.json
 data/dialogues.json
 data/hints.json
 data/items.json
+maps/bushes.png
 maps/cave.png
 maps/cave.tmx
 maps/cave_walls.png
