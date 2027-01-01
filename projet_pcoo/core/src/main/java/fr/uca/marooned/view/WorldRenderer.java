@@ -40,6 +40,7 @@ public class WorldRenderer implements Disposable {
 
 	private final EntityRenderer entityRenderer = new EntityRenderer();
 	private final SightRenderer sight = new SightRenderer(); // cache ce qu'Edward ne voit pas
+	private final WindRenderer wind = new WindRenderer(); // les rafales, dehors seulement
 	private final MonsterFacings facings = new MonsterFacings(); // de quel côté regardent les monstres
 	private float waveTime; // temps écoulé, pour faire monter et descendre le bateau
 	private final EndingController ending; // sait si un PNJ est en train de marcher
@@ -70,6 +71,7 @@ public class WorldRenderer implements Disposable {
 		this.entities = entities;
 		sight.setWalls(walls);
 		facings.clear();
+		wind.clear();
 	}
 
 	/** Points d'un trajet du calque « Cutscene » de la carte affichée. */
@@ -99,6 +101,9 @@ public class WorldRenderer implements Disposable {
 		mapRenderer.renderForeground(camera);
 		if (mapRenderer.isDark()) {
 			sight.render(camera.combined);
+		} else {
+			wind.update(camera, delta);
+			wind.render(camera);
 		}
 		Monster damaged = attacks.getDamagedMonster();
 		if (damaged != null) {
@@ -206,6 +211,7 @@ public class WorldRenderer implements Disposable {
 	public void dispose() {
 		entityRenderer.dispose();
 		sight.dispose();
+		wind.dispose();
 		if (mapRenderer != null) {
 			mapRenderer.dispose();
 		}
