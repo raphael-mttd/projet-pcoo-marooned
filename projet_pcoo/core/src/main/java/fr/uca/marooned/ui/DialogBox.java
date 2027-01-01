@@ -92,7 +92,7 @@ public class DialogBox extends ScreenOverlay implements DialogView {
         drawBackground(170, MARGIN, 300, 28);
         batch.begin();
         font.setColor(Color.WHITE);
-		font.draw(batch, text, 170, MARGIN + 19, 300, Align.center, false);
+        font.draw(batch, text, 170, MARGIN + 19, 300, Align.center, false);
         batch.end();
     }
 

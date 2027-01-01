@@ -55,429 +55,429 @@ import java.util.Map;
 /** Écran de jeu : coordonne les contrôleurs, le monde et l'affichage, à chaque image. */
 public class GameScreen extends ScreenAdapter {
 
-	private static final float VIEW_WIDTH = 640;
-	private static final float VIEW_HEIGHT = 480;
-	private static final float PAUSE_DARKNESS = 0.75f; // assombrit le jeu derrière le menu pause
-	private static final String START_MAP = "maps/spawn.tmx";
+    private static final float VIEW_WIDTH = 640;
+    private static final float VIEW_HEIGHT = 480;
+    private static final float PAUSE_DARKNESS = 0.75f; // assombrit le jeu derrière le menu pause
+    private static final String START_MAP = "maps/spawn.tmx";
 
-	private OrthographicCamera camera;
-	private Viewport viewport;
-	private WorldRenderer worldRenderer;
-	private MapTransition transition; // le défilement en cours, ou null
-	private PlayerController controller;
-	private GameWorldData world;
-	private Player player;
-	private DialogBox dialogBox;
-	private DialogueController dialogues;
-	private InteractionController interactions;
-	private EndingController ending; // la scène de fin du jeu
-	private MonsterController monsters;
-	private AttackController attacks; // les coups d'Edward
-	private PuzzleController puzzle; // l'énigme des dalles
-	private OpeningController openings; // les portes et les grilles qui s'ouvrent
-	private RewardController rewards; // les objets gardés par des monstres
-	private HealController heal; // les noix de coco mangées
-	private String mapPath; // la carte affichée
-	private PauseController pause; // les choix du menu pause
-	private PauseMenu pauseMenu; // dessine le menu pause
-	private KeyHelp keyHelp; // l'aide aux touches, en bas à droite
-	private BossBar bossBar; // la vie du boss, pendant le combat
-	private Hud hud;
-	private ScreenFade fade; // dessine le voile noir
-	private FadeController spawnFade; // le fondu quand Edward apparaît ou meurt
-	private final GameDataLoader loader = new GameDataLoader(); // lit les cartes, les objets et les dialogues
-	private Map<String, ItemDefinition> items; // tous les objets du jeu
-	private final Map<String, GameWorldData> visitedWorlds = new HashMap<>(); // cartes déjà chargées
-	private final ScreenShake shake = new ScreenShake(); // l'écran tremble quand la grille s'ouvre
-	private CollisionSystem collisionSystem;
-	private final ScreenManager screens;
-	private final GameState savedGame; // la partie à reprendre, ou null pour une nouvelle
+    private OrthographicCamera camera;
+    private Viewport viewport;
+    private WorldRenderer worldRenderer;
+    private MapTransition transition; // le défilement en cours, ou null
+    private PlayerController controller;
+    private GameWorldData world;
+    private Player player;
+    private DialogBox dialogBox;
+    private DialogueController dialogues;
+    private InteractionController interactions;
+    private EndingController ending; // la scène de fin du jeu
+    private MonsterController monsters;
+    private AttackController attacks; // les coups d'Edward
+    private PuzzleController puzzle; // l'énigme des dalles
+    private OpeningController openings; // les portes et les grilles qui s'ouvrent
+    private RewardController rewards; // les objets gardés par des monstres
+    private HealController heal; // les noix de coco mangées
+    private String mapPath; // la carte affichée
+    private PauseController pause; // les choix du menu pause
+    private PauseMenu pauseMenu; // dessine le menu pause
+    private KeyHelp keyHelp; // l'aide aux touches, en bas à droite
+    private BossBar bossBar; // la vie du boss, pendant le combat
+    private Hud hud;
+    private ScreenFade fade; // dessine le voile noir
+    private FadeController spawnFade; // le fondu quand Edward apparaît ou meurt
+    private final GameDataLoader loader = new GameDataLoader(); // lit les cartes, les objets et les dialogues
+    private Map<String, ItemDefinition> items; // tous les objets du jeu
+    private final Map<String, GameWorldData> visitedWorlds = new HashMap<>(); // cartes déjà chargées
+    private final ScreenShake shake = new ScreenShake(); // l'écran tremble quand la grille s'ouvre
+    private CollisionSystem collisionSystem;
+    private final ScreenManager screens;
+    private final GameState savedGame; // la partie à reprendre, ou null pour une nouvelle
 
-	public GameScreen(ScreenManager screens, GameState savedGame) {
-		this.screens = screens;
-		this.savedGame = savedGame;
-	}
+    public GameScreen(ScreenManager screens, GameState savedGame) {
+        this.screens = screens;
+        this.savedGame = savedGame;
+    }
 
-	@Override
-	public void show() {
-		camera = new OrthographicCamera();
-		viewport = new FitViewport(VIEW_WIDTH, VIEW_HEIGHT, camera);
-		dialogBox = new DialogBox();
-		fade = new ScreenFade();
-		spawnFade = new FadeController();
-		pause = new PauseController();
-		pauseMenu = new PauseMenu();
-		keyHelp = new KeyHelp();
-		bossBar = new BossBar();
-		dialogues = new DialogueController(loader.loadDialogues(), dialogBox);
-		items = loader.loadItems();
-		hud = new Hud(items);
-		ending = new EndingController(dialogues);
-		monsters = new MonsterController();
-		attacks = new AttackController();
-		heal = new HealController(dialogues);
-		rewards = new RewardController();
-		puzzle = new PuzzleController();
-		openings = new OpeningController();
-		worldRenderer = new WorldRenderer(ending, attacks, heal, rewards, puzzle, openings);
+    @Override
+    public void show() {
+        camera = new OrthographicCamera();
+        viewport = new FitViewport(VIEW_WIDTH, VIEW_HEIGHT, camera);
+        dialogBox = new DialogBox();
+        fade = new ScreenFade();
+        spawnFade = new FadeController();
+        pause = new PauseController();
+        pauseMenu = new PauseMenu();
+        keyHelp = new KeyHelp();
+        bossBar = new BossBar();
+        dialogues = new DialogueController(loader.loadDialogues(), dialogBox);
+        items = loader.loadItems();
+        hud = new Hud(items);
+        ending = new EndingController(dialogues);
+        monsters = new MonsterController();
+        attacks = new AttackController();
+        heal = new HealController(dialogues);
+        rewards = new RewardController();
+        puzzle = new PuzzleController();
+        openings = new OpeningController();
+        worldRenderer = new WorldRenderer(ending, attacks, heal, rewards, puzzle, openings);
 
-		visitedWorlds.clear();
-		player = null;
-		if (savedGame == null) {
-			enterMap(START_MAP, "default");
-		} else {
-			restore(savedGame);
-		}
-	}
-
-	/** Charge une carte et place Edward sur le point d'arrivée demandé. */
-	private void enterMap(String path, String spawnId) {
-		// Une carte déjà visitée est réutilisée : les objets ramassés le restent
-		world = visitedWorlds.computeIfAbsent(path, loader::loadWorld);
-
-		PlayerSpawn spawn = findSpawn(path, spawnId);
-		if (player == null) {
-			player = createPlayer(spawn);
-		} else {
-			// Même Player d'une carte à l'autre : il garde sa vie et son inventaire
-			player.setPosition(spawn.getX(), spawn.getY());
-		}
-		openMap(path);
-	}
-
-	/** Le point d'arrivée demandé sur une carte déjà chargée, ou celui par défaut. */
-	private PlayerSpawn findSpawn(String path, String spawnId) {
-		PlayerSpawn spawn = visitedWorlds.get(path).getPlayerSpawn(spawnId);
-		if (spawn == null) {
-			spawn = visitedWorlds.get(path).getDefaultPlayerSpawn();
-		}
-		if (spawn == null) {
-			throw new IllegalStateException("Aucun PlayerSpawn dans la carte " + path);
-		}
-		return spawn;
-	}
-
-	/** Prend la photo de toute la partie, au feu de camp (patron Memento). */
-	private GameState createState() {
-		Map<String, WorldState> worlds = new HashMap<>();
-		visitedWorlds.forEach((path, visited) -> worlds.put(path, new WorldState(visited.getEntities())));
-		return new GameState(mapPath, player.getX(), player.getY(), player.getInventorySnapshot(),
-			worlds, dialogues.save(), heal.getEaten());
-	}
-
-	/** Remet une partie neuve dans l'état de la photo. Edward revient avec toute sa vie. */
-	private void restore(GameState state) {
-		state.worlds().forEach((path, saved) -> {
-			GameWorldData fresh = loader.loadWorld(path);
-			saved.applyTo(fresh.getEntities());
-			visitedWorlds.put(path, fresh);
-		});
-		world = visitedWorlds.get(state.mapPath());
-		player = createPlayer(findSpawn(START_MAP, "default")); // même vie et même vitesse qu'au début du jeu
-		player.setPosition(state.x(), state.y());
-		state.inventory().forEach(player::addItem);
-		dialogues.restore(state.dialogues());
-		heal.restore(state.eaten());
-		hud.skipFoundEffect(player);
-		openMap(state.mapPath());
-	}
-
-	/** Affiche la carte et prévient tous les contrôleurs. */
-	private void openMap(String path) {
-		mapPath = path;
-		worldRenderer.setMap(path, world.getEntities(), toRectangles(world.getCollisionZones()));
-		interactions = new InteractionController(world.getEntities(), items, dialogues);
-		collisionSystem = createCollisionSystem();
-		ending.enterMap(world.getEntities(), worldRenderer::getPath, collisionSystem);
-		monsters.enterMap(world.getEntities(), collisionSystem, player);
-		attacks.enterMap(world.getEntities());
-		rewards.enterMap(world.getEntities());
-		puzzle.enterMap(world.getEntities());
-		openings.enterMap(world.getEntities(), collisionSystem);
-		controller = new PlayerController(collisionSystem);
-		Gdx.input.setInputProcessor(controller);
-	}
-
-	private CollisionSystem createCollisionSystem() {
-		List<Rectangle> walls = toRectangles(world.getCollisionZones());
-		for (Entity entity : world.getEntities()) {
-			if (isBlocking(entity)) {
-				walls.add(CollisionSystem.boxOf(entity));
-			}
-		}
-		return new CollisionSystem(
-			walls,
-			world.getMetadata().getWorldWidthInPixels(),
-			world.getMetadata().getWorldHeightInPixels()
-		);
-	}
-
-	@Override
-	public void render(float delta) {
-		if (player.isAlive() && controller.consumePause()) {
-			pause.open();
-			Gdx.input.setInputProcessor(pause); // le clavier commande le menu, plus Edward
-		}
-		if (pause.isOpen()) {
-			renderPause();
-			return;
-		}
-		spawnFade.update(delta);
-		if (spawnFade.isFadeOutFinished()) {
-			screens.showGameOver();
-			return; // cet écran vient d'être libéré, on ne dessine plus rien
-		}
-		// Une fois Edward mort, tout s'arrête pendant que l'écran s'assombrit
-		Vector2 direction = player.isAlive() ? updateGame(delta) : Vector2.Zero;
-		if (ending.isVictory()) {
-			screens.showVictory();
-			return;
-		}
-		if (!player.isAlive()) {
-			spawnFade.startFadeOut();
-		}
-		draw(direction, delta);
-	}
-
-	/** Le jeu figé, assombri, avec le menu par-dessus. Puis applique le choix du joueur, s'il en a validé un. */
-	private void renderPause() {
-		draw(Vector2.Zero, 0); // delta nul : aucune animation n'avance
-		fade.render(PAUSE_DARKNESS);
-		pauseMenu.render(pause.getSelected());
-
-		PauseController.Choice choice = pause.consumeChoice();
-		if (choice == PauseController.Choice.RESUME) {
-			pause.close();
-			Gdx.input.setInputProcessor(controller);
-		} else if (choice == PauseController.Choice.RESTART) {
-			screens.startGame();
-		} else if (choice == PauseController.Choice.QUIT) {
-			screens.showMenu();
-		}
-	}
-
-	/** Fait avancer la partie d'une image, et renvoie la direction dans laquelle marche Edward. */
-	private Vector2 updateGame(float delta) {
-		boolean interact = controller.consumeInteract();
-		boolean attack = controller.consumeAttack();
-		boolean eat = controller.consumeHeal();
-		if (controller.consumeHelp()) {
-			keyHelp.toggle();
-		}
-		heal.update(delta);
-		openings.update(delta);
-		if (controller.consumeRefuse()) {
-			dialogues.refuse(); // sans effet s'il n'y a pas de question
-		}
-		dialogues.choose(controller.consumeChoice()); // pareil : 0 si aucune touche
-		if (transition != null) {
-			updateTransition(delta);
-		} else {
-			if (!ending.isPlaying()) {
-				interactions.update(player, interact);
-			}
-			ending.update(player, delta);
-		}
-		Door openedDoor = interactions.getOpenedDoor();
-		if (openedDoor != null) {
-			openings.start(openedDoor);
-		}
-		if (interactions.hasRested()) {
-			screens.saveCheckpoint(createState());
-		}
-		Portal portal = interactions.getUsedPortal();
-		if (portal != null) {
-			changeMap(portal);
-		}
-		Vector2 direction = Vector2.Zero;
-		if (transition != null) {
-			direction = transition.getSide(); // Edward marche sur place pendant le défilement
-		} else if (!dialogues.isTalking() && !ending.isOnBoard()) {
-			// Edward et les monstres s'arrêtent pendant une conversation et sur le bateau
-			controller.update(player, delta);
-			direction = controller.getDirection();
-			attacks.update(player, direction, attack, delta);
-			Monster hit = attacks.consumeHit();
-			if (hit != null) {
-				monsters.push(hit, attacks.getAim());
-			}
-			monsters.update(player, delta);
-			rewards.update(delta);
-			puzzle.update(player, delta);
-			PuzzleGate openedGate = puzzle.consumeOpenedGate();
-			if (openedGate != null) {
-				openings.start(openedGate);
-				shake.start();
-			}
-			if (eat) {
-				heal.eatCoconut(player);
-			}
-		} else {
-			attacks.update(player, Vector2.Zero, false, delta); // termine le coup en cours, sans en donner d'autre
-		}
-		return direction;
-	}
-
-	/** Dessine le monde, puis l'interface, puis le voile noir. */
-	private void draw(Vector2 direction, float delta) {
-		updateCamera();
-		shake.update(delta);
-		camera.translate(0, shake.getOffset());
-		camera.update();
-		if (transition != null) {
-			transition.shiftCamera(camera);
-		}
-		worldRenderer.render(camera, player, direction, delta, !player.isAlive() || monsters.isPlayerVisible());
-		if (transition != null) {
-			transition.renderOldView();
-		}
-		hud.render(player, delta);
-		Monster boss = monsters.getFightingBoss();
-		if (boss != null && !dialogues.isTalking()) {
-			bossBar.render(boss);
-		}
-		dialogBox.render();
-		if (player.isAlive() && !dialogues.isTalking() && !ending.isOnBoard() && !pause.isOpen()) {
-			keyHelp.render(); // cachée pendant un dialogue, qui prend la même place
-		}
-		String prompt = interactions.getPrompt();
-		if (prompt != null && player.isAlive()) {
-			dialogBox.renderPrompt(prompt);
-		}
-		float darkness = Math.max(ending.getDarkness(), spawnFade.getDarkness());
-		if (darkness > 0) {
-			fade.render(darkness); // en dernier, pour assombrir aussi le HUD
-		}
-	}
-
-	private void changeMap(Portal portal) {
-                Vector2 side = sideOf(portal);
-                if (!side.isZero()) {
-                        updateCamera();
-                        worldRenderer.render(camera, player, Vector2.Zero, 0, false); // sans Edward, sinon on le verrait deux fois
-                        transition = new MapTransition(captureView(), side);
-                } else {
-                        spawnFade = new FadeController(); // grotte ou corde : pas de défilement, l'écran sort du noir
-                }
-                // Écart entre Edward et le milieu du portail, à garder de l'autre côté
-                Vector2 offset = CollisionSystem.centerOf(player).sub(CollisionSystem.centerOf(portal));
-                enterMap(portal.getTargetMap(), portal.getTargetSpawnId());
-                if (side.x != 0) {
-                        player.setPosition(player.getX(), player.getY() + offset.y); // passage à gauche ou à droite
-                } else if (side.y != 0) {
-                        player.setPosition(player.getX() + offset.x, player.getY()); // passage en haut ou en bas
-                }
+        visitedWorlds.clear();
+        player = null;
+        if (savedGame == null) {
+            enterMap(START_MAP, "default");
+        } else {
+            restore(savedGame);
         }
+    }
 
-	/** Côté de la carte où se trouve le portail, ou (0, 0) s'il n'est pas au bord. */
-	private Vector2 sideOf(Portal portal) {
-		if (portal.getX() <= 0) return new Vector2(-1, 0);
-		if (portal.getY() <= 0) return new Vector2(0, -1);
-		if (portal.getX() + portal.getWidth() >= world.getMetadata().getWorldWidthInPixels()) {
-			return new Vector2(1, 0);
-		}
-		if (portal.getY() + portal.getHeight() >= world.getMetadata().getWorldHeightInPixels()) {
-			return new Vector2(0, 1);
-		}
-		return new Vector2();
-	}
+    /** Charge une carte et place Edward sur le point d'arrivée demandé. */
+    private void enterMap(String path, String spawnId) {
+        // Une carte déjà visitée est réutilisée : les objets ramassés le restent
+        world = visitedWorlds.computeIfAbsent(path, loader::loadWorld);
 
-	/** Photo de ce qui vient d'être dessiné, sans les bandes noires de la fenêtre. */
-	private TextureRegion captureView() {
-		return ScreenUtils.getFrameBufferTexture(
-			HdpiUtils.toBackBufferX(viewport.getScreenX()),
-			HdpiUtils.toBackBufferY(viewport.getScreenY()),
-			HdpiUtils.toBackBufferX(viewport.getScreenWidth()),
-			HdpiUtils.toBackBufferY(viewport.getScreenHeight())
-		);
-	}
+        PlayerSpawn spawn = findSpawn(path, spawnId);
+        if (player == null) {
+            player = createPlayer(spawn);
+        } else {
+            // Même Player d'une carte à l'autre : il garde sa vie et son inventaire
+            player.setPosition(spawn.getX(), spawn.getY());
+        }
+        openMap(path);
+    }
 
-	private void updateTransition(float delta) {
-		transition.update(delta);
-		if (transition.isFinished()) {
-			transition.dispose();
-			transition = null;
-		}
-	}
+    /** Le point d'arrivée demandé sur une carte déjà chargée, ou celui par défaut. */
+    private PlayerSpawn findSpawn(String path, String spawnId) {
+        PlayerSpawn spawn = visitedWorlds.get(path).getPlayerSpawn(spawnId);
+        if (spawn == null) {
+            spawn = visitedWorlds.get(path).getDefaultPlayerSpawn();
+        }
+        if (spawn == null) {
+            throw new IllegalStateException("Aucun PlayerSpawn dans la carte " + path);
+        }
+        return spawn;
+    }
 
-	@Override
-	public void resize(int width, int height) {
-		viewport.update(width, height);
-	}
+    /** Prend la photo de toute la partie, au feu de camp (patron Memento). */
+    private GameState createState() {
+        Map<String, WorldState> worlds = new HashMap<>();
+        visitedWorlds.forEach((path, visited) -> worlds.put(path, new WorldState(visited.getEntities())));
+        return new GameState(mapPath, player.getX(), player.getY(), player.getInventorySnapshot(),
+            worlds, dialogues.save(), heal.getEaten());
+    }
 
-	@Override
-	public void hide() {
-		Gdx.input.setInputProcessor(null);
-		dispose();
-	}
+    /** Remet une partie neuve dans l'état de la photo. Edward revient avec toute sa vie. */
+    private void restore(GameState state) {
+        state.worlds().forEach((path, saved) -> {
+            GameWorldData fresh = loader.loadWorld(path);
+            saved.applyTo(fresh.getEntities());
+            visitedWorlds.put(path, fresh);
+        });
+        world = visitedWorlds.get(state.mapPath());
+        player = createPlayer(findSpawn(START_MAP, "default")); // même vie et même vitesse qu'au début du jeu
+        player.setPosition(state.x(), state.y());
+        state.inventory().forEach(player::addItem);
+        dialogues.restore(state.dialogues());
+        heal.restore(state.eaten());
+        hud.skipFoundEffect(player);
+        openMap(state.mapPath());
+    }
 
-	@Override
-	public void dispose() {
-		if (worldRenderer != null) {
-			worldRenderer.dispose();
-			worldRenderer = null;
-			dialogBox.dispose();
-			hud.dispose();
-			fade.dispose();
-			pauseMenu.dispose();
-			keyHelp.dispose();
-			bossBar.dispose();
-			if (transition != null) {
-				transition.dispose();
-				transition = null;
-			}
-		}
-	}
+    /** Affiche la carte et prévient tous les contrôleurs. */
+    private void openMap(String path) {
+        mapPath = path;
+        worldRenderer.setMap(path, world.getEntities(), toRectangles(world.getCollisionZones()));
+        interactions = new InteractionController(world.getEntities(), items, dialogues);
+        collisionSystem = createCollisionSystem();
+        ending.enterMap(world.getEntities(), worldRenderer::getPath, collisionSystem);
+        monsters.enterMap(world.getEntities(), collisionSystem, player);
+        attacks.enterMap(world.getEntities());
+        rewards.enterMap(world.getEntities());
+        puzzle.enterMap(world.getEntities());
+        openings.enterMap(world.getEntities(), collisionSystem);
+        controller = new PlayerController(collisionSystem);
+        Gdx.input.setInputProcessor(controller);
+    }
 
-	/** La caméra suit Edward, sans sortir de la carte. */
-	private void updateCamera() {
-		float halfWidth = VIEW_WIDTH / 2;
-		float halfHeight = VIEW_HEIGHT / 2;
-		Vector2 center = CollisionSystem.centerOf(player);
-		camera.position.x = MathUtils.clamp(
-			center.x,
-			halfWidth,
-			world.getMetadata().getWorldWidthInPixels() - halfWidth
-		);
-		camera.position.y = MathUtils.clamp(
-			center.y,
-			halfHeight,
-			world.getMetadata().getWorldHeightInPixels() - halfHeight
-		);
-		camera.update();
-	}
+    private CollisionSystem createCollisionSystem() {
+        List<Rectangle> walls = toRectangles(world.getCollisionZones());
+        for (Entity entity : world.getEntities()) {
+            if (isBlocking(entity)) {
+                walls.add(CollisionSystem.boxOf(entity));
+            }
+        }
+        return new CollisionSystem(
+            walls,
+            world.getMetadata().getWorldWidthInPixels(),
+            world.getMetadata().getWorldHeightInPixels()
+        );
+    }
 
-	private Player createPlayer(PlayerSpawn spawn) {
-		return new Player(
-			"edward",
-			spawn.getX(),
-			spawn.getY(),
-			spawn.getWidth(),
-			spawn.getHeight(),
-			spawn.getMaxHp(),
-			spawn.getSpeed()
-		);
-	}
+    @Override
+    public void render(float delta) {
+        if (player.isAlive() && controller.consumePause()) {
+            pause.open();
+            Gdx.input.setInputProcessor(pause); // le clavier commande le menu, plus Edward
+        }
+        if (pause.isOpen()) {
+            renderPause();
+            return;
+        }
+        spawnFade.update(delta);
+        if (spawnFade.isFadeOutFinished()) {
+            screens.showGameOver();
+            return; // cet écran vient d'être libéré, on ne dessine plus rien
+        }
+        // Une fois Edward mort, tout s'arrête pendant que l'écran s'assombrit
+        Vector2 direction = player.isAlive() ? updateGame(delta) : Vector2.Zero;
+        if (ending.isVictory()) {
+            screens.showVictory();
+            return;
+        }
+        if (!player.isAlive()) {
+            spawnFade.startFadeOut();
+        }
+        draw(direction, delta);
+    }
 
-	private List<Rectangle> toRectangles(List<CollisionZone> zones) {
-		List<Rectangle> walls = new ArrayList<>();
-		for (CollisionZone zone : zones) {
-			walls.add(
-				new Rectangle(
-					zone.getX(),
-					zone.getY(),
-					zone.getWidth(),
-					zone.getHeight()
-				)
-			);
-		}
-		return walls;
-	}
+    /** Le jeu figé, assombri, avec le menu par-dessus. Puis applique le choix du joueur, s'il en a validé un. */
+    private void renderPause() {
+        draw(Vector2.Zero, 0); // delta nul : aucune animation n'avance
+        fade.render(PAUSE_DARKNESS);
+        pauseMenu.render(pause.getSelected());
 
-	/** On ne traverse ni les PNJ, ni les feux de camp, ni les portes fermées. */
-	private boolean isBlocking(Entity entity) {
-		return entity instanceof NPC || entity instanceof Campfire || entity instanceof Sign
-			|| (entity instanceof Door door && !door.isOpen())
-			|| (entity instanceof PuzzleGate gate && !gate.isOpen());
-	}
+        PauseController.Choice choice = pause.consumeChoice();
+        if (choice == PauseController.Choice.RESUME) {
+            pause.close();
+            Gdx.input.setInputProcessor(controller);
+        } else if (choice == PauseController.Choice.RESTART) {
+            screens.startGame();
+        } else if (choice == PauseController.Choice.QUIT) {
+            screens.showMenu();
+        }
+    }
+
+    /** Fait avancer la partie d'une image, et renvoie la direction dans laquelle marche Edward. */
+    private Vector2 updateGame(float delta) {
+        boolean interact = controller.consumeInteract();
+        boolean attack = controller.consumeAttack();
+        boolean eat = controller.consumeHeal();
+        if (controller.consumeHelp()) {
+            keyHelp.toggle();
+        }
+        heal.update(delta);
+        openings.update(delta);
+        if (controller.consumeRefuse()) {
+            dialogues.refuse(); // sans effet s'il n'y a pas de question
+        }
+        dialogues.choose(controller.consumeChoice()); // pareil : 0 si aucune touche
+        if (transition != null) {
+            updateTransition(delta);
+        } else {
+            if (!ending.isPlaying()) {
+                interactions.update(player, interact);
+            }
+            ending.update(player, delta);
+        }
+        Door openedDoor = interactions.getOpenedDoor();
+        if (openedDoor != null) {
+            openings.start(openedDoor);
+        }
+        if (interactions.hasRested()) {
+            screens.saveCheckpoint(createState());
+        }
+        Portal portal = interactions.getUsedPortal();
+        if (portal != null) {
+            changeMap(portal);
+        }
+        Vector2 direction = Vector2.Zero;
+        if (transition != null) {
+            direction = transition.getSide(); // Edward marche sur place pendant le défilement
+        } else if (!dialogues.isTalking() && !ending.isOnBoard()) {
+            // Edward et les monstres s'arrêtent pendant une conversation et sur le bateau
+            controller.update(player, delta);
+            direction = controller.getDirection();
+            attacks.update(player, direction, attack, delta);
+            Monster hit = attacks.consumeHit();
+            if (hit != null) {
+                monsters.push(hit, attacks.getAim());
+            }
+            monsters.update(player, delta);
+            rewards.update(delta);
+            puzzle.update(player, delta);
+            PuzzleGate openedGate = puzzle.consumeOpenedGate();
+            if (openedGate != null) {
+                openings.start(openedGate);
+                shake.start();
+            }
+            if (eat) {
+                heal.eatCoconut(player);
+            }
+        } else {
+            attacks.update(player, Vector2.Zero, false, delta); // termine le coup en cours, sans en donner d'autre
+        }
+        return direction;
+    }
+
+    /** Dessine le monde, puis l'interface, puis le voile noir. */
+    private void draw(Vector2 direction, float delta) {
+        updateCamera();
+        shake.update(delta);
+        camera.translate(0, shake.getOffset());
+        camera.update();
+        if (transition != null) {
+            transition.shiftCamera(camera);
+        }
+        worldRenderer.render(camera, player, direction, delta, !player.isAlive() || monsters.isPlayerVisible());
+        if (transition != null) {
+            transition.renderOldView();
+        }
+        hud.render(player, delta);
+        Monster boss = monsters.getFightingBoss();
+        if (boss != null && !dialogues.isTalking()) {
+            bossBar.render(boss);
+        }
+        dialogBox.render();
+        if (player.isAlive() && !dialogues.isTalking() && !ending.isOnBoard() && !pause.isOpen()) {
+            keyHelp.render(); // cachée pendant un dialogue, qui prend la même place
+        }
+        String prompt = interactions.getPrompt();
+        if (prompt != null && player.isAlive()) {
+            dialogBox.renderPrompt(prompt);
+        }
+        float darkness = Math.max(ending.getDarkness(), spawnFade.getDarkness());
+        if (darkness > 0) {
+            fade.render(darkness); // en dernier, pour assombrir aussi le HUD
+        }
+    }
+
+    private void changeMap(Portal portal) {
+        Vector2 side = sideOf(portal);
+        if (!side.isZero()) {
+            updateCamera();
+            worldRenderer.render(camera, player, Vector2.Zero, 0, false); // sans Edward, sinon on le verrait deux fois
+            transition = new MapTransition(captureView(), side);
+        } else {
+            spawnFade = new FadeController(); // grotte ou corde : pas de défilement, l'écran sort du noir
+        }
+        // Écart entre Edward et le milieu du portail, à garder de l'autre côté
+        Vector2 offset = CollisionSystem.centerOf(player).sub(CollisionSystem.centerOf(portal));
+        enterMap(portal.getTargetMap(), portal.getTargetSpawnId());
+        if (side.x != 0) {
+            player.setPosition(player.getX(), player.getY() + offset.y); // passage à gauche ou à droite
+        } else if (side.y != 0) {
+            player.setPosition(player.getX() + offset.x, player.getY()); // passage en haut ou en bas
+        }
+    }
+
+    /** Côté de la carte où se trouve le portail, ou (0, 0) s'il n'est pas au bord. */
+    private Vector2 sideOf(Portal portal) {
+        if (portal.getX() <= 0) return new Vector2(-1, 0);
+        if (portal.getY() <= 0) return new Vector2(0, -1);
+        if (portal.getX() + portal.getWidth() >= world.getMetadata().getWorldWidthInPixels()) {
+            return new Vector2(1, 0);
+        }
+        if (portal.getY() + portal.getHeight() >= world.getMetadata().getWorldHeightInPixels()) {
+            return new Vector2(0, 1);
+        }
+        return new Vector2();
+    }
+
+    /** Photo de ce qui vient d'être dessiné, sans les bandes noires de la fenêtre. */
+    private TextureRegion captureView() {
+        return ScreenUtils.getFrameBufferTexture(
+            HdpiUtils.toBackBufferX(viewport.getScreenX()),
+            HdpiUtils.toBackBufferY(viewport.getScreenY()),
+            HdpiUtils.toBackBufferX(viewport.getScreenWidth()),
+            HdpiUtils.toBackBufferY(viewport.getScreenHeight())
+        );
+    }
+
+    private void updateTransition(float delta) {
+        transition.update(delta);
+        if (transition.isFinished()) {
+            transition.dispose();
+            transition = null;
+        }
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        viewport.update(width, height);
+    }
+
+    @Override
+    public void hide() {
+        Gdx.input.setInputProcessor(null);
+        dispose();
+    }
+
+    @Override
+    public void dispose() {
+        if (worldRenderer != null) {
+            worldRenderer.dispose();
+            worldRenderer = null;
+            dialogBox.dispose();
+            hud.dispose();
+            fade.dispose();
+            pauseMenu.dispose();
+            keyHelp.dispose();
+            bossBar.dispose();
+            if (transition != null) {
+                transition.dispose();
+                transition = null;
+            }
+        }
+    }
+
+    /** La caméra suit Edward, sans sortir de la carte. */
+    private void updateCamera() {
+        float halfWidth = VIEW_WIDTH / 2;
+        float halfHeight = VIEW_HEIGHT / 2;
+        Vector2 center = CollisionSystem.centerOf(player);
+        camera.position.x = MathUtils.clamp(
+            center.x,
+            halfWidth,
+            world.getMetadata().getWorldWidthInPixels() - halfWidth
+        );
+        camera.position.y = MathUtils.clamp(
+            center.y,
+            halfHeight,
+            world.getMetadata().getWorldHeightInPixels() - halfHeight
+        );
+        camera.update();
+    }
+
+    private Player createPlayer(PlayerSpawn spawn) {
+        return new Player(
+            "edward",
+            spawn.getX(),
+            spawn.getY(),
+            spawn.getWidth(),
+            spawn.getHeight(),
+            spawn.getMaxHp(),
+            spawn.getSpeed()
+        );
+    }
+
+    private List<Rectangle> toRectangles(List<CollisionZone> zones) {
+        List<Rectangle> walls = new ArrayList<>();
+        for (CollisionZone zone : zones) {
+            walls.add(
+                new Rectangle(
+                    zone.getX(),
+                    zone.getY(),
+                    zone.getWidth(),
+                    zone.getHeight()
+                )
+            );
+        }
+        return walls;
+    }
+
+    /** On ne traverse ni les PNJ, ni les feux de camp, ni les portes fermées. */
+    private boolean isBlocking(Entity entity) {
+        return entity instanceof NPC || entity instanceof Campfire || entity instanceof Sign
+            || (entity instanceof Door door && !door.isOpen())
+            || (entity instanceof PuzzleGate gate && !gate.isOpen());
+    }
 }

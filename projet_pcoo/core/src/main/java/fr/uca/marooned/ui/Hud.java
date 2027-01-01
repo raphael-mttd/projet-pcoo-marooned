@@ -57,7 +57,7 @@ public class Hud extends ScreenOverlay {
 
     /** Appelée à chaque image : la vie au centre, les objets à gauche, les pièces du bateau à droite. */
     public void render(Player player, float delta) {
-		drawHealthBar(player);
+        drawHealthBar(player);
         drawItems(player);
         drawShipParts(player, delta);
     }
@@ -139,36 +139,36 @@ public class Hud extends ScreenOverlay {
         batch.setColor(Color.WHITE);
     }
 
-	/** Dessine la barre de vie : fond, partie remplie, contour, puis le texte. */
-	private void drawHealthBar(Player player) {
-	    float ratio = (float) player.getHp() / player.getMaxHp(); // entre 0 et 1
-	
-	    shapes.begin(ShapeRenderer.ShapeType.Filled);
-	    shapes.setColor(0.2f, 0.2f, 0.22f, 1);
-	    shapes.rect(BAR_LEFT, BAR_BOTTOM, BAR_WIDTH, BAR_HEIGHT);
-	    shapes.setColor(healthColor(ratio));
-	    shapes.rect(BAR_LEFT, BAR_BOTTOM, BAR_WIDTH * ratio, BAR_HEIGHT);
-	    shapes.end();
-	
-	    shapes.begin(ShapeRenderer.ShapeType.Line);
-	    shapes.setColor(Color.TAN);
-	    shapes.rect(BAR_LEFT, BAR_BOTTOM, BAR_WIDTH, BAR_HEIGHT);
-	    shapes.end();
-	
-	    batch.begin();
-	    font.draw(batch, player.getHp() + " / " + player.getMaxHp(),
-	            BAR_LEFT, BAR_BOTTOM + 14, BAR_WIDTH, Align.center, false);
-	    batch.end();
-	}
-	
-	/** Vert au-dessus de la moitié, orange au-dessus du quart, rouge en dessous. */
-	private Color healthColor(float ratio) {
-	    if (ratio > 0.5f) {
-	        return Color.FOREST;
-	    }
-	    return ratio > 0.25f ? Color.ORANGE : Color.FIREBRICK;
-	}
-    
+    /** Dessine la barre de vie : fond, partie remplie, contour, puis le texte. */
+    private void drawHealthBar(Player player) {
+        float ratio = (float) player.getHp() / player.getMaxHp(); // entre 0 et 1
+
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        shapes.setColor(0.2f, 0.2f, 0.22f, 1);
+        shapes.rect(BAR_LEFT, BAR_BOTTOM, BAR_WIDTH, BAR_HEIGHT);
+        shapes.setColor(healthColor(ratio));
+        shapes.rect(BAR_LEFT, BAR_BOTTOM, BAR_WIDTH * ratio, BAR_HEIGHT);
+        shapes.end();
+
+        shapes.begin(ShapeRenderer.ShapeType.Line);
+        shapes.setColor(Color.TAN);
+        shapes.rect(BAR_LEFT, BAR_BOTTOM, BAR_WIDTH, BAR_HEIGHT);
+        shapes.end();
+
+        batch.begin();
+        font.draw(batch, player.getHp() + " / " + player.getMaxHp(),
+                BAR_LEFT, BAR_BOTTOM + 14, BAR_WIDTH, Align.center, false);
+        batch.end();
+    }
+
+    /** Vert au-dessus de la moitié, orange au-dessus du quart, rouge en dessous. */
+    private Color healthColor(float ratio) {
+        if (ratio > 0.5f) {
+            return Color.FOREST;
+        }
+        return ratio > 0.25f ? Color.ORANGE : Color.FIREBRICK;
+    }
+
 
     /** Dessine le fond et le contour des cases, à partir de cette position. */
     private void drawSlots(float left, int count) {

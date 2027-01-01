@@ -22,14 +22,14 @@ public class CollisionSystem {
     }
 
     /** Retire un obstacle, par exemple une porte qu'on vient d'ouvrir. */
-	public void removeWall(Rectangle wall) {
-	    walls.remove(wall);
-	}
+    public void removeWall(Rectangle wall) {
+        walls.remove(wall);
+    }
 
     /** Ajoute un obstacle, par exemple le panneau d'une porte ouverte. */
-	public void addWall(Rectangle wall) {
-	    walls.add(wall);
-	}
+    public void addWall(Rectangle wall) {
+        walls.add(wall);
+    }
 
     /** Rectangle occupé par une entité. */
     public static Rectangle boxOf(Entity entity) {
