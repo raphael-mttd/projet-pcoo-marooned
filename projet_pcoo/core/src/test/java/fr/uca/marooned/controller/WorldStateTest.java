@@ -6,6 +6,7 @@ import fr.uca.marooned.model.GuardedItem;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
+import fr.uca.marooned.model.PuzzleGate;
 import fr.uca.marooned.model.WorldItem;
 import java.util.List;
 import org.junit.Test;
@@ -41,6 +42,15 @@ public class WorldStateTest {
         GuardedItem reloaded = new GuardedItem("9", "ship_sail", List.of(), 0, 0, 16, 16);
         new WorldState(List.of(taken)).applyTo(List.of(reloaded));
         assertTrue(reloaded.isCollected());
+    }
+
+    @Test
+    public void solvedPuzzleStaysSolved() {
+        PuzzleGate opened = new PuzzleGate("9", 0, 0, 32, 32);
+        opened.open();
+        PuzzleGate reloaded = new PuzzleGate("9", 0, 0, 32, 32);
+        new WorldState(List.of(opened)).applyTo(List.of(reloaded));
+        assertTrue(reloaded.isOpen());
     }
 
     @Test

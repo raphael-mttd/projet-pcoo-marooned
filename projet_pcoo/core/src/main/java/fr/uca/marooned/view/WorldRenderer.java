@@ -7,6 +7,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.EndingController;
 import fr.uca.marooned.controller.HealController;
+import fr.uca.marooned.controller.PuzzleController;
 import fr.uca.marooned.controller.RewardController;
 import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Campfire;
@@ -16,6 +17,8 @@ import fr.uca.marooned.model.GuardedItem;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
+import fr.uca.marooned.model.PressurePlate;
+import fr.uca.marooned.model.PuzzleGate;
 import fr.uca.marooned.model.WorldItem;
 
 import java.util.List;
@@ -27,15 +30,17 @@ public class WorldRenderer implements Disposable {
 	private final AttackController attacks; // sait qui frappe et qui est touché
 	private final HealController heal; // sait si Edward vient de se soigner
 	private final RewardController rewards; // sait si un objet est en train d'apparaître
+	private final PuzzleController puzzle; // sait quelles dalles sont allumées
 	private MapRenderer mapRenderer;
 	private List<Entity> entities; // tout ce qu'il y a sur la carte
 
 	public WorldRenderer(EndingController ending, AttackController attacks, HealController heal,
-			RewardController rewards) {
+			RewardController rewards, PuzzleController puzzle) {
 		this.ending = ending;
 		this.attacks = attacks;
 		this.heal = heal;
 		this.rewards = rewards;
+		this.puzzle = puzzle;
 	}
 
 	/** Remplace la carte affichée. */
@@ -79,11 +84,15 @@ public class WorldRenderer implements Disposable {
 		}
 	}
 
-	/** Portes fermées, bateau et objets pas encore ramassés. */
+	/** Portes et grilles fermées, dalles, bateau et objets pas encore ramassés. */
 	private void drawObjects(OrthographicCamera camera) {
 		for (Entity entity : entities) {
 			if (entity instanceof Door door && !door.isOpen()) {
 				entityRenderer.drawDoor(door, camera.combined);
+			} else if (entity instanceof PuzzleGate gate && !gate.isOpen()) {
+				entityRenderer.drawGate(gate, camera.combined);
+			} else if (entity instanceof PressurePlate plate) {
+				entityRenderer.drawPlate(plate, puzzle.getLight(plate), camera.combined);
 			} else if (entity instanceof Boat boat) {
 				entityRenderer.drawBoat(boat, camera.combined);
 			} else if (entity instanceof WorldItem item && isShown(item)) {

@@ -22,6 +22,7 @@ import fr.uca.marooned.controller.InteractionController;
 import fr.uca.marooned.controller.MonsterController;
 import fr.uca.marooned.controller.PauseController;
 import fr.uca.marooned.controller.PlayerController;
+import fr.uca.marooned.controller.PuzzleController;
 import fr.uca.marooned.controller.RewardController;
 import fr.uca.marooned.controller.SpawnPatrolStrategy;
 import fr.uca.marooned.controller.WorldState;
@@ -44,6 +45,8 @@ import fr.uca.marooned.model.GuardedItem;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
+import fr.uca.marooned.model.PressurePlate;
+import fr.uca.marooned.model.PuzzleGate;
 import fr.uca.marooned.model.Portal;
 import fr.uca.marooned.physics.CollisionSystem;
 import fr.uca.marooned.ui.DialogBox;
@@ -78,6 +81,7 @@ public class GameScreen extends ScreenAdapter {
 	private EndingController ending; // la scène de fin du jeu
 	private MonsterController monsters;
 	private AttackController attacks; // les coups d'Edward
+	private PuzzleController puzzle; // l'énigme des dalles
 	private RewardController rewards; // les objets gardés par des monstres
 	private HealController heal; // les noix de coco mangées
 	private String mapPath; // la carte affichée
@@ -116,7 +120,8 @@ public class GameScreen extends ScreenAdapter {
 		attacks = new AttackController();
 		heal = new HealController(dialogues);
 		rewards = new RewardController();
-		worldRenderer = new WorldRenderer(ending, attacks, heal, rewards);
+		puzzle = new PuzzleController();
+		worldRenderer = new WorldRenderer(ending, attacks, heal, rewards, puzzle);
 
 		visitedWorlds.clear();
 		player = null;
@@ -189,6 +194,7 @@ public class GameScreen extends ScreenAdapter {
 		monsters.enterMap(world.getEntities(), collisionSystem, player);
 		attacks.enterMap(world.getEntities());
 		rewards.enterMap(world.getEntities());
+		puzzle.enterMap(world.getEntities());
 		controller = new PlayerController(collisionSystem);
 		Gdx.input.setInputProcessor(controller);
 	}
@@ -296,6 +302,11 @@ public class GameScreen extends ScreenAdapter {
 			}
 			monsters.update(player, delta);
 			rewards.update(delta);
+			puzzle.update(player, delta);
+			PuzzleGate openedGate = puzzle.consumeOpenedGate();
+			if (openedGate != null) {
+				collisionSystem.removeWall(CollisionSystem.boxOf(openedGate));
+			}
 			if (eat) {
 				heal.eatCoconut(player);
 			}
@@ -431,6 +442,11 @@ public class GameScreen extends ScreenAdapter {
 			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
 		factory.registerCreator("Campfire", data -> new Campfire(
 			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
+		factory.registerCreator("PressurePlate", data -> new PressurePlate(
+			data.getId(), PressurePlate.Symbol.valueOf(data.getRequiredString("symbol").toUpperCase()), data.getRequiredInt("order"),
+			data.getX(), data.getY(), data.getWidth(), data.getHeight()));
+		factory.registerCreator("PuzzleGate", data -> new PuzzleGate(
+			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
 		// « guards » : identifiants Tiled des gardiens, séparés par des virgules
 		factory.registerCreator("GuardedItem", data -> new GuardedItem(
 			data.getId(), data.getRequiredString("itemId"), List.of(data.getRequiredString("guards").trim().split("\\s*,\\s*")),
@@ -502,6 +518,7 @@ public class GameScreen extends ScreenAdapter {
 
 	/** On ne traverse ni les PNJ, ni les feux de camp, ni les portes fermées. */
 	private boolean isBlocking(Entity entity) {
-		return entity instanceof NPC || entity instanceof Campfire || (entity instanceof Door door && !door.isOpen());
+		return entity instanceof NPC || entity instanceof Campfire || (entity instanceof Door door && !door.isOpen())
+			|| (entity instanceof PuzzleGate gate && !gate.isOpen());
 	}
 }

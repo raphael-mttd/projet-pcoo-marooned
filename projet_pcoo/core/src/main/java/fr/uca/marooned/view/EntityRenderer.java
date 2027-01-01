@@ -13,6 +13,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import fr.uca.marooned.controller.AmbushMoveStrategy;
+import fr.uca.marooned.controller.PuzzleController.Light;
 import fr.uca.marooned.controller.SpawnPatrolStrategy;
 import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Campfire;
@@ -21,6 +22,8 @@ import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
+import fr.uca.marooned.model.PressurePlate;
+import fr.uca.marooned.model.PuzzleGate;
 import fr.uca.marooned.model.WorldItem;
 import java.util.HashMap;
 import java.util.Map;
@@ -206,6 +209,24 @@ public class EntityRenderer implements Disposable {
                 int frame = (int) (flameTime / FLAME_DURATION) % FLAME_FRAMES;
                 drawWalking(campfire, new TextureRegion(spriteOf("campfire"),
                                 frame * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE), projection);
+        }
+
+        /** Dessine une dalle : dans plates.png, une colonne par symbole et une ligne par éclairage. */
+        public void drawPlate(PressurePlate plate, Light light, Matrix4 projection) {
+                TextureRegion image = new TextureRegion(spriteOf("plates"), plate.getSymbol().ordinal() * FRAME_SIZE,
+                                light.ordinal() * FRAME_SIZE, FRAME_SIZE, FRAME_SIZE);
+                batch.setProjectionMatrix(projection);
+                batch.begin();
+                batch.draw(image, plate.getX(), plate.getY(), plate.getWidth(), plate.getHeight());
+                batch.end();
+        }
+
+        /** Dessine une grille fermée, à la taille de son rectangle Tiled. */
+        public void drawGate(PuzzleGate gate, Matrix4 projection) {
+                batch.setProjectionMatrix(projection);
+                batch.begin();
+                batch.draw(spriteOf("gate"), gate.getX(), gate.getY(), gate.getWidth(), gate.getHeight());
+                batch.end();
         }
 
         /** Dessine une porte fermée, à la taille de son rectangle Tiled. */

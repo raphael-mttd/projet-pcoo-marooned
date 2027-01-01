@@ -13,7 +13,9 @@ sprites/cutlass.png
 sprites/dirt.png
 sprites/door.png
 sprites/edward.png
+sprites/gate.png
 sprites/giant_crab.png
+sprites/plates.png
 sprites/punch.png
 sprites/ship_compass.png
 sprites/ship_plank.png

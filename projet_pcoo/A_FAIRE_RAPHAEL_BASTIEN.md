@@ -23,6 +23,7 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
    - `model/Boat.java` : le bateau de la fin.
    - `model/Campfire.java` : le feu de camp, qui rend toute la vie.
    - `model/GuardedItem.java` : un objet qui n'apparaît qu'une fois ses gardiens vaincus. Il hérite de ton `WorldItem`, sans le modifier.
+   - `model/PressurePlate.java` et `model/PuzzleGate.java` : les dalles de l'énigme et la grille qu'elles ouvrent.
    - `controller/SpawnPatrolStrategy.java` : la patrouille des crabes. Elle utilise ta `PatrolMoveStrategy` sans la modifier.
 
 2. **À garder**, car mon code s'en sert : `NPC.isQuestCompleted()`, `COCONUT_ITEM_ID` et `BARNABY_REQUIRED_COCONUTS`.
@@ -33,18 +34,17 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
 
 - **Les cartes finales** : combien, lesquelles, et qui dessine laquelle. Les trois cartes actuelles sont des cartes de test.
 - **Où placer** les 3 pièces du bateau, les feux de camp et les monstres.
-- **Ma proposition, à valider** : une zone, une épreuve et une pièce du bateau à chaque fois.
+- **Ma proposition, à valider** : trois pièces du bateau, de plus en plus difficiles à obtenir.
 
-  | Zone | Épreuve | Pièce (à choisir) |
+  | Pièce (à choisir) | Comment on l'obtient | État |
   |---|---|---|
-  | Carte de départ | Tuer tous les squelettes d'une zone, ce qui demande le coutelas de Barnaby | La planche |
-  | Jungle ou ruines | Résoudre des énigmes, par exemple des dalles à activer dans le bon ordre | La voile |
-  | Grotte | Traverser un petit labyrinthe avec des monstres, puis vaincre le boss | Le compas |
+  | 1. La voile | Visible dès le début, mais derrière une porte fermée : il faut la clé de Barnaby | Codé, à placer sur la carte |
+  | 2. La planche | Cachée, elle apparaît quand les squelettes en embuscade sont vaincus, avec le coutelas de Barnaby | Codé, à placer sur la carte |
+  | 3. Le compas | Dans la grotte : un petit labyrinthe, des dalles à activer dans le bon ordre, puis un mini-boss | Dalles codées, reste le mini-boss et la carte |
 
-  - Chaque pièce n'apparaît qu'une fois l'épreuve réussie.
-  - Dans la grotte : des couloirs d'au moins 3 tuiles, et un feu de camp juste avant le boss.
+  - Dans la grotte : des couloirs d'au moins 3 tuiles, l'indice pour l'ordre des dalles caché dans le labyrinthe, et un feu de camp entre les dalles et le mini-boss.
   - Les squelettes foncent tout droit sans contourner les murs, donc ils se bloqueraient dans le labyrinthe. On peut les mettre dans de petites salles, ou créer un autre monstre pour les couloirs (à voir).
-  - Par rapport à `projet_pcoo.md`, les énigmes passent de la grotte à la jungle, et le gardien de la jungle devient le boss de la grotte.
+  - Par rapport à `projet_pcoo.md`, il n'y a plus de jungle, et son gardien devient le mini-boss de la grotte.
 - **Quand fusionner** `feat/nico-integration` dans `develop`.
 
 ## Les nouveautés
@@ -78,6 +78,8 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
 | Un squelette qui poursuit | `Monster` | `strategy` = `chase`, `aggroRadius` = distance de détection, `requiredWeaponId` = `cutlass` |
 | Un squelette caché, qui sort du sol | `Monster` | `strategy` = `ambush`, `aggroRadius` = distance à laquelle il sort (80 par exemple), `requiredWeaponId` = `cutlass` |
 | Un objet caché tant que ses gardiens sont en vie | `GuardedItem` | `itemId` = l'objet, `guards` = les ID Tiled des monstres, séparés par des virgules (`53` ou `53, 54`) |
+| Une dalle d'énigme | `PressurePlate` | `symbol` = `sun`, `moon`, `star` ou `wave`, `order` = sa place dans la solution (1, 2, 3...), taille 32x32 |
+| La grille ouverte par les dalles | `PuzzleGate` | rien, une seule énigme par carte |
 | Un monstre qui ne craint qu'une arme | `Monster` | `requiredWeaponId` = l'arme (sans elle, tout le blesse) |
 
 Le plus simple est de copier un monstre déjà placé sur une carte de test, puis de changer ses valeurs.

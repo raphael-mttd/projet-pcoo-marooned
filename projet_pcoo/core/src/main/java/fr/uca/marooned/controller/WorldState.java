@@ -7,6 +7,7 @@ import fr.uca.marooned.model.Interactable;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
+import fr.uca.marooned.model.PuzzleGate;
 import fr.uca.marooned.model.WorldItem;
 
 import java.util.HashMap;
@@ -17,7 +18,7 @@ import java.util.Set;
 
 /** Photo d'une carte : ce que le joueur y a déjà changé. S'applique à la même carte, rechargée depuis Tiled. */
 public class WorldState {
-    private final Set<String> used = new HashSet<>(); // objets ramassés, portes ouvertes, quêtes terminées
+    private final Set<String> used = new HashSet<>(); // objets ramassés, portes et grilles ouvertes, quêtes terminées
     private final Map<String, Integer> monsterHp = new HashMap<>(); // vie de chaque monstre, 0 s'il est vaincu
 
     /** Prend la photo d'une carte. */
@@ -45,6 +46,7 @@ public class WorldState {
     private boolean isUsed(Entity entity) {
         return entity instanceof WorldItem item && item.isCollected()
                 || entity instanceof Door door && door.isOpen()
+                || entity instanceof PuzzleGate gate && gate.isOpen()
                 || entity instanceof NPC npc && npc.isQuestCompleted();
     }
 
@@ -59,7 +61,9 @@ public class WorldState {
         } else if (entity instanceof NPC) {
             standIn.addItem(NPC.COCONUT_ITEM_ID, NPC.BARNABY_REQUIRED_COCONUTS);
         }
-        if (entity instanceof Interactable target) {
+        if (entity instanceof PuzzleGate gate) {
+            gate.open();
+        } else if (entity instanceof Interactable target) {
             target.interact(standIn);
         }
     }
