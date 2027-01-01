@@ -95,6 +95,7 @@
     <property name="damage" type="int" value="20"/>
     <property name="hp" type="int" value="60"/>
     <property name="monsterType" value="skeleton"/>
+    <property name="requiredWeaponId" value="cutlass"/>
     <property name="speed" type="float" value="70"/>
     <property name="strategy" value="chase"/>
    </properties>

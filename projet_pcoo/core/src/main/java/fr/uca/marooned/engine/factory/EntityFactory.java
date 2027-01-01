@@ -254,6 +254,7 @@ public class EntityFactory {
                 moveStrategy);
         monster.setPatrolRadius(patrolRadius);
         monster.setAggroRadius(aggroRadius);
+        monster.setRequiredWeaponId(data.getOptionalString("requiredWeaponId", ""));
         return monster;
     }
 

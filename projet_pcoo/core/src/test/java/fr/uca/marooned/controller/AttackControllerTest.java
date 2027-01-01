@@ -147,6 +147,7 @@ public class AttackControllerTest {
 
     private Monster enterMapWithSkeleton(float x) {
         Monster skeleton = new Monster("s1", "skeleton", x, 100, 20, 20, 50, 0, 20, null);
+        skeleton.setRequiredWeaponId(Player.CUTLASS_ITEM_ID); // comme dans Tiled
         attacks.enterMap(List.of(skeleton));
         return skeleton;
     }

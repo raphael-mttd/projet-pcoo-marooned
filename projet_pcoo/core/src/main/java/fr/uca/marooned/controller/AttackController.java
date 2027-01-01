@@ -6,7 +6,6 @@ import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.Player;
 
 import java.util.List;
-import java.util.Set;
 
 /** Gère les coups d'Edward : choisit le monstre visé et limite la cadence. */
 public class AttackController {
@@ -15,8 +14,6 @@ public class AttackController {
     private static final float HURT = 0.4f; // durée pendant laquelle le monstre touché est rouge et clignote
     private static final float BLINK = 0.1f; // durée d'un clignotement
     private static final float NUMBER = 0.8f; // durée d'affichage du nombre de dégâts
-
-    private static final Set<String> CUTLASS_ONLY = Set.of("skeleton"); // monstres insensibles aux poings
 
     private final Vector2 aim = new Vector2(0, -1); // direction du coup, de longueur 1
     private List<Entity> entities = List.of(); // tout ce qu'il y a sur la carte
@@ -117,9 +114,10 @@ public class AttackController {
         }
     }
 
-    /** Vrai si ce monstre ne craint que le coutelas et qu'Edward ne l'a pas. */
+    /** Vrai si l'arme d'Edward ne peut pas blesser ce monstre : c'est le monstre qui connaît la règle. */
     private boolean resists(Monster monster, Player player) {
-        return CUTLASS_ONLY.contains(monster.getMonsterType()) && !player.hasItem(Player.CUTLASS_ITEM_ID);
+        String weapon = player.hasItem(Player.CUTLASS_ITEM_ID) ? Player.CUTLASS_ITEM_ID : null; // null : les poings
+        return !monster.canBeDamagedBy(weapon);
     }
 
     /** Retient le coup pour l'afficher, et le tourne vers le monstre atteint. */

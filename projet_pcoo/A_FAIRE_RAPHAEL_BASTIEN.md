@@ -17,8 +17,6 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
    - `TiledMapParserTest`, ligne 301 : `"/assets\\maps\\island.tmx"`
    - `JsonDataLoaderTest`, ligne 356 : `"/assets\\data\\cp-items.json"`
 
-3. **Lire `requiredWeaponId` dans `EntityFactory.createMonster()`** : c'est l'arme qu'il faut pour blesser un monstre, ajoutée par Bastien dans `Monster`. Propriété facultative de type texte, vide par défaut (toutes les armes le blessent). Il suffit de la passer à `monster.setRequiredWeaponId(...)`. Ensuite, je mettrai `cutlass` aux squelettes dans Tiled et j'enlèverai ma règle de `AttackController`.
-
 ## Bastien
 
 1. **Relire ce que j'ai ajouté dans ta partie**
@@ -76,6 +74,7 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
 | Un feu de camp | `Campfire` | rien, taille 24x16 |
 | Un crabe qui va de gauche à droite | `Monster` | `strategy` = `patrol`, taille 24x16 |
 | Un crabe qui va de haut en bas | `Monster` | `strategy` = `patrol_vertical`, taille 16x24 |
-| Un squelette qui poursuit | `Monster` | `strategy` = `chase`, `aggroRadius` = distance de détection |
+| Un squelette qui poursuit | `Monster` | `strategy` = `chase`, `aggroRadius` = distance de détection, `requiredWeaponId` = `cutlass` |
+| Un monstre qui ne craint qu'une arme | `Monster` | `requiredWeaponId` = l'arme (sans elle, tout le blesse) |
 
 Le plus simple est de copier un monstre déjà placé sur une carte de test, puis de changer ses valeurs.
