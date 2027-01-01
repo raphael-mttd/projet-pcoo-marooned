@@ -46,8 +46,9 @@ public class AmbushMoveStrategy implements MoveStrategy {
             }
         } else if (triggered) {
             time += delta;
-        } else {
-            triggered = distanceToTarget(entity) <= triggerDistance;
+        } else if (distanceToTarget(entity) <= triggerDistance) {
+            triggered = true;
+            remember(new Vector2(entity.getX(), entity.getY())); // dès maintenant : la cible peut déjà être loin quand il sort
         }
     }
 

@@ -46,6 +46,17 @@ public class AmbushMoveStrategyTest {
     }
 
     @Test
+    public void staysAtItsPlaceWhenEdwardIsAlreadyGone() {
+        player.setPosition(270, 200);
+        run(1);
+        player.setPosition(900, 200); // très loin avant la fin de la sortie du sol
+        run(120);
+        assertFalse(AmbushMoveStrategy.isUnderground(skeleton));
+        assertEquals(200, skeleton.getX(), 0);
+        assertEquals(200, skeleton.getY(), 0);
+    }
+
+    @Test
     public void chasesFartherOnceOut() {
         player.setPosition(270, 200);
         run(51);

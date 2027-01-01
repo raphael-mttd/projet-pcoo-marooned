@@ -43,6 +43,18 @@ public class HealControllerTest {
     }
 
     @Test
+    public void coconutsBeyondTheThreeForBarnabyCanBeEaten() {
+        player.addItem("coconut", 6);
+        player.takeDamage(99);
+        for (int i = 0; i < 4; i++) {
+            heal.eatCoconut(player); // la quatrième fois, il n'en reste que 3
+        }
+        assertEquals(3, player.getItemQuantity("coconut"));
+        assertEquals(76, player.getHp());
+        assertTrue(view.isOpen());
+    }
+
+    @Test
     public void healEffectShowsTheRealAmountThenStops() {
         assertFalse(heal.isGlowing());
         assertEquals(1, heal.getProgress(), 0.001f); // rien à afficher

@@ -5,7 +5,7 @@ import fr.uca.marooned.model.Player;
 
 /** Gère la touche F : Edward mange une noix de coco pour se soigner. */
 public class HealController {
-    // La carte de départ a 4 noix de coco et Barnaby en veut 3 : une seule est en trop
+    // La carte de départ a 4 noix de coco et Barnaby en veut 3 : on peut toujours en manger une, même avant d'en avoir 3
     private static final int SPARE_COCONUTS = 1;
 
     private static final float GLOW = 0.4f; // durée pendant laquelle Edward est vert, en secondes
@@ -66,9 +66,11 @@ public class HealController {
 
     /**
      * Vrai si les noix restantes doivent servir à l'échange avec Barnaby, sinon la partie serait bloquée.
+     * Celles qu'Edward a en plus des 3 demandées se mangent librement.
      * Avoir le coutelas prouve que l'échange est déjà fait.
      */
     private boolean mustKeep(Player player) {
-        return eaten >= SPARE_COCONUTS && !player.hasItem(Player.CUTLASS_ITEM_ID);
+        return eaten >= SPARE_COCONUTS && !player.hasItem(Player.CUTLASS_ITEM_ID)
+                && player.getItemQuantity(NPC.COCONUT_ITEM_ID) <= NPC.BARNABY_REQUIRED_COCONUTS;
     }
 }
