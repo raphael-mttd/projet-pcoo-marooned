@@ -6,14 +6,15 @@ import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.MoveStrategy;
 
-/** Mini-boss : il marche vers sa cible, se prépare, charge tout droit, puis récupère. */
+/** Mini-boss : il marche vers sa cible, se prépare, charge tout droit jusqu'à un mur, puis récupère. */
 public class BossMoveStrategy implements MoveStrategy {
     private static final float CHARGE_SPEED = 320; // en pixels par seconde
     private static final float SLEEP_FACTOR = 2.5f; // il se rendort si la cible est à 2,5 fois la distance de réveil
 
-    /** Les phases du combat, avec leur durée en secondes. Endormi, il attend que la cible approche. */
+    /** Les phases du combat, avec leur durée en secondes. Endormi, il attend que la cible approche ;
+     * la charge ne s'arrête que contre un mur. */
     public enum Phase {
-        SLEEP(0), WALK(1.5f), AIM(0.7f), CHARGE(0.6f), REST(1.5f);
+        SLEEP(0), WALK(1.5f), AIM(0.7f), CHARGE(0), REST(1.5f);
 
         private final float duration;
 
@@ -28,6 +29,8 @@ public class BossMoveStrategy implements MoveStrategy {
     private Phase phase = Phase.SLEEP;
     private float time; // temps passé dans cette phase
     private final Vector2 charge = new Vector2(); // direction de la charge, de longueur 1
+    private final Vector2 before = new Vector2(); // où il était avant son dernier pas de charge
+    private float step; // longueur de ce pas, 0 s'il n'a pas encore bougé
 
     /** Donne la cible et la distance de réveil. Le combat reprend du début. */
     public void setTarget(Entity target, float wakeDistance) {
@@ -61,14 +64,15 @@ public class BossMoveStrategy implements MoveStrategy {
             }
             case AIM -> {
                 if (isPhaseOver()) {
+                    step = 0;
                     start(Phase.CHARGE);
                 }
             }
             case CHARGE -> {
-                entity.setPosition(entity.getX() + charge.x * CHARGE_SPEED * delta,
-                        entity.getY() + charge.y * CHARGE_SPEED * delta);
-                if (isPhaseOver()) {
+                if (isStoppedByWall(entity)) {
                     start(Phase.REST);
+                } else {
+                    rush(entity, delta);
                 }
             }
             case REST -> {
@@ -91,6 +95,19 @@ public class BossMoveStrategy implements MoveStrategy {
     /** La phase de ce monstre, ou null si ce n'est pas un boss. */
     public static Phase phaseOf(Monster monster) {
         return monster.getMoveStrategy() instanceof BossMoveStrategy boss ? boss.phase : null;
+    }
+
+    /** Un pas de charge. MonsterController le repousse ensuite hors des murs. */
+    private void rush(Entity entity, float delta) {
+        before.set(entity.getX(), entity.getY());
+        step = CHARGE_SPEED * delta;
+        entity.setPosition(before.x + charge.x * step, before.y + charge.y * step);
+    }
+
+    /** Vrai si un mur lui a fait perdre plus de la moitié de son dernier pas. Frôler un mur ne l'arrête donc pas. */
+    private boolean isStoppedByWall(Entity entity) {
+        float advance = new Vector2(entity.getX(), entity.getY()).sub(before).dot(charge);
+        return step > 0 && advance < step / 2;
     }
 
     private boolean isPhaseOver() {

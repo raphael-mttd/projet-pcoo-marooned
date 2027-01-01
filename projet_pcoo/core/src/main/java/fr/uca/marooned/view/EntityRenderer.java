@@ -235,6 +235,16 @@ public class EntityRenderer implements Disposable {
                 drawWalking(sign, new TextureRegion(spriteOf("sign")), projection);
         }
 
+        /** Dessine la terre brûlée autour d'un feu de camp, centrée sous lui. */
+        public void drawScorch(Campfire campfire, Matrix4 projection) {
+                Texture scorch = spriteOf("scorch");
+                batch.setProjectionMatrix(projection);
+                batch.begin();
+                batch.draw(scorch, campfire.getX() + (campfire.getWidth() - scorch.getWidth()) / 2,
+                                campfire.getY() + (campfire.getHeight() - scorch.getHeight()) / 2);
+                batch.end();
+        }
+
         /** Dessine une dalle : dans plates.png, une colonne par symbole et une ligne par éclairage. */
         public void drawPlate(PressurePlate plate, Light light, Matrix4 projection) {
                 TextureRegion image = new TextureRegion(spriteOf("plates"), plate.getSymbol().ordinal() * FRAME_SIZE,

@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="25" height="39" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="54">
+ <tileset firstgid="1" name="cave" tilewidth="32" tileheight="32" tilecount="10" columns="5">
+  <image source="cave.png" width="160" height="64"/>
+ </tileset>
+ <layer id="1" name="Ground" width="25" height="39">
+  <data encoding="csv">
+1,1,1,1,1,2,2,1,5,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,
+2,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,1,1,1,1,1,1,
+2,1,2,1,1,1,1,1,1,1,2,1,2,1,1,1,1,2,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,1,1,2,1,1,1,1,1,
+1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,
+1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,
+1,1,1,2,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,2,1,1,2,1,1,1,1,1,1,2,2,1,1,2,1,1,
+2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+2,1,2,1,1,2,2,2,1,1,2,1,1,1,1,1,1,1,1,2,1,1,1,2,1,
+1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,
+1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,1,1,1,1,1,2,1,1,
+1,1,1,1,1,1,2,1,1,2,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,
+1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,
+1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,2,1,2,2,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,2,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,2,1,
+1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,
+1,1,2,2,1,1,2,2,1,1,1,2,1,1,2,1,1,2,1,1,1,1,1,2,1,
+1,1,1,1,1,1,1,1,1,1,2,1,1,1,2,2,2,1,2,2,1,1,1,1,1,
+1,1,1,2,1,1,1,2,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,2,1,1,1,2,1,1,1,1,1,1,1,1,1,1,
+2,1,1,2,1,2,2,1,1,2,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,
+2,1,2,2,1,1,1,2,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,
+1,2,1,1,2,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,2,1,1,1,1,1,1,1,
+2,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+2,1,1,1,1,2,1,1,1,1,1,1,2,1,2,1,1,2,1,2,1,1,1,1,1,
+2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,
+1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,
+1,1,2,1,1,1,1,1,2,1,1,2,1,1,1,1,2,1,1,1,1,1,1,1,1,
+1,2,5,1,1,1,1,2,1,1,1,2,1,1,1,1,1,1,1,1,2,1,1,1,1
+</data>
+ </layer>
+ <layer id="2" name="Walls" width="25" height="39">
+  <data encoding="csv">
+3,3,3,3,3,3,3,4,0,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,3,
+3,3,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,3,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,3,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,3,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,3,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,3,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,3,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,3,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,3,3,3,3,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,0,0,0,3,3,3,3,3,
+3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,0,0,0,3,3,3,3,3,
+3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,0,0,0,4,4,4,4,3,
+3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,3,
+3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,3,
+3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,3,
+3,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,0,4,4,4,4,4,3,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,4,4,4,3,4,4,4,4,4,4,4,4,4,4,4,3,0,0,0,4,4,4,4,3,
+3,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,3,
+3,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,3,
+3,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,3,
+3,0,0,0,3,0,0,0,4,4,4,4,4,4,4,4,4,0,0,0,4,4,4,4,3,
+3,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,
+3,0,0,0,4,4,4,4,4,4,4,4,4,0,0,0,4,4,4,4,3,0,0,0,3,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,3,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,3,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,3,
+3,4,4,4,4,0,0,0,4,4,4,4,4,4,4,4,3,0,0,0,4,4,4,4,3,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,3,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,3,
+3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,3,
+3,3,0,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3
+</data>
+ </layer>
+ <layer id="3" name="Foreground" width="25" height="39">
+  <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="4" name="Entities">
+  <object id="1" type="PlayerSpawn" x="72" y="1152" width="15" height="24"/>
+  <object id="2" type="PlayerSpawn" x="72" y="1152" width="15" height="24">
+   <properties>
+    <property name="spawnId" value="from_outside"/>
+   </properties>
+  </object>
+  <object id="3" type="Portal" x="64" y="1216" width="32" height="16">
+   <properties>
+    <property name="targetMap" value="maps/test_sym_verticale.tmx"/>
+    <property name="targetSpawnId" value="from_cave"/>
+   </properties>
+  </object>
+  <object id="4" type="Portal" x="256" y="16" width="32" height="16">
+   <properties>
+    <property name="targetMap" value="maps/test_sym_verticale.tmx"/>
+    <property name="targetSpawnId" value="from_cave"/>
+   </properties>
+  </object>
+  <object id="5" type="Sign" x="68" y="752" width="24" height="16">
+   <properties>
+    <property name="text" value="Le soleil se couche dans les vagues, puis la lune appelle les étoiles."/>
+   </properties>
+  </object>
+  <object id="6" type="Item" x="456" y="776" width="16" height="16">
+   <properties>
+    <property name="itemId" value="coconut"/>
+   </properties>
+  </object>
+  <object id="7" type="Item" x="456" y="1160" width="16" height="16">
+   <properties>
+    <property name="itemId" value="coconut"/>
+   </properties>
+  </object>
+  <object id="8" type="Item" x="712" y="1160" width="16" height="16">
+   <properties>
+    <property name="itemId" value="coconut"/>
+   </properties>
+  </object>
+  <object id="9" type="Monster" x="324" y="904" width="24" height="16">
+   <properties>
+    <property name="damage" type="int" value="15"/>
+    <property name="hp" type="int" value="30"/>
+    <property name="monsterType" value="giant_crab"/>
+    <property name="patrolRadius" type="float" value="150.0"/>
+    <property name="speed" type="float" value="50.0"/>
+    <property name="strategy" value="patrol"/>
+   </properties>
+  </object>
+  <object id="10" type="Monster" x="72" y="900" width="16" height="24">
+   <properties>
+    <property name="damage" type="int" value="15"/>
+    <property name="hp" type="int" value="30"/>
+    <property name="monsterType" value="giant_crab"/>
+    <property name="patrolRadius" type="float" value="110.0"/>
+    <property name="speed" type="float" value="50.0"/>
+    <property name="strategy" value="patrol_vertical"/>
+   </properties>
+  </object>
+  <object id="11" type="Monster" x="712.5" y="1028" width="15" height="24">
+   <properties>
+    <property name="aggroRadius" type="float" value="90.0"/>
+    <property name="damage" type="int" value="20"/>
+    <property name="hp" type="int" value="60"/>
+    <property name="monsterType" value="skeleton"/>
+    <property name="requiredWeaponId" value="cutlass"/>
+    <property name="speed" type="float" value="70.0"/>
+    <property name="strategy" value="ambush"/>
+   </properties>
+  </object>
+  <object id="12" type="Monster" x="584.5" y="1156" width="15" height="24">
+   <properties>
+    <property name="aggroRadius" type="float" value="90.0"/>
+    <property name="damage" type="int" value="20"/>
+    <property name="hp" type="int" value="60"/>
+    <property name="monsterType" value="skeleton"/>
+    <property name="requiredWeaponId" value="cutlass"/>
+    <property name="speed" type="float" value="70.0"/>
+    <property name="strategy" value="ambush"/>
+   </properties>
+  </object>
+  <object id="13" type="PressurePlate" x="96" y="576" width="32" height="32">
+   <properties>
+    <property name="order" type="int" value="3"/>
+    <property name="symbol" value="moon"/>
+   </properties>
+  </object>
+  <object id="14" type="PressurePlate" x="224" y="576" width="32" height="32">
+   <properties>
+    <property name="order" type="int" value="1"/>
+    <property name="symbol" value="sun"/>
+   </properties>
+  </object>
+  <object id="15" type="PressurePlate" x="352" y="576" width="32" height="32">
+   <properties>
+    <property name="order" type="int" value="4"/>
+    <property name="symbol" value="star"/>
+   </properties>
+  </object>
+  <object id="16" type="PressurePlate" x="224" y="640" width="32" height="32">
+   <properties>
+    <property name="order" type="int" value="2"/>
+    <property name="symbol" value="wave"/>
+   </properties>
+  </object>
+  <object id="17" type="PuzzleGate" x="576" y="512" width="32" height="32"/>
+  <object id="18" type="Campfire" x="704" y="448" width="24" height="16"/>
+  <object id="19" type="Monster" x="320" y="96" width="30" height="40">
+   <properties>
+    <property name="aggroRadius" type="float" value="350.0"/>
+    <property name="damage" type="int" value="25"/>
+    <property name="hp" type="int" value="200"/>
+    <property name="monsterType" value="skeleton_captain"/>
+    <property name="requiredWeaponId" value="cutlass"/>
+    <property name="speed" type="float" value="60.0"/>
+    <property name="strategy" value="boss"/>
+   </properties>
+  </object>
+  <object id="20" type="GuardedItem" x="488" y="168" width="16" height="16">
+   <properties>
+    <property name="guards" value="19"/>
+    <property name="itemId" value="ship_compass"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="5" name="Collisions">
+  <object id="21" x="0" y="0" width="256" height="32"/>
+  <object id="22" x="256" y="0" width="32" height="16"/>
+  <object id="23" x="288" y="0" width="512" height="32"/>
+  <object id="24" x="0" y="32" width="224" height="288"/>
+  <object id="25" x="768" y="32" width="32" height="288"/>
+  <object id="26" x="0" y="320" width="544" height="192"/>
+  <object id="27" x="640" y="320" width="160" height="96"/>
+  <object id="28" x="768" y="416" width="32" height="96"/>
+  <object id="29" x="0" y="512" width="576" height="32"/>
+  <object id="30" x="608" y="512" width="192" height="32"/>
+  <object id="31" x="0" y="544" width="32" height="160"/>
+  <object id="32" x="768" y="544" width="32" height="160"/>
+  <object id="33" x="0" y="704" width="544" height="32"/>
+  <object id="34" x="640" y="704" width="160" height="32"/>
+  <object id="35" x="0" y="736" width="32" height="352"/>
+  <object id="36" x="128" y="736" width="32" height="224"/>
+  <object id="37" x="512" y="736" width="32" height="96"/>
+  <object id="38" x="768" y="736" width="32" height="96"/>
+  <object id="39" x="256" y="832" width="288" height="32"/>
+  <object id="40" x="640" y="832" width="160" height="32"/>
+  <object id="41" x="768" y="864" width="32" height="224"/>
+  <object id="42" x="128" y="960" width="288" height="32"/>
+  <object id="43" x="512" y="960" width="160" height="32"/>
+  <object id="44" x="640" y="992" width="32" height="96"/>
+  <object id="45" x="0" y="1088" width="160" height="32"/>
+  <object id="46" x="256" y="1088" width="288" height="32"/>
+  <object id="47" x="640" y="1088" width="160" height="32"/>
+  <object id="48" x="0" y="1120" width="32" height="96"/>
+  <object id="49" x="512" y="1120" width="32" height="96"/>
+  <object id="50" x="768" y="1120" width="32" height="96"/>
+  <object id="51" x="0" y="1216" width="64" height="32"/>
+  <object id="52" x="96" y="1216" width="704" height="32"/>
+  <object id="53" x="64" y="1232" width="32" height="16"/>
+ </objectgroup>
+</map>

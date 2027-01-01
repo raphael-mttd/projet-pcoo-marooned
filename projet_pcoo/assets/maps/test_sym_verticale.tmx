@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="55">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="58">
  <tileset firstgid="1" name="tiles" tilewidth="32" tileheight="32" tilecount="20" columns="10">
   <image source="tiles.png" width="320" height="64"/>
+ </tileset>
+ <tileset firstgid="21" name="cave" tilewidth="32" tileheight="32" tilecount="10" columns="5">
+  <image source="cave.png" width="160" height="64"/>
  </tileset>
  <layer id="1" name="Ground" width="30" height="20">
   <data encoding="csv">
@@ -29,8 +32,8 @@
  </layer>
  <layer id="2" name="Walls" width="30" height="20">
   <data encoding="csv">
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,2147483667,2,2,2,2,2,2,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,3221225491,2,2,2,2,2,2,
+0,0,0,0,0,0,0,0,0,0,0,26,27,0,0,3,0,0,0,0,0,0,0,2147483667,2,2,2,2,2,2,
+0,0,0,0,0,0,0,0,0,0,0,28,29,0,0,3,0,0,0,0,0,0,0,3221225491,2,2,2,2,2,2,
 0,0,0,0,9,10,0,0,9,10,0,0,0,0,0,3,0,0,0,0,0,0,0,2147483667,2,2,2,2,2,2,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,3221225491,2,2,2,2,2,2,
 3,3,3,3,3,3,0,3,3,3,3,3,3,3,3,3,0,0,0,0,0,0,0,2147483667,2,2,2,2,2,2,
@@ -106,6 +109,17 @@
     <property name="itemId" value="ship_plank"/>
    </properties>
   </object>
+  <object id="55" type="Portal" x="368" y="48" width="32" height="16">
+   <properties>
+    <property name="targetMap" value="maps/cave.tmx"/>
+    <property name="targetSpawnId" value="from_outside"/>
+   </properties>
+  </object>
+  <object id="56" type="PlayerSpawn" x="376" y="84" width="15" height="24">
+   <properties>
+    <property name="spawnId" value="from_cave"/>
+   </properties>
+  </object>
  </objectgroup>
  <objectgroup id="7" name="Collisions">
   <object id="28" x="480" y="0" width="32" height="160"/>
@@ -116,5 +130,6 @@
   <object id="40" x="217.5" y="322.5" width="15" height="29.5"/>
   <object id="41" x="152.5" y="65.5" width="16" height="29.5"/>
   <object id="42" x="281.5" y="65.5" width="14.5" height="30"/>
+  <object id="57" x="352" y="0" width="64" height="48"/>
  </objectgroup>
 </map>

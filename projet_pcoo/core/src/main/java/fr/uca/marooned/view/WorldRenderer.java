@@ -85,13 +85,15 @@ public class WorldRenderer implements Disposable {
 		}
 	}
 
-	/** Portes et grilles fermées, dalles, bateau et objets pas encore ramassés. */
+	/** Portes et grilles fermées, dalles, terre brûlée, bateau et objets pas encore ramassés. */
 	private void drawObjects(OrthographicCamera camera) {
 		for (Entity entity : entities) {
 			if (entity instanceof Door door && !door.isOpen()) {
 				entityRenderer.drawDoor(door, camera.combined);
 			} else if (entity instanceof PuzzleGate gate && !gate.isOpen()) {
 				entityRenderer.drawGate(gate, camera.combined);
+			} else if (entity instanceof Campfire campfire) {
+				entityRenderer.drawScorch(campfire, camera.combined); // sous les personnages
 			} else if (entity instanceof PressurePlate plate) {
 				entityRenderer.drawPlate(plate, puzzle.getLight(plate), camera.combined);
 			} else if (entity instanceof Boat boat) {

@@ -1,5 +1,7 @@
 data/dialogues.json
 data/items.json
+maps/cave.png
+maps/cave.tmx
 maps/test.tmx
 maps/test_sym_horizontale.tmx
 maps/test_sym_verticale.tmx
@@ -17,6 +19,7 @@ sprites/gate.png
 sprites/giant_crab.png
 sprites/plates.png
 sprites/punch.png
+sprites/scorch.png
 sprites/ship_compass.png
 sprites/ship_plank.png
 sprites/ship_sail.png
