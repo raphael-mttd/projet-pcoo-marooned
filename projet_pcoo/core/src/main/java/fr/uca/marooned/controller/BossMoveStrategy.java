@@ -47,7 +47,7 @@ public class BossMoveStrategy implements TargetedStrategy {
         if (target == null) {
             return;
         }
-        Vector2 toTarget = centerOf(target).sub(centerOf(entity));
+        Vector2 toTarget = CollisionSystem.centerOf(target).sub(CollisionSystem.centerOf(entity));
         time += delta;
         switch (phase) {
             case SLEEP -> {
@@ -119,9 +119,5 @@ public class BossMoveStrategy implements TargetedStrategy {
     private void start(Phase next) {
         phase = next;
         time = 0;
-    }
-
-    private Vector2 centerOf(Entity entity) {
-        return new Vector2(entity.getX() + entity.getWidth() / 2, entity.getY() + entity.getHeight() / 2);
     }
 }

@@ -374,13 +374,12 @@ public class GameScreen extends ScreenAdapter {
                         spawnFade = new FadeController(); // grotte ou corde : pas de défilement, l'écran sort du noir
                 }
                 // Écart entre Edward et le milieu du portail, à garder de l'autre côté
-                float offsetX = player.getX() + player.getWidth() / 2 - portal.getX() - portal.getWidth() / 2;
-                float offsetY = player.getY() + player.getHeight() / 2 - portal.getY() - portal.getHeight() / 2;
+                Vector2 offset = CollisionSystem.centerOf(player).sub(CollisionSystem.centerOf(portal));
                 enterMap(portal.getTargetMap(), portal.getTargetSpawnId());
                 if (side.x != 0) {
-                        player.setPosition(player.getX(), player.getY() + offsetY); // passage à gauche ou à droite
+                        player.setPosition(player.getX(), player.getY() + offset.y); // passage à gauche ou à droite
                 } else if (side.y != 0) {
-                        player.setPosition(player.getX() + offsetX, player.getY()); // passage en haut ou en bas
+                        player.setPosition(player.getX() + offset.x, player.getY()); // passage en haut ou en bas
                 }
         }
 
@@ -448,13 +447,14 @@ public class GameScreen extends ScreenAdapter {
 	private void updateCamera() {
 		float halfWidth = VIEW_WIDTH / 2;
 		float halfHeight = VIEW_HEIGHT / 2;
+		Vector2 center = CollisionSystem.centerOf(player);
 		camera.position.x = MathUtils.clamp(
-			player.getX() + player.getWidth() / 2,
+			center.x,
 			halfWidth,
 			world.getMetadata().getWorldWidthInPixels() - halfWidth
 		);
 		camera.position.y = MathUtils.clamp(
-			player.getY() + player.getHeight() / 2,
+			center.y,
 			halfHeight,
 			world.getMetadata().getWorldHeightInPixels() - halfHeight
 		);

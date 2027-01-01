@@ -1,6 +1,8 @@
 package fr.uca.marooned.physics;
 
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
+import fr.uca.marooned.model.Player;
 import java.util.List;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
@@ -15,6 +17,13 @@ public class CollisionSystemTest {
     @Test
     public void boxAwayFromWallsDoesNotMove() {
         assertResolved(20, 30, 20, 30);
+    }
+
+    @Test
+    public void centerIsInTheMiddleOfTheEntity() {
+        Vector2 center = CollisionSystem.centerOf(new Player("edward", 10, 20, 15, 24, 100, 150));
+        assertEquals(17.5f, center.x, DELTA);
+        assertEquals(32, center.y, DELTA);
     }
 
     @Test

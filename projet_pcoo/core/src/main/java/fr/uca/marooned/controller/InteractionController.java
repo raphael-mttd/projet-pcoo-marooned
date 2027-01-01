@@ -12,6 +12,7 @@ import fr.uca.marooned.model.Portal;
 import fr.uca.marooned.model.Sign;
 import fr.uca.marooned.model.WorldItem;
 import fr.uca.marooned.model.Door;
+import fr.uca.marooned.physics.CollisionSystem;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -138,11 +139,10 @@ private Door openedDoor; // la porte ouverte à cette image, ou null
 
     /** Portail automatique (sans touche E) sur lequel marche Edward, ou null. */
     private Portal findTouchedPortal(Player player) {
-        Rectangle box = new Rectangle(player.getX(), player.getY(), player.getWidth(), player.getHeight());
+        Rectangle box = CollisionSystem.boxOf(player);
         for (Entity entity : entities) {
             if (entity instanceof Portal portal && isAutomatic(portal) && portal.canInteract(player)
-                    && box.overlaps(new Rectangle(portal.getX(), portal.getY(),
-                            portal.getWidth(), portal.getHeight()))) {
+                    && box.overlaps(CollisionSystem.boxOf(portal))) {
                 return portal;
             }
         }
@@ -181,9 +181,8 @@ private Door openedDoor; // la porte ouverte à cette image, ou null
         float nearestDistance = Float.MAX_VALUE;
         for (Entity entity : entities) {
             if (entity instanceof Interactable target && !isAutomatic(target) && target.canInteract(player)
-                    && reach.overlaps(new Rectangle(entity.getX(), entity.getY(),
-                            entity.getWidth(), entity.getHeight()))) {
-                float distance = distanceBetween(player, entity);
+                    && reach.overlaps(CollisionSystem.boxOf(entity))) {
+                float distance = CollisionSystem.centerOf(player).dst(CollisionSystem.centerOf(entity));
                 if (distance < nearestDistance) {
                     nearest = target;
                     nearestDistance = distance;
@@ -191,12 +190,5 @@ private Door openedDoor; // la porte ouverte à cette image, ou null
             }
         }
         return nearest;
-    }
-
-    /** Distance entre les centres de deux entités. */
-    private float distanceBetween(Entity a, Entity b) {
-        float dx = a.getX() + a.getWidth() / 2 - b.getX() - b.getWidth() / 2;
-        float dy = a.getY() + a.getHeight() / 2 - b.getY() - b.getHeight() / 2;
-        return (float) Math.hypot(dx, dy);
     }
 }

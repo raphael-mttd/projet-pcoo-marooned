@@ -2,6 +2,7 @@ package fr.uca.marooned.physics;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import fr.uca.marooned.model.Entity;
 
 import java.util.ArrayList;
@@ -33,6 +34,11 @@ public class CollisionSystem {
     /** Rectangle occupé par une entité. */
     public static Rectangle boxOf(Entity entity) {
         return new Rectangle(entity.getX(), entity.getY(), entity.getWidth(), entity.getHeight());
+    }
+
+    /** Milieu d'une entité. */
+    public static Vector2 centerOf(Entity entity) {
+        return boxOf(entity).getCenter(new Vector2());
     }
 
     /** Ressort la boîte des murs et la garde dans la carte. */

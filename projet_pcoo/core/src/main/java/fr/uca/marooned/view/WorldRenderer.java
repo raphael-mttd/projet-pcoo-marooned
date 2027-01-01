@@ -118,7 +118,7 @@ public class WorldRenderer implements Disposable {
 
 	/** Met à jour ce qu'Edward voit. Il voit plus loin avec la torche, et toute la pièce dans une salle éclairée. */
 	private void lookAround(Player player, float delta) {
-		Vector2 eye = new Vector2(player.getX() + player.getWidth() / 2, player.getY() + player.getHeight() / 2);
+		Vector2 eye = CollisionSystem.centerOf(player);
 		boolean inLitRoom = mapRenderer.getLitRooms().stream().anyMatch(room -> room.contains(eye));
 		sight.update(player.hasItem(TORCH), inLitRoom, delta);
 		sight.lookFrom(eye);

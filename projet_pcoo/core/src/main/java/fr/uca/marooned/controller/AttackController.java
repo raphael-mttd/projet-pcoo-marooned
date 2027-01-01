@@ -4,6 +4,7 @@ import com.badlogic.gdx.math.Vector2;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.Player;
+import fr.uca.marooned.physics.CollisionSystem;
 
 import java.util.List;
 
@@ -101,7 +102,7 @@ public class AttackController {
             return;
         }
         if (resists(target, player)) {
-            if (centerOf(player).dst(centerOf(target)) <= player.getAttackRange()) {
+            if (CollisionSystem.centerOf(player).dst(CollisionSystem.centerOf(target)) <= player.getAttackRange()) {
                 struck(player, target, 0); // atteint, mais ni blessé ni repoussé
             }
             return;
@@ -124,7 +125,7 @@ public class AttackController {
     private void struck(Player player, Monster target, int damage) {
         struckMonster = target;
         lastDamage = damage;
-        Vector2 toTarget = centerOf(target).sub(centerOf(player));
+        Vector2 toTarget = CollisionSystem.centerOf(target).sub(CollisionSystem.centerOf(player));
         if (!toTarget.isZero()) {
             aim.set(toTarget).nor();
         }
@@ -138,7 +139,7 @@ public class AttackController {
         for (Entity entity : entities) {
             if (entity instanceof Monster monster && monster.isAlive()
                     && !AmbushMoveStrategy.isUnderground(monster)) {
-                float distance = centerOf(player).dst(centerOf(monster));
+                float distance = CollisionSystem.centerOf(player).dst(CollisionSystem.centerOf(monster));
                 if (distance < nearestDistance) {
                     nearest = monster;
                     nearestDistance = distance;
@@ -146,9 +147,5 @@ public class AttackController {
             }
         }
         return nearest;
-    }
-
-    private Vector2 centerOf(Entity entity) {
-        return new Vector2(entity.getX() + entity.getWidth() / 2, entity.getY() + entity.getHeight() / 2);
     }
 }

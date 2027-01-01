@@ -59,7 +59,7 @@ public class FleeMoveStrategy implements TargetedStrategy {
             startRunning();
             panicking = true;
         }
-        boolean afraid = centerOf(entity).dst(centerOf(target)) <= fearDistance;
+        boolean afraid = CollisionSystem.centerOf(entity).dst(CollisionSystem.centerOf(target)) <= fearDistance;
         switch (phase) {
             case CALM -> {
                 if (afraid) {
@@ -139,14 +139,14 @@ public class FleeMoveStrategy implements TargetedStrategy {
     /** Note d'une direction : loin de la cible au bout du chemin libre, avec beaucoup de sorties pour repartir,
      * et sans frôler la cible en route. */
     private float scoreOf(Entity entity, Vector2 direction) {
-        Vector2 threat = centerOf(target);
-        Vector2 end = centerOf(entity);
+        Vector2 threat = CollisionSystem.centerOf(target);
+        Vector2 end = CollisionSystem.centerOf(entity);
         float start = end.dst(threat);
         float closest = start;
         float reached = 0; // longueur du chemin libre
         for (float ahead = SIGHT_STEP; ahead <= SIGHT && isFree(entity, new Vector2(direction).scl(ahead)); ahead += SIGHT_STEP) {
             reached = ahead;
-            end = centerOf(entity).mulAdd(direction, ahead);
+            end = CollisionSystem.centerOf(entity).mulAdd(direction, ahead);
             closest = Math.min(closest, end.dst(threat));
         }
         boolean grazes = closest < TOO_CLOSE && closest < start;
@@ -190,9 +190,5 @@ public class FleeMoveStrategy implements TargetedStrategy {
     private void start(Phase next) {
         phase = next;
         time = 0;
-    }
-
-    private Vector2 centerOf(Entity entity) {
-        return new Vector2(entity.getX() + entity.getWidth() / 2, entity.getY() + entity.getHeight() / 2);
     }
 }
