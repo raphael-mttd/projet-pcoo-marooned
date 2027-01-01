@@ -11,6 +11,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import fr.uca.marooned.controller.AmbushMoveStrategy;
 import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.DialogueController;
 import fr.uca.marooned.controller.EndingController;
@@ -417,7 +418,7 @@ public class GameScreen extends ScreenAdapter {
 		camera.update();
 	}
 
-	/** La fabrique de base, avec en plus les types Tiled « Boat » et « Campfire », et les stratégies « patrol », « patrol_vertical » et « chase ». */
+	/** La fabrique de base, avec en plus les types Tiled « Boat » et « Campfire », et les stratégies « patrol », « patrol_vertical », « chase » et « ambush ». */
 	private EntityFactory createEntityFactory() {
 		EntityFactory factory = new EntityFactory();
 		factory.registerCreator("Boat", data -> new Boat(
@@ -428,6 +429,7 @@ public class GameScreen extends ScreenAdapter {
 		factory.registerMoveStrategy("patrol_vertical", () -> new SpawnPatrolStrategy(true));
 		// Sans cible au départ : MonsterController lui donne Edward
 		factory.registerMoveStrategy("chase", () -> new ChaseMoveStrategy(0));
+		factory.registerMoveStrategy("ambush", AmbushMoveStrategy::new);
 		return factory;
 	}
 

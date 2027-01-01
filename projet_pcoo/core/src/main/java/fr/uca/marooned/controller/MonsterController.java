@@ -30,9 +30,13 @@ public class MonsterController {
         this.collisions = collisions;
         this.pushed = null;
         for (Entity entity : entities) {
-            if (entity instanceof Monster monster && monster.getMoveStrategy() instanceof ChaseMoveStrategy) {
+            if (entity instanceof Monster monster) {
                 // La fabrique ne connaît ni Edward ni la distance de repérage réglée dans Tiled
-                monster.setMoveStrategy(new ChaseMoveStrategy(player, monster.getAggroRadius()));
+                if (monster.getMoveStrategy() instanceof ChaseMoveStrategy) {
+                    monster.setMoveStrategy(new ChaseMoveStrategy(player, monster.getAggroRadius()));
+                } else if (monster.getMoveStrategy() instanceof AmbushMoveStrategy ambush) {
+                    ambush.setTarget(player, monster.getAggroRadius());
+                }
             }
         }
     }
@@ -55,7 +59,7 @@ public class MonsterController {
                 } else if (monster.isAlive()) {
                     move(monster, step);
                 }
-                if (monster.isAlive()) {
+                if (monster.isAlive() && !AmbushMoveStrategy.isUnderground(monster)) {
                     hurtOnContact(monster, player);
                 }
             }

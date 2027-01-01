@@ -95,13 +95,13 @@
   </object>
   <object id="53" type="Monster" x="345" y="330" width="15" height="24">
    <properties>
-    <property name="aggroRadius" type="float" value="200"/>
+    <property name="aggroRadius" type="float" value="80"/>
     <property name="damage" type="int" value="20"/>
     <property name="hp" type="int" value="60"/>
     <property name="monsterType" value="skeleton"/>
     <property name="requiredWeaponId" value="cutlass"/>
     <property name="speed" type="float" value="70"/>
-    <property name="strategy" value="chase"/>
+    <property name="strategy" value="ambush"/>
    </properties>
   </object>
   <object id="52" type="Item" x="840" y="560" width="16" height="16">

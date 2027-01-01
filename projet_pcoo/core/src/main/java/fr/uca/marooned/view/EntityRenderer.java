@@ -11,6 +11,7 @@ import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
+import fr.uca.marooned.controller.AmbushMoveStrategy;
 import fr.uca.marooned.controller.SpawnPatrolStrategy;
 import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Campfire;
@@ -32,6 +33,7 @@ public class EntityRenderer implements Disposable {
         private static final int NUMBER_RISE = 14; // de combien monte le nombre de dégâts, en pixels
         private static final String CRAB = "giant_crab"; // marche toujours de côté
         private static final float CRAB_CENTER = 12.5f; // milieu du crabe dans son image, à partir du bas
+        private static final int DIRT_FRAMES = 8; // changements d'image de la terre pendant une sortie du sol
         private static final int FLAME_FRAMES = 3; // images de la flamme, côte à côte
         private static final float FLAME_DURATION = 0.15f; // durée d'une image de la flamme, en secondes
         private static final Color HEALED = new Color(0.45f, 1, 0.45f, 1); // teinte d'Edward après un soin
@@ -89,6 +91,11 @@ public class EntityRenderer implements Disposable {
         /** Dessine un monstre, avec sprites/type.png : deux images côte à côte, alternées quand il avance.
          * Il est teinté en rouge quand il vient d'être touché. */
         public void drawMonster(Monster monster, boolean hurt, Matrix4 projection) {
+                if (AmbushMoveStrategy.isUnderground(monster)
+                                && monster.getMoveStrategy() instanceof AmbushMoveStrategy ambush) {
+                        drawRising(monster, ambush.getProgress(), projection);
+                        return;
+                }
                 int step = ((int) (monster.getX() / STEP_LENGTH) + (int) (monster.getY() / STEP_LENGTH)) % 2;
                 TextureRegion frame = new TextureRegion(spriteOf(monster.getMonsterType()),
                                 step * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE);
@@ -99,6 +106,17 @@ public class EntityRenderer implements Disposable {
                         drawWalking(monster, frame, projection);
                 }
                 batch.setColor(Color.WHITE);
+        }
+
+        /** Monstre qui sort du sol : on ne voit que le haut de son image, de plus en plus grand,
+         * derrière un tas de terre. Caché (progress vaut 0), il ne reste que la terre. */
+        private void drawRising(Monster monster, float progress, Matrix4 projection) {
+                TextureRegion top = new TextureRegion(spriteOf(monster.getMonsterType()),
+                                0, 0, FRAME_SIZE, (int) (progress * FRAME_SIZE));
+                int shake = progress > 0 ? (int) (progress * DIRT_FRAMES) % 2 : 0; // 1 : la terre vole
+                TextureRegion dirt = new TextureRegion(spriteOf("dirt"), shake * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE);
+                drawWalking(monster, top, projection);
+                drawWalking(monster, dirt, projection);
         }
 
         /** Un crabe marche de côté : s'il va de haut en bas, son corps doit être tourné. */

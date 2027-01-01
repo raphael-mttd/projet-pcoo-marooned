@@ -75,6 +75,7 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
 | Un crabe qui va de gauche à droite | `Monster` | `strategy` = `patrol`, taille 24x16 |
 | Un crabe qui va de haut en bas | `Monster` | `strategy` = `patrol_vertical`, taille 16x24 |
 | Un squelette qui poursuit | `Monster` | `strategy` = `chase`, `aggroRadius` = distance de détection, `requiredWeaponId` = `cutlass` |
+| Un squelette caché, qui sort du sol | `Monster` | `strategy` = `ambush`, `aggroRadius` = distance à laquelle il sort (80 par exemple), `requiredWeaponId` = `cutlass` |
 | Un monstre qui ne craint qu'une arme | `Monster` | `requiredWeaponId` = l'arme (sans elle, tout le blesse) |
 
 Le plus simple est de copier un monstre déjà placé sur une carte de test, puis de changer ses valeurs.

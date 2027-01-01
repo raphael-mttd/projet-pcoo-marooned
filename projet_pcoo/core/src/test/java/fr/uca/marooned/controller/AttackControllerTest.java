@@ -145,6 +145,16 @@ public class AttackControllerTest {
         assertNull(attacks.getDamagedMonster());
     }
 
+    @Test
+    public void undergroundMonsterCannotBeHit() {
+        Monster skeleton = new Monster("s1", "skeleton", 70, 100, 20, 20, 60, 0, 20, new AmbushMoveStrategy());
+        attacks.enterMap(List.of(skeleton));
+        player.addItem(Player.CUTLASS_ITEM_ID, 1);
+        strike();
+        assertEquals(60, skeleton.getHp());
+        assertNull(attacks.getDamagedMonster());
+    }
+
     private Monster enterMapWithSkeleton(float x) {
         Monster skeleton = new Monster("s1", "skeleton", x, 100, 20, 20, 50, 0, 20, null);
         skeleton.setRequiredWeaponId(Player.CUTLASS_ITEM_ID); // comme dans Tiled

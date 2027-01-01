@@ -136,7 +136,8 @@ public class AttackController {
         Monster nearest = null;
         float nearestDistance = Float.MAX_VALUE;
         for (Entity entity : entities) {
-            if (entity instanceof Monster monster && monster.isAlive()) {
+            if (entity instanceof Monster monster && monster.isAlive()
+                    && !AmbushMoveStrategy.isUnderground(monster)) {
                 float distance = centerOf(player).dst(centerOf(monster));
                 if (distance < nearestDistance) {
                     nearest = monster;

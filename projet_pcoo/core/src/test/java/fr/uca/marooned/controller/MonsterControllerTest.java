@@ -167,6 +167,18 @@ public class MonsterControllerTest {
         assertEquals(100, player.getHp());
     }
 
+    @Test
+    public void undergroundSkeletonHurtsOnlyOnceOut() {
+        Monster skeleton = new Monster("s1", "skeleton", 200, 200, 15, 24, 60, 60, 20, new AmbushMoveStrategy());
+        skeleton.setAggroRadius(80);
+        monsters.enterMap(List.of(skeleton), new CollisionSystem(List.of(), 400, 400), player);
+        player.setPosition(200, 200); // juste au-dessus de lui
+        run(40);
+        assertEquals(100, player.getHp());
+        run(20); // il est sorti
+        assertEquals(80, player.getHp());
+    }
+
     private Monster enterMapWithSkeleton(Rectangle... walls) {
         Monster skeleton = new Monster("s1", "skeleton", 200, 200, 15, 24, 50, 60, 20, new ChaseMoveStrategy(0));
         skeleton.setAggroRadius(100);
