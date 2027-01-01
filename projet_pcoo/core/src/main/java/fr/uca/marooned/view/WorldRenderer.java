@@ -34,7 +34,7 @@ public class WorldRenderer implements Disposable {
 	private static final float WAVE_PERIOD = 2.4f; // durée d'une vague, en secondes : comme l'animation de sea.png
 
 	private final EntityRenderer entityRenderer = new EntityRenderer();
-	private final DoorAnimation doors = new DoorAnimation(EntityRenderer.DOOR_FRAMES);
+	private final OpeningAnimation openings = new OpeningAnimation(); // portes et grilles en train de s'ouvrir
 	private float waveTime; // temps écoulé, pour faire monter et descendre le bateau
 	private final EndingController ending; // sait si un PNJ est en train de marcher
 	private final AttackController attacks; // sait qui frappe et qui est touché
@@ -60,7 +60,7 @@ public class WorldRenderer implements Disposable {
 		}
 		mapRenderer = new MapRenderer(path);
 		this.entities = entities;
-		doors.clear();
+		openings.clear();
 	}
 
 	/** Points d'un trajet du calque « Cutscene » de la carte affichée. */
@@ -77,7 +77,7 @@ public class WorldRenderer implements Disposable {
 		drawObjects(camera, delta);
 		drawCharacters(camera, player, delta, true); // ceux qui sont derrière Edward
 		if (withPlayer) {
-			entityRenderer.draw(player, direction, delta, heal.isGlowing(), onBoard(camera));
+			entityRenderer.draw(player, direction, delta, heal.isGlowing(), boatProjection(camera));
 		}
 		drawCharacters(camera, player, delta, false); // ceux qui sont devant lui
 		if (attacks.isSwinging()) {
@@ -96,13 +96,11 @@ public class WorldRenderer implements Disposable {
 		}
 	}
 
-	/** Portes, grilles fermées, dalles, terre brûlée, corde, bateau et objets pas encore ramassés. */
+	/** Portes, dalles, terre brûlée, corde, bateau et objets pas encore ramassés. */
 	private void drawObjects(OrthographicCamera camera, float delta) {
 		for (Entity entity : entities) {
 			if (entity instanceof Door door) {
-				entityRenderer.drawDoor(door, doors.getFrame(door, delta), camera.combined);
-			} else if (entity instanceof PuzzleGate gate && !gate.isOpen()) {
-				entityRenderer.drawGate(gate, camera.combined);
+				entityRenderer.drawDoor(door, openings.getProgress(door, door.isOpen(), delta), camera.combined);
 			} else if (entity instanceof Campfire campfire) {
 				entityRenderer.drawScorch(campfire, camera.combined); // sous les personnages
 			} else if (entity instanceof PressurePlate plate) {
@@ -123,7 +121,7 @@ public class WorldRenderer implements Disposable {
 	}
 
 	/** Repère où dessiner Edward et Barnaby : à bord, ils montent et descendent avec le bateau. */
-	private Matrix4 onBoard(OrthographicCamera camera) {
+	private Matrix4 boatProjection(OrthographicCamera camera) {
 		return ending.isOnBoard() ? new Matrix4(camera.combined).translate(0, waveRise(), 0) : camera.combined;
 	}
 
@@ -132,16 +130,18 @@ public class WorldRenderer implements Disposable {
 		return !item.isCollected() && !(item instanceof GuardedItem guarded && !guarded.isRevealed());
 	}
 
-	/** PNJ, feux de camp, panneaux et monstres vivants (ou tout juste vaincus), soit derrière Edward, soit devant lui. */
+	/** PNJ, feux de camp, grilles, panneaux et monstres vivants (ou tout juste vaincus), soit derrière Edward, soit devant lui. */
 	private void drawCharacters(OrthographicCamera camera, Player player, float delta, boolean behind) {
 		for (Entity entity : entities) {
 			if (entity.getY() > player.getY() != behind) {
 				continue; // sera dessiné à l'autre passage
 			}
 			if (entity instanceof NPC npc) {
-				entityRenderer.drawNpc(npc, ending.getDirectionOf(npc), delta, onBoard(camera));
+				entityRenderer.drawNpc(npc, ending.getDirectionOf(npc), delta, boatProjection(camera));
 			} else if (entity instanceof Campfire campfire) {
 				entityRenderer.drawCampfire(campfire, delta, camera.combined);
+			} else if (entity instanceof PuzzleGate gate) {
+				entityRenderer.drawGate(gate, openings.getProgress(gate, gate.isOpen(), delta), camera.combined);
 			} else if (entity instanceof Sign sign) {
 				entityRenderer.drawSign(sign, camera.combined);
 			} else if (entity instanceof Monster monster

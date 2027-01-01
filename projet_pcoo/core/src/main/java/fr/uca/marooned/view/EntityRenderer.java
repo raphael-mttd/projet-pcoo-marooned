@@ -58,8 +58,10 @@ public class EntityRenderer implements Disposable {
         private final BitmapFont font = new BitmapFont(); // police intégrée de LibGDX
         private final WalkAnimation edward = new WalkAnimation("sprites/edward.png");
         private final WalkAnimation barnaby = new WalkAnimation("sprites/barnaby_walk.png");
-        static final int DOOR_FRAMES = 6; // images de door.png, de fermée à ouverte
+        private static final int DOOR_FRAMES = 6; // images de door.png, de fermée à ouverte
         private static final int DOOR_HINGE = 24; // place du gond dans chaque image, en pixels depuis la gauche
+        private static final int GATE_RISE = 30; // de combien la grille remonte : ses pointes dépassent encore de la poutre
+        private static final int BEAM_HEIGHT = 36; // hauteur de la poutre au-dessus du sol
         private final Texture door = new Texture(Gdx.files.internal("sprites/door.png"));
         private final Texture boat = new Texture(Gdx.files.internal("sprites/boat.png"));
         private final TextureRegion punch = new TextureRegion(new Texture(Gdx.files.internal("sprites/punch.png")));
@@ -297,16 +299,23 @@ public class EntityRenderer implements Disposable {
                 batch.end();
         }
 
-        /** Dessine une grille fermée, à la taille de son rectangle Tiled. */
-        public void drawGate(PuzzleGate gate, Matrix4 projection) {
+        /** Dessine une grille et la poutre au-dessus. En s'ouvrant (progress va de 0 à 1), la grille remonte
+         * derrière la poutre : on ne dessine que le bas de son image. */
+        public void drawGate(PuzzleGate gate, float progress, Matrix4 projection) {
+                Texture bars = spriteOf("gate");
+                int rise = (int) (progress * GATE_RISE);
                 batch.setProjectionMatrix(projection);
                 batch.begin();
-                batch.draw(spriteOf("gate"), gate.getX(), gate.getY(), gate.getWidth(), gate.getHeight());
+                batch.draw(new TextureRegion(bars, 0, rise, bars.getWidth(), bars.getHeight() - rise),
+                                gate.getX(), gate.getY() + rise);
+                Texture beam = spriteOf("gate_beam");
+                batch.draw(beam, gate.getX() + (gate.getWidth() - beam.getWidth()) / 2, gate.getY() + BEAM_HEIGHT);
                 batch.end();
         }
 
-        /** Dessine une porte, le pied de ses os au bas de son rectangle Tiled. Chaque image la montre plus ouverte. */
-        public void drawDoor(Door entity, int frame, Matrix4 projection) {
+        /** Dessine une porte, le pied de ses os au bas de son rectangle Tiled. Elle pivote en s'ouvrant (progress va de 0 à 1). */
+        public void drawDoor(Door entity, float progress, Matrix4 projection) {
+                int frame = Math.round(progress * (DOOR_FRAMES - 1));
                 batch.setProjectionMatrix(projection);
                 batch.begin();
                 int width = door.getWidth() / DOOR_FRAMES;

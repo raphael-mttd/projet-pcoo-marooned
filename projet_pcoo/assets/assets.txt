@@ -22,6 +22,7 @@ sprites/door.png
 sprites/edward.png
 sprites/escape_rope.png
 sprites/gate.png
+sprites/gate_beam.png
 sprites/giant_crab.png
 sprites/plates.png
 sprites/punch.png
