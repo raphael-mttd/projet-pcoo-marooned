@@ -17,6 +17,7 @@ import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.DialogueController;
 import fr.uca.marooned.controller.EndingController;
 import fr.uca.marooned.controller.FadeController;
+import fr.uca.marooned.controller.FleeMoveStrategy;
 import fr.uca.marooned.controller.GameState;
 import fr.uca.marooned.controller.HealController;
 import fr.uca.marooned.controller.InteractionController;
@@ -275,6 +276,7 @@ public class GameScreen extends ScreenAdapter {
 		if (controller.consumeRefuse()) {
 			dialogues.refuse(); // sans effet s'il n'y a pas de question
 		}
+		dialogues.choose(controller.consumeChoice()); // pareil : 0 si aucune touche
 		if (transition != null) {
 			updateTransition(delta);
 		} else {
@@ -448,7 +450,7 @@ public class GameScreen extends ScreenAdapter {
 		camera.update();
 	}
 
-	/** La fabrique de base, avec en plus les types Tiled « Boat » et « Campfire », et les stratégies « patrol », « patrol_vertical », « chase », « ambush » et « boss ». */
+	/** La fabrique de base, avec en plus les types Tiled « Boat » et « Campfire », et les stratégies « patrol », « patrol_vertical », « chase », « ambush », « boss » et « flee ». */
 	private EntityFactory createEntityFactory() {
 		EntityFactory factory = new EntityFactory();
 		factory.registerCreator("Boat", data -> new Boat(
@@ -477,6 +479,7 @@ public class GameScreen extends ScreenAdapter {
 		factory.registerMoveStrategy("chase", () -> new ChaseMoveStrategy(0));
 		factory.registerMoveStrategy("ambush", AmbushMoveStrategy::new);
 		factory.registerMoveStrategy("boss", BossMoveStrategy::new);
+		factory.registerMoveStrategy("flee", FleeMoveStrategy::new);
 		return factory;
 	}
 
@@ -520,7 +523,10 @@ public class GameScreen extends ScreenAdapter {
 
 	private Map<String, NpcDialogue> loadDialogues() {
 		try {
-			return new JsonDataLoader().loadDialogues("data/dialogues.json");
+			JsonDataLoader loader = new JsonDataLoader();
+			Map<String, NpcDialogue> dialogues = new HashMap<>(loader.loadDialogues("data/dialogues.json"));
+			dialogues.putAll(loader.loadDialogues("data/hints.json")); // les indices de Barnaby
+			return dialogues;
 		} catch (DataParsingException e) {
 			throw new IllegalStateException(
 				"Impossible de charger les dialogues",

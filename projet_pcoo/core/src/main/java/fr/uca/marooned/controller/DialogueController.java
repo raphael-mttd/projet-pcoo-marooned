@@ -11,7 +11,7 @@ import java.util.List;
 
 /** Choisit ce que dit un PNJ et retient où en est la conversation. */
 public class DialogueController {
-    private final Map<String, NpcDialogue> dialogues; // le contenu de dialogues.json
+    private final Map<String, NpcDialogue> dialogues; // le contenu de dialogues.json et de hints.json
     private final DialogView box; // l'affichage
     // Prochaine séquence à jouer pour chaque PNJ
     private final Map<String, String> progress = new HashMap<>();
@@ -19,6 +19,8 @@ public class DialogueController {
 	private boolean endingPlayed; // la séquence de fin a été ouverte
 	private Runnable onAccept; // ce que fait le oui, ou null s'il n'y a pas de question
 	private Runnable onRefuse; // ce que fait le non
+	private List<Runnable> choices = List.of(); // ce que fait chaque réponse numérotée, vide s'il n'y en a pas
+	private static final String HINTS = "_hints"; // dans hints.json, les indices d'un PNJ : son identifiant + « _hints »
 
     public DialogueController(Map<String, NpcDialogue> dialogues, DialogView box) {
         this.dialogues = dialogues;
@@ -46,8 +48,12 @@ public class DialogueController {
         return box.isOpen();
     }
 
-    /** Réplique suivante, ou fermeture après la dernière. Devant une question, c'est un oui. */
+    /** Réplique suivante, ou fermeture après la dernière. Devant une question, c'est un oui.
+     * Devant des réponses numérotées, il faut en choisir une. */
     public void advance() {
+        if (!choices.isEmpty()) {
+            return;
+        }
         if (onAccept != null) {
             answer(onAccept);
         } else {
@@ -62,6 +68,27 @@ public class DialogueController {
         }
     }
 
+    /** Choisit la réponse numéro 1, 2, 3... Sans effet si elle n'existe pas. */
+    public void choose(int number) {
+        if (number >= 1 && number <= choices.size()) {
+            answer(choices.get(number - 1));
+        }
+    }
+
+    /** Pose une question à réponses numérotées. actions.get(0) est ce que fait la réponse 1. Refuser ferme la question. */
+    public void askChoice(String speaker, String question, List<String> answers, List<Runnable> actions) {
+        choices = List.copyOf(actions);
+        onRefuse = () -> { };
+        box.choose(speaker, question, answers);
+    }
+
+    /** Les indices de ce PNJ pour les pièces qui manquent à Edward. L'id de chaque séquence est celui de la pièce. */
+    public List<DialogueSequence> hintsFor(NPC npc, Player player) {
+        NpcDialogue hints = dialogues.get(npc.getDialogueId() + HINTS);
+        return hints == null ? List.of()
+                : hints.getSequences().stream().filter(hint -> !player.hasItem(hint.getId())).toList();
+    }
+
     /** Pose une question, et retient ce qu'il faudra faire selon la réponse. */
     public void ask(String speaker, String question, Runnable onAccept, Runnable onRefuse) {
         this.onAccept = onAccept;
@@ -73,6 +100,7 @@ public class DialogueController {
     private void answer(Runnable action) {
         onAccept = null;
         onRefuse = null;
+        choices = List.of();
         box.advance();
         action.run();
     }

@@ -10,6 +10,9 @@ public interface DialogView {
     /** Affiche une question, avec les touches pour accepter ou refuser. */
     void ask(String speaker, String question);
 
+    /** Affiche une question et ses réponses, numérotées à partir de 1. */
+    void choose(String speaker, String question, List<String> answers);
+
     /** Réplique suivante, ou fermeture après la dernière. */
     void advance();
 

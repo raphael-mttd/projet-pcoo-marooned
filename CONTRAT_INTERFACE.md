@@ -56,7 +56,7 @@ Créature hostile peuplant l'île (ex. crabe géant, squelette pirate).
 | `hp` | `int` | **Oui** | — | Points de vie de départ et maximums. |
 | `speed` | `float` | **Oui** | — | Vitesse de déplacement. |
 | `damage` | `int` | **Oui** | — | Dégâts infligés par attaque. |
-| `strategy` | `string` | **Oui** | — | Clé de la `MoveStrategy` enregistrée (ex. `"patrol"`, `"chase"`, `"stationary"`). |
+| `strategy` | `string` | **Oui** | — | Clé de la `MoveStrategy` enregistrée (ex. `"patrol"`, `"chase"`, `"stationary"`). `GameScreen` ajoute `"patrol_vertical"` (de haut en bas), `"ambush"` (caché sous terre jusqu'à ce que le joueur approche), `"boss"` (charge jusqu'à un mur) et `"flee"` (s'enfuit quand le joueur approche, puis s'arrête, essoufflé). |
 | `patrolRadius` | `float` | Non | `64.0` | Rayon de patrouille autour du point d'apparition. |
 | `aggroRadius` | `float` | Non | `128.0` | Distance de détection du joueur. |
 | `requiredWeaponId` | `string` | Non | `""` | Identifiant de la seule arme qui blesse ce monstre (ex. `"cutlass"`). Vide : toutes les attaques le blessent. |
@@ -112,6 +112,7 @@ Objet caché tant que ses gardiens sont en vie (ex. une pièce du bateau). Il ap
 | :--- | :--- | :---: | :--- | :--- |
 | `itemId` | `string` | **Oui** | — | Identifiant de l'objet, comme pour `Item`. |
 | `guards` | `string` | **Oui** | — | ID Tiled des monstres qui le gardent, sur la même carte, séparés par des virgules (ex. `"53"` ou `"53, 54"`). |
+| `dropped` | `bool` | Non | `false` | `true` = l'objet tombe là où meurt son gardien (le premier de la liste) ; `false` = il apparaît à sa place dans Tiled. Si le gardien a la stratégie `"flee"`, il porte l'objet sur son dos. |
 
 ### 2.10 `PressurePlate`
 Dalle d'une énigme. Le joueur marche sur toutes les dalles de la carte dans le bon ordre pour ouvrir la `PuzzleGate`. Une erreur remet l'énigme à zéro. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
@@ -130,6 +131,15 @@ Panneau que le joueur lit avec la touche d'interaction, autant de fois qu'il veu
 | Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
 | :--- | :--- | :---: | :--- | :--- |
 | `text` | `string` | **Oui** | — | Texte affiché dans la boîte de dialogue. |
+
+### 2.13 `EscapeRope`
+Corde qui ramène le joueur ailleurs (ex. devant l'entrée de la grotte) avec la touche d'interaction, autant de fois qu'il veut. Elle est cachée tant que ses gardiens sont en vie. C'est un `Portal` : elle utilise les mêmes propriétés pour la destination. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+
+| Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `targetMap` | `string` | **Oui** | — | Carte de destination, comme pour `Portal`. |
+| `targetSpawnId` | `string` | **Oui** | — | `spawnId` du point d'arrivée, comme pour `Portal`. |
+| `guards` | `string` | **Oui** | — | ID Tiled des monstres qui la gardent, comme pour `GuardedItem`. |
 
 ---
 

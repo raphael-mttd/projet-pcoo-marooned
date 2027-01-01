@@ -7,6 +7,7 @@ class FakeDialogView implements DialogView {
     private String speaker;
     private List<String> lines; // null quand la boîte est fermée
     private int index;
+    private List<String> answers = List.of(); // réponses de la dernière question à choix
 
     @Override
     public void open(String speaker, List<String> lines) {
@@ -21,6 +22,12 @@ class FakeDialogView implements DialogView {
     }
 
     @Override
+    public void choose(String speaker, String question, List<String> answers) {
+        open(speaker, List.of(question));
+        this.answers = answers;
+    }
+
+    @Override
     public void advance() {
         if (isOpen() && ++index >= lines.size()) {
             lines = null;
@@ -30,6 +37,10 @@ class FakeDialogView implements DialogView {
     @Override
     public boolean isOpen() {
         return lines != null;
+    }
+
+    List<String> getAnswers() {
+        return answers;
     }
 
     String getSpeaker() {

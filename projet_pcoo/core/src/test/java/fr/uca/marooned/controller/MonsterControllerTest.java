@@ -202,6 +202,19 @@ public class MonsterControllerTest {
     }
 
     @Test
+    public void thiefFleesFromEdwardWithoutHurtingHim() {
+        Monster thief = new Monster("m9", "giant_crab", 300, 300, 24, 16, 75, 0, 0, new FleeMoveStrategy());
+        thief.setAggroRadius(110);
+        monsters.enterMap(List.of(thief), new CollisionSystem(List.of(), 1000, 1000), player);
+        player.setPosition(290, 300);
+        monsters.update(player, FRAME);
+        assertEquals(100, player.getHp());
+        assertTrue(monsters.isPlayerVisible()); // Edward ne clignote pas
+        run(60);
+        assertTrue(thief.getX() > 400);
+    }
+
+    @Test
     public void bossIsNotPushed() {
         Monster boss = enterMapWithBoss(new BossMoveStrategy());
         monsters.push(boss, new Vector2(1, 0));

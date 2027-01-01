@@ -179,6 +179,38 @@ public class InteractionControllerTest {
         assertEquals(2, player.getItemQuantity("coconut"));
     }
 
+    @Test
+    public void barnabyGivesHintsForMissingPartsAfterTheTrade() {
+        DialogueController talks = new DialogueController(Map.of("barnaby_hints",
+                new NpcDialogue("barnaby_hints", "Barnaby", "", List.of(
+                        new DialogueSequence("plank", List.of("Un crabe"), null, List.of()),
+                        new DialogueSequence("sail", List.of("Au sud"), null, List.of()),
+                        new DialogueSequence("compass", List.of("La montagne"), null, List.of())))), view);
+        NPC barnaby = barnaby();
+        InteractionController controller = new InteractionController(List.of(barnaby), Map.of(), talks);
+        controller.update(player, true);
+        assertFalse(view.isOpen()); // pas d'indice avant l'échange
+
+        player.addItem("coconut", 3);
+        barnaby.interact(player);
+        player.addItem("sail", 1); // déjà trouvée : plus proposée
+        controller.update(player, true);
+        assertEquals(List.of("plank", "compass"), view.getAnswers());
+        controller.update(player, true); // E ne choisit rien
+        talks.choose(3); // n'existe pas
+        assertTrue(view.getLine().endsWith("?"));
+        talks.choose(2);
+        assertEquals("La montagne", view.getLine());
+        controller.update(player, true);
+        assertFalse(view.isOpen());
+
+        controller.update(player, true);
+        talks.refuse(); // partir sans indice
+        assertFalse(view.isOpen());
+        talks.choose(1); // trop tard, la question est fermée
+        assertFalse(view.isOpen());
+    }
+
     /** Edward a déjà écouté Barnaby se présenter, puis il a trouvé des noix de coco. */
     private InteractionController meetBarnabyWithCoconuts(int quantity) {
         InteractionController controller = controllerFor(barnaby());

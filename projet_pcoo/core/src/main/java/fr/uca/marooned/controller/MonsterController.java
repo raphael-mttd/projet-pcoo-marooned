@@ -39,6 +39,8 @@ public class MonsterController {
                     ambush.setTarget(player, monster.getAggroRadius());
                 } else if (monster.getMoveStrategy() instanceof BossMoveStrategy boss) {
                     boss.setTarget(player, monster.getAggroRadius());
+                } else if (monster.getMoveStrategy() instanceof FleeMoveStrategy flee) {
+                    flee.setTarget(player, monster.getAggroRadius(), collisions);
                 }
             }
         }
@@ -118,9 +120,9 @@ public class MonsterController {
         monster.setPosition(box.x, box.y);
     }
 
-    /** Un monstre sous terre ou un boss qui récupère ne blesse pas. */
+    /** Un monstre sans dégâts, sous terre, ou un boss qui récupère ne blesse pas. */
     private boolean isDangerous(Monster monster) {
-        return !AmbushMoveStrategy.isUnderground(monster) && BossMoveStrategy.phaseOf(monster) != Phase.REST;
+        return monster.getDamage() > 0 && !AmbushMoveStrategy.isUnderground(monster) && BossMoveStrategy.phaseOf(monster) != Phase.REST;
     }
 
     private void hurtOnContact(Monster monster, Player player) {

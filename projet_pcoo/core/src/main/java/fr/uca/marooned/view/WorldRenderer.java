@@ -1,11 +1,14 @@
 package fr.uca.marooned.view;
 
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.math.Matrix4;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.EndingController;
+import fr.uca.marooned.controller.FleeMoveStrategy;
 import fr.uca.marooned.controller.HealController;
 import fr.uca.marooned.controller.PuzzleController;
 import fr.uca.marooned.controller.RewardController;
@@ -27,7 +30,12 @@ import java.util.List;
 
 /** Dessine la carte et tout ce qu'elle contient, dans le bon ordre. */
 public class WorldRenderer implements Disposable {
+	static final float WAVE_HEIGHT = 3; // de combien une vague soulève le bateau, en pixels
+	private static final float WAVE_PERIOD = 2.4f; // durée d'une vague, en secondes : comme l'animation de sea.png
+
 	private final EntityRenderer entityRenderer = new EntityRenderer();
+	private final DoorAnimation doors = new DoorAnimation(EntityRenderer.DOOR_FRAMES);
+	private float waveTime; // temps écoulé, pour faire monter et descendre le bateau
 	private final EndingController ending; // sait si un PNJ est en train de marcher
 	private final AttackController attacks; // sait qui frappe et qui est touché
 	private final HealController heal; // sait si Edward vient de se soigner
@@ -52,6 +60,7 @@ public class WorldRenderer implements Disposable {
 		}
 		mapRenderer = new MapRenderer(path);
 		this.entities = entities;
+		doors.clear();
 	}
 
 	/** Points d'un trajet du calque « Cutscene » de la carte affichée. */
@@ -63,11 +72,12 @@ public class WorldRenderer implements Disposable {
 	public void render(OrthographicCamera camera, Player player, Vector2 direction,
 			float delta, boolean withPlayer) {
 		ScreenUtils.clear(0, 0, 0, 1);
+		waveTime += delta;
 		mapRenderer.renderBackground(camera);
-		drawObjects(camera);
+		drawObjects(camera, delta);
 		drawCharacters(camera, player, delta, true); // ceux qui sont derrière Edward
 		if (withPlayer) {
-			entityRenderer.draw(player, direction, delta, heal.isGlowing(), camera.combined);
+			entityRenderer.draw(player, direction, delta, heal.isGlowing(), onBoard(camera));
 		}
 		drawCharacters(camera, player, delta, false); // ceux qui sont devant lui
 		if (attacks.isSwinging()) {
@@ -86,11 +96,11 @@ public class WorldRenderer implements Disposable {
 		}
 	}
 
-	/** Portes et grilles fermées, dalles, terre brûlée, corde, bateau et objets pas encore ramassés. */
-	private void drawObjects(OrthographicCamera camera) {
+	/** Portes, grilles fermées, dalles, terre brûlée, corde, bateau et objets pas encore ramassés. */
+	private void drawObjects(OrthographicCamera camera, float delta) {
 		for (Entity entity : entities) {
-			if (entity instanceof Door door && !door.isOpen()) {
-				entityRenderer.drawDoor(door, camera.combined);
+			if (entity instanceof Door door) {
+				entityRenderer.drawDoor(door, doors.getFrame(door, delta), camera.combined);
 			} else if (entity instanceof PuzzleGate gate && !gate.isOpen()) {
 				entityRenderer.drawGate(gate, camera.combined);
 			} else if (entity instanceof Campfire campfire) {
@@ -98,13 +108,23 @@ public class WorldRenderer implements Disposable {
 			} else if (entity instanceof PressurePlate plate) {
 				entityRenderer.drawPlate(plate, puzzle.getLight(plate), camera.combined);
 			} else if (entity instanceof Boat boat) {
-				entityRenderer.drawBoat(boat, camera.combined);
+				entityRenderer.drawBoat(boat, waveRise(), camera.combined);
 			} else if (entity instanceof EscapeRope rope && rope.isRevealed()) {
 				entityRenderer.drawRope(rope, rewards.getProgress(rope), camera.combined);
 			} else if (entity instanceof WorldItem item && isShown(item)) {
 				entityRenderer.drawItem(item, rewards.getProgress(item), camera.combined);
 			}
 		}
+	}
+
+	/** De combien la vague soulève le bateau en ce moment, de 0 à WAVE_HEIGHT. */
+	private float waveRise() {
+		return WAVE_HEIGHT * (1 - MathUtils.cos(MathUtils.PI2 * waveTime / WAVE_PERIOD)) / 2;
+	}
+
+	/** Repère où dessiner Edward et Barnaby : à bord, ils montent et descendent avec le bateau. */
+	private Matrix4 onBoard(OrthographicCamera camera) {
+		return ending.isOnBoard() ? new Matrix4(camera.combined).translate(0, waveRise(), 0) : camera.combined;
 	}
 
 	/** Faux pour un objet déjà ramassé, ou encore caché. */
@@ -119,7 +139,7 @@ public class WorldRenderer implements Disposable {
 				continue; // sera dessiné à l'autre passage
 			}
 			if (entity instanceof NPC npc) {
-				entityRenderer.drawNpc(npc, ending.getDirectionOf(npc), delta, camera.combined);
+				entityRenderer.drawNpc(npc, ending.getDirectionOf(npc), delta, onBoard(camera));
 			} else if (entity instanceof Campfire campfire) {
 				entityRenderer.drawCampfire(campfire, delta, camera.combined);
 			} else if (entity instanceof Sign sign) {
@@ -127,8 +147,25 @@ public class WorldRenderer implements Disposable {
 			} else if (entity instanceof Monster monster
 					&& (monster.isAlive() || attacks.isHurt(monster)) && attacks.isVisible(monster)) {
 				entityRenderer.drawMonster(monster, attacks.isHurt(monster), camera.combined);
+				GuardedItem loot = lootOf(monster);
+				if (loot != null) {
+					entityRenderer.drawLoot(monster, loot.getItemId(), camera.combined);
+				}
 			}
 		}
+	}
+
+	/** L'objet que ce voleur porte sur son dos, ou null. Il le lâche quand il est vaincu. */
+	private GuardedItem lootOf(Monster monster) {
+		if (!monster.isAlive() || !(monster.getMoveStrategy() instanceof FleeMoveStrategy)) {
+			return null;
+		}
+		for (Entity entity : entities) {
+			if (entity instanceof GuardedItem item && !item.isRevealed() && item.getGuardIds().contains(monster.getId())) {
+				return item;
+			}
+		}
+		return null;
 	}
 
 	@Override

@@ -27,6 +27,7 @@ public class DialogBox implements DialogView, Disposable {
     private List<String> lines; //les repliques
     private int index; //LA replique affiché
     private boolean question; // attend un oui ou un non
+    private List<String> answers = List.of(); // réponses numérotées, vide s'il n'y en a pas
 
     @Override
     public void open(String speaker, List<String> lines) { //memorise qui parle et quoi
@@ -37,6 +38,7 @@ public class DialogBox implements DialogView, Disposable {
         this.lines = lines;
         this.index = 0;
         this.question = false;
+        this.answers = List.of();
     }
 
     /** Affiche une question, avec les touches pour répondre. */
@@ -44,6 +46,13 @@ public class DialogBox implements DialogView, Disposable {
     public void ask(String speaker, String question) {
         open(speaker, List.of(question));
         this.question = true;
+    }
+
+    /** Affiche une question et ses réponses, numérotées à partir de 1. */
+    @Override
+    public void choose(String speaker, String question, List<String> answers) {
+        open(speaker, List.of(question));
+        this.answers = List.copyOf(answers);
     }
 
     /** Passe à la réplique suivante, et ferme après la dernière. */
@@ -73,8 +82,19 @@ public class DialogBox implements DialogView, Disposable {
         font.draw(batch, speaker, textX, MARGIN + HEIGHT - PADDING);
         font.setColor(Color.WHITE);
         font.draw(batch, lines.get(index), textX, MARGIN + HEIGHT - 36, textWidth, Align.left, true);
-        font.draw(batch, question ? "E : accepter      X : refuser" : "E : suite", textX, MARGIN + 22, textWidth, Align.right, false);
+        for (int i = 0; i < answers.size(); i++) {
+            font.draw(batch, (i + 1) + " : " + answers.get(i), textX + i * textWidth / 3, MARGIN + 50);
+        }
+        font.draw(batch, keysHint(), textX, MARGIN + 22, textWidth, Align.right, false);
         batch.end();
+    }
+
+    /** Les touches utiles pour ce qui est affiché. */
+    private String keysHint() {
+        if (!answers.isEmpty()) {
+            return "X : partir";
+        }
+        return question ? "E : accepter      X : refuser" : "E : suite";
     }
 
     /** Petite indication, par exemple « E : Parler à Barnaby ». */

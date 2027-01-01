@@ -14,6 +14,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import fr.uca.marooned.controller.AmbushMoveStrategy;
 import fr.uca.marooned.controller.BossMoveStrategy;
+import fr.uca.marooned.controller.FleeMoveStrategy;
 import fr.uca.marooned.controller.PuzzleController.Light;
 import fr.uca.marooned.controller.SpawnPatrolStrategy;
 import fr.uca.marooned.model.Boat;
@@ -42,6 +43,10 @@ public class EntityRenderer implements Disposable {
         private static final String CRAB = "giant_crab"; // marche toujours de côté
         private static final float CRAB_CENTER = 12.5f; // milieu du crabe dans son image, à partir du bas
         private static final float SIGNAL_BLINK = 0.1f; // durée d'un clignotement du boss avant sa charge
+        private static final int LOOT_SIZE = 20; // taille de l'objet sur le dos du voleur
+        private static final int LOOT_HEIGHT = 8; // de combien il dépasse au-dessus du voleur
+        private static final float SWEAT_DURATION = 0.2f; // durée d'une image des gouttes de sueur
+        private static final int SWEAT_HEIGHT = 2;
         private static final int DIRT_FRAMES = 8; // changements d'image de la terre pendant une sortie du sol
         private static final int FLAME_FRAMES = 3; // images de la flamme, côte à côte
         private static final float FLAME_DURATION = 0.15f; // durée d'une image de la flamme, en secondes
@@ -53,6 +58,8 @@ public class EntityRenderer implements Disposable {
         private final BitmapFont font = new BitmapFont(); // police intégrée de LibGDX
         private final WalkAnimation edward = new WalkAnimation("sprites/edward.png");
         private final WalkAnimation barnaby = new WalkAnimation("sprites/barnaby_walk.png");
+        static final int DOOR_FRAMES = 6; // images de door.png, de fermée à ouverte
+        private static final int DOOR_HINGE = 24; // place du gond dans chaque image, en pixels depuis la gauche
         private final Texture door = new Texture(Gdx.files.internal("sprites/door.png"));
         private final Texture boat = new Texture(Gdx.files.internal("sprites/boat.png"));
         private final TextureRegion punch = new TextureRegion(new Texture(Gdx.files.internal("sprites/punch.png")));
@@ -150,10 +157,28 @@ public class EntityRenderer implements Disposable {
                 drawWalking(monster, dirt, projection);
         }
 
+        /** Dessine l'objet volé sur le dos du voleur, et des gouttes de sueur quand il est essoufflé. */
+        public void drawLoot(Monster thief, String itemId, Matrix4 projection) {
+                float x = thief.getX() + thief.getWidth() / 2;
+                float y = thief.getY() + thief.getHeight() / 2;
+                batch.setProjectionMatrix(projection);
+                batch.begin();
+                batch.draw(spriteOf(itemId), x - LOOT_SIZE / 2f, y - LOOT_SIZE / 2f + LOOT_HEIGHT, LOOT_SIZE, LOOT_SIZE);
+                if (thief.getMoveStrategy() instanceof FleeMoveStrategy flee && flee.getPhase() == FleeMoveStrategy.Phase.TIRED) {
+                        int frame = (int) (flee.getTime() / SWEAT_DURATION) % 2;
+                        batch.draw(new TextureRegion(spriteOf("sweat"), frame * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE),
+                                        x - FRAME_SIZE / 2f, y + SWEAT_HEIGHT);
+                }
+                batch.end();
+        }
+
         /** Un crabe marche de côté : s'il va de haut en bas, son corps doit être tourné. */
         private boolean isTurnedCrab(Monster monster) {
-                return CRAB.equals(monster.getMonsterType())
-                                && monster.getMoveStrategy() instanceof SpawnPatrolStrategy patrol && patrol.isVertical();
+                if (!CRAB.equals(monster.getMonsterType())) {
+                        return false;
+                }
+                return monster.getMoveStrategy() instanceof SpawnPatrolStrategy patrol && patrol.isVertical()
+                                || monster.getMoveStrategy() instanceof FleeMoveStrategy flee && flee.isVertical();
         }
 
         /** Image tournée d'un quart de tour, le haut vers la droite, centrée sur la boîte de collision. */
@@ -216,11 +241,15 @@ public class EntityRenderer implements Disposable {
                 return sprites.computeIfAbsent(id, key -> new Texture(Gdx.files.internal("sprites/" + key + ".png")));
         }
 
-        /** Dessine le bateau : la voile dépasse au-dessus de son rectangle Tiled. */
-        public void drawBoat(Boat entity, Matrix4 projection) {
+        /** Dessine le bateau, soulevé de rise pixels par la vague qui passe dessous. La voile dépasse de son rectangle Tiled. */
+        public void drawBoat(Boat entity, float rise, Matrix4 projection) {
+                Texture swell = spriteOf("swell");
                 batch.setProjectionMatrix(projection);
                 batch.begin();
-                batch.draw(boat, entity.getX(), entity.getY());
+                batch.draw(boat, entity.getX(), entity.getY() + rise);
+                batch.setColor(1, 1, 1, rise / WorldRenderer.WAVE_HEIGHT); // la vague est bien visible quand le bateau est en haut
+                batch.draw(swell, entity.getX() + (boat.getWidth() - swell.getWidth()) / 2f, entity.getY() - 5 + rise / 2);
+                batch.setColor(Color.WHITE);
                 batch.end();
         }
 
@@ -276,11 +305,13 @@ public class EntityRenderer implements Disposable {
                 batch.end();
         }
 
-        /** Dessine une porte fermée, à la taille de son rectangle Tiled. */
-        public void drawDoor(Door entity, Matrix4 projection) {
+        /** Dessine une porte, le pied de ses os au bas de son rectangle Tiled. Chaque image la montre plus ouverte. */
+        public void drawDoor(Door entity, int frame, Matrix4 projection) {
                 batch.setProjectionMatrix(projection);
                 batch.begin();
-                batch.draw(door, entity.getX(), entity.getY(), entity.getWidth(), entity.getHeight());
+                int width = door.getWidth() / DOOR_FRAMES;
+                batch.draw(door, entity.getX() + entity.getWidth() / 2 - DOOR_HINGE, entity.getY(),
+                        frame * width, 0, width, door.getHeight());
                 batch.end();
         }
 

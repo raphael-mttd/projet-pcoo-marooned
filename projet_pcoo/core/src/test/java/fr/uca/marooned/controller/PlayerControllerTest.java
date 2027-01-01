@@ -158,4 +158,13 @@ public class PlayerControllerTest {
         assertEquals(x, player.getX(), DELTA);
         assertEquals(y, player.getY(), DELTA);
     }
+
+    @Test
+    public void numberKeysChooseAnAnswerOnlyOnce() {
+        controller.keyDown(com.badlogic.gdx.Input.Keys.NUM_2);
+        assertEquals(2, controller.consumeChoice());
+        assertEquals(0, controller.consumeChoice());
+        controller.keyDown(com.badlogic.gdx.Input.Keys.NUMPAD_3);
+        assertEquals(3, controller.consumeChoice());
+    }
 }

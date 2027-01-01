@@ -1,0 +1,28 @@
+{
+  "dialogues": {
+    "barnaby_hints": {
+      "displayName": "Barnaby",
+      "title": "Indices : l'id de chaque séquence est celui de la pièce",
+      "sequences": [
+        {
+          "id": "ship_plank",
+          "lines": [
+            "Un crabe m'a chipé une planche ! Il file sur la plage, à l'est. Il court vite, mais il s'essouffle..."
+          ]
+        },
+        {
+          "id": "ship_sail",
+          "lines": [
+            "Au sud, la terre bouge toute seule. Garde ton coutelas en main, moussaillon."
+          ]
+        },
+        {
+          "id": "ship_compass",
+          "lines": [
+            "Mon capitaine l'a emporté dans la montagne. Même mort, il monte la garde."
+          ]
+        }
+      ]
+    }
+  }
+}

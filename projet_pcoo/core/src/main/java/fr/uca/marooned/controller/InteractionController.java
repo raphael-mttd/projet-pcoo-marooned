@@ -1,6 +1,7 @@
 package fr.uca.marooned.controller;
 
 import com.badlogic.gdx.math.Rectangle;
+import fr.uca.marooned.engine.io.DialogueSequence;
 import fr.uca.marooned.engine.io.ItemDefinition;
 import fr.uca.marooned.model.Campfire;
 import fr.uca.marooned.model.Entity;
@@ -12,6 +13,7 @@ import fr.uca.marooned.model.Sign;
 import fr.uca.marooned.model.WorldItem;
 import fr.uca.marooned.model.Door;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -54,6 +56,11 @@ private Door openedDoor; // la porte ouverte à cette image, ou null
 	            nearby = null;
 	            return;
 	        }
+	        if (nearby instanceof NPC npc && canGiveHints(npc, player)) {
+	            offerHints(npc, player);
+	            nearby = null;
+	            return;
+	        }
 	        nearby.interact(player); // polymorphisme : chaque classe du modèle sait quoi faire
 	        if (nearby instanceof NPC npc) {
 				dialogues.talkTo(npc, player); // le modèle n'a pas accès à l'affichage
@@ -93,9 +100,25 @@ private Door openedDoor; // la porte ouverte à cette image, ou null
 	            () -> {
 	                npc.interact(player); // le modèle fait l'échange
 	                dialogues.say(npc.getDisplayName(), "Marché conclu ! Voici ma clé en os et mon vieux coutelas. "
-	                        + "La clé ouvre la grande porte en bois.");
+	                        + "La clé ouvre la grande porte en os.");
 	            },
 	            () -> dialogues.talkTo(npc, player));
+	}
+
+	/** Une fois l'échange fait, Barnaby aide à trouver les pièces qui manquent. */
+	private boolean canGiveHints(NPC npc, Player player) {
+	    return npc.isBarnaby() && npc.isQuestCompleted() && !dialogues.hintsFor(npc, player).isEmpty();
+	}
+
+	/** Propose un indice par pièce manquante, avec les touches 1, 2 et 3. */
+	private void offerHints(NPC npc, Player player) {
+	    List<String> names = new ArrayList<>();
+	    List<Runnable> actions = new ArrayList<>();
+	    for (DialogueSequence hint : dialogues.hintsFor(npc, player)) {
+	        names.add(nameOf(hint.getId()));
+	        actions.add(() -> dialogues.say(npc.getDisplayName(), String.join(" ", hint.getLines())));
+	    }
+	    dialogues.askChoice(npc.getDisplayName(), "Tu cherches quelle pièce, moussaillon ?", names, actions);
 	}
 
 	/** Vrai si Edward vient de se reposer. GameScreen s'en sert pour enregistrer la partie. */

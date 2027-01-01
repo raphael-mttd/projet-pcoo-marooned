@@ -16,6 +16,7 @@ public class PlayerController extends InputAdapter {
 	private boolean refuseRequested;
 	private boolean healRequested;
 	private boolean pauseRequested;
+	private int choiceRequested; // 1, 2 ou 3, ou 0 si aucune
 	private boolean helpRequested;
 	private final CollisionSystem collisionSystem;
 	private final Rectangle box = new Rectangle();
@@ -62,6 +63,13 @@ public class PlayerController extends InputAdapter {
 		return requested;
 	}
 
+	/** 1, 2 ou 3, une seule fois par appui sur cette touche, sinon 0. */
+	public int consumeChoice() {
+		int requested = choiceRequested;
+		choiceRequested = 0;
+		return requested;
+	}
+
 	/** Vrai une seule fois par appui sur Échap. */
 	public boolean consumePause() {
 		boolean requested = pauseRequested;
@@ -92,6 +100,15 @@ public class PlayerController extends InputAdapter {
 		}
 		if (keycode == Keys.F) {
 			healRequested = true;
+			return true;
+		}
+		// Touches du haut du clavier (sans Maj, même en AZERTY) ou pavé numérique
+		if (keycode >= Keys.NUM_1 && keycode <= Keys.NUM_3) {
+			choiceRequested = keycode - Keys.NUM_1 + 1;
+			return true;
+		}
+		if (keycode >= Keys.NUMPAD_1 && keycode <= Keys.NUMPAD_3) {
+			choiceRequested = keycode - Keys.NUMPAD_1 + 1;
 			return true;
 		}
 		if (keycode == Keys.ESCAPE) {

@@ -1,8 +1,12 @@
 data/dialogues.json
+data/hints.json
 data/items.json
 maps/cave.png
 maps/cave.tmx
+maps/cave_walls.png
+maps/cliff.png
 maps/mountain.png
+maps/sea.png
 maps/test.tmx
 maps/test_sym_horizontale.tmx
 maps/test_sym_verticale.tmx
@@ -29,6 +33,8 @@ sprites/sign.png
 sprites/skeleton.png
 sprites/skeleton_captain.png
 sprites/slash.png
+sprites/sweat.png
+sprites/swell.png
 ui/font-list.fnt
 ui/font-subtitle.fnt
 ui/font-window.fnt
