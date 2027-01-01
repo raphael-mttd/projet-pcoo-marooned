@@ -59,6 +59,7 @@ Créature hostile peuplant l'île (ex. crabe géant, squelette pirate).
 | `strategy` | `string` | **Oui** | — | Clé de la `MoveStrategy` enregistrée (ex. `"patrol"`, `"chase"`, `"stationary"`). |
 | `patrolRadius` | `float` | Non | `64.0` | Rayon de patrouille autour du point d'apparition. |
 | `aggroRadius` | `float` | Non | `128.0` | Distance de détection du joueur. |
+| `requiredWeaponId` | `string` | Non | `""` | Identifiant de la seule arme qui blesse ce monstre (ex. `"cutlass"`). Vide : toutes les attaques le blessent. |
 
 ### 2.3 `NPC`
 Personnage non-joueur avec lequel le joueur peut dialoguer (ex. Barnaby).
@@ -209,6 +210,9 @@ public class Monster extends Entity implements Movable, Damageable {
     public void setPatrolRadius(float patrolRadius);
     public float getAggroRadius();
     public void setAggroRadius(float aggroRadius);
+    public String getRequiredWeaponId();
+    public void setRequiredWeaponId(String requiredWeaponId);
+    public boolean canBeDamagedBy(String weaponId);
 }
 ```
 
