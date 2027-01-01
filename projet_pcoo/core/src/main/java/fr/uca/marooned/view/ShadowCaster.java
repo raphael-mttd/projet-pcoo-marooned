@@ -11,7 +11,7 @@ import java.util.List;
  * Un mur a deux parties : sa face, tournée vers la caméra, qu'on voit quand on est en dessous, et son dessus, toujours
  * dans l'ombre. L'ombre part donc du côté du mur le plus proche. Des murs collés forment un seul bloc. */
 public class ShadowCaster {
-	private static final float FACE_HEIGHT = 46; // hauteur de la face dans cave_walls.png
+	private static final float FACE_HEIGHT = 46; // hauteur de la face dans grotte_murs.png
 	private static final float STRETCH = 50; // l'ombre s'étire bien au-delà de l'écran
 	private static final float OUTSIDE = 0.5f; // pour regarder juste à côté d'un mur, en pixels
 	private static final float INSIDE = 1; // les coins d'une zone sont testés un peu à l'intérieur

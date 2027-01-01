@@ -73,7 +73,7 @@ public class GameScreen extends ScreenAdapter {
 	private static final float VIEW_WIDTH = 640;
 	private static final float VIEW_HEIGHT = 480;
 	private static final float PAUSE_DARKNESS = 0.75f; // assombrit le jeu derrière le menu pause
-	private static final String MAP_PATH = "maps/test.tmx";
+	private static final String START_MAP = "maps/spawn.tmx";
 
 	private OrthographicCamera camera;
 	private Viewport viewport;
@@ -138,7 +138,7 @@ public class GameScreen extends ScreenAdapter {
 		visitedWorlds.clear();
 		player = null;
 		if (savedGame == null) {
-			enterMap(MAP_PATH, "default");
+			enterMap(START_MAP, "default");
 		} else {
 			restore(savedGame);
 		}
@@ -187,7 +187,7 @@ public class GameScreen extends ScreenAdapter {
 			visitedWorlds.put(path, fresh);
 		});
 		world = visitedWorlds.get(state.mapPath());
-		player = createPlayer(findSpawn(MAP_PATH, "default")); // même vie et même vitesse qu'au début du jeu
+		player = createPlayer(findSpawn(START_MAP, "default")); // même vie et même vitesse qu'au début du jeu
 		player.setPosition(state.x(), state.y());
 		state.inventory().forEach(player::addItem);
 		dialogues.restore(state.dialogues());
@@ -550,7 +550,7 @@ public class GameScreen extends ScreenAdapter {
 		try {
 			JsonDataLoader loader = new JsonDataLoader();
 			Map<String, ItemDefinition> items = new LinkedHashMap<>(loader.loadItems("data/items.json"));
-			items.putAll(loader.loadItems("data/cave_items.json")); // la torche de la grotte
+			items.putAll(loader.loadItems("data/grotte_items.json")); // la torche de la grotte
 			return items;
 		} catch (DataParsingException e) {
 			throw new IllegalStateException("Impossible de charger les objets", e);

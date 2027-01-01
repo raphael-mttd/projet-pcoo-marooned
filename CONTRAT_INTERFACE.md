@@ -89,7 +89,7 @@ Objet ramassable posé dans le monde (instancié en `WorldItem`).
 | `quantity` | `int` | Non | `1` | Quantité ajoutée à l'inventaire lors du ramassage. |
 | `respawn` | `bool` | Non | `false` | Indique si l'objet peut réapparaître après rechargement de la carte. |
 
-Les objets de la grotte (`torch`) sont définis dans `assets/data/cave_items.json`, au même format que `items.json`.
+Les objets de la grotte (`torch`) sont définis dans `assets/data/grotte_items.json`, au même format que `items.json`.
 
 ### 2.5 `Door`
 Passage ou obstacle ouvrable, potentiellement verrouillé par un objet clé.
@@ -108,7 +108,7 @@ Zone de transition permettant de changer de carte `.tmx`.
 
 | Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `targetMap` | `string` | **Oui** | — | Chemin relatif de la carte cible depuis `assets/` (ex. `"maps/cave.tmx"`). |
+| `targetMap` | `string` | **Oui** | — | Chemin relatif de la carte cible depuis `assets/` (ex. `"maps/grotte.tmx"`). |
 | `targetSpawnId` | `string` | **Oui** | — | Valeur de `spawnId` visée sur la carte cible (ex. `"cave_entrance"`). |
 | `requiresInteraction` | `bool` | Non | `false` | `false` = déclenchement au contact ; `true` = déclenchement sur action du joueur. |
 

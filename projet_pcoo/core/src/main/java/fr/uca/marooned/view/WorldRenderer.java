@@ -36,7 +36,7 @@ public class WorldRenderer implements Disposable {
 	static final float WAVE_HEIGHT = 3; // de combien une vague soulève le bateau, en pixels
 	private static final float WAVE_PERIOD = 2.4f; // durée d'une vague, en secondes : comme l'animation de sea.png
 
-	private static final String TORCH = "torch"; // identifiant de la torche dans cave_items.json
+	private static final String TORCH = "torch"; // identifiant de la torche dans grotte_items.json
 
 	private final EntityRenderer entityRenderer = new EntityRenderer();
 	private final SightRenderer sight = new SightRenderer(); // cache ce qu'Edward ne voit pas

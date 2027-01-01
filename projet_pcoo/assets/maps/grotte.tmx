@@ -3,11 +3,11 @@
  <properties>
   <property name="dark" type="bool" value="true"/>
  </properties>
- <tileset firstgid="1" name="cave" tilewidth="32" tileheight="32" tilecount="20" columns="5">
-  <image source="cave.png" width="160" height="128"/>
+ <tileset firstgid="1" name="grotte" tilewidth="32" tileheight="32" tilecount="20" columns="5">
+  <image source="grotte.png" width="160" height="128"/>
  </tileset>
- <tileset firstgid="21" name="cave_walls" tilewidth="32" tileheight="32" tilecount="144" columns="16">
-  <image source="cave_walls.png" width="512" height="288"/>
+ <tileset firstgid="21" name="grotte_murs" tilewidth="32" tileheight="32" tilecount="144" columns="16">
+  <image source="grotte_murs.png" width="512" height="288"/>
  </tileset>
  <layer id="1" name="Ground" width="25" height="39">
   <data encoding="csv">
@@ -147,14 +147,14 @@
   </object>
   <object id="3" type="Portal" x="64" y="1216" width="32" height="16">
    <properties>
-    <property name="targetMap" value="maps/test_sym_verticale.tmx"/>
+    <property name="targetMap" value="maps/map_planche.tmx"/>
     <property name="targetSpawnId" value="from_cave"/>
    </properties>
   </object>
   <object id="4" type="EscapeRope" x="480" y="4" width="32" height="116">
    <properties>
     <property name="guards" value="19"/>
-    <property name="targetMap" value="maps/test_sym_verticale.tmx"/>
+    <property name="targetMap" value="maps/map_planche.tmx"/>
     <property name="targetSpawnId" value="from_cave"/>
    </properties>
   </object>

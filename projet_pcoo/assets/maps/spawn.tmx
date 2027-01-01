@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="8" nextobjectid="66">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="30" height="20" tilewidth="32" tileheight="32" infinite="0" nextlayerid="9" nextobjectid="91">
  <tileset firstgid="1" name="tiles" tilewidth="32" tileheight="32" tilecount="20" columns="10">
   <image source="tiles.png" width="320" height="64"/>
  </tileset>
@@ -1356,115 +1356,173 @@
  </layer>
  <layer id="2" name="Walls" width="30" height="20">
   <data encoding="csv">
-181,181,181,181,181,181,194,0,0,0,0,0,115,116,117,118,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-181,181,181,181,181,181,1073742018,0,0,0,0,0,119,120,121,122,0,0,0,0,0,0,0,0,743,0,0,0,743,0,
-181,181,181,181,181,181,194,0,0,0,0,0,0,0,0,0,0,0,744,0,0,0,744,0,0,0,0,0,0,0,
-181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-181,181,181,181,181,181,194,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,715,729,0,0,0,
-181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,0,0,0,0,0,660,674,0,0,0,0,0,0,0,757,0,
-181,181,181,181,181,181,194,0,0,0,0,0,603,617,0,0,0,0,0,0,0,744,0,0,0,0,0,0,0,0,
-181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,0,0,375,376,0,744,0,0,757,0,0,0,0,0,0,0,
-181,181,181,181,181,181,194,0,0,0,0,744,0,757,715,729,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,375,376,0,0,0,0,
-181,181,181,181,181,181,194,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,604,618,0,
-181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-181,181,181,181,181,181,194,0,0,0,0,0,0,0,0,0,0,0,758,375,376,0,0,0,0,0,743,0,757,0,
-181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,715,729,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-181,181,181,181,181,181,194,0,0,0,0,744,0,0,0,0,0,0,0,0,660,674,0,21,0,0,0,0,0,0,
-181,181,181,181,181,181,1073742018,0,0,0,0,0,743,0,123,124,35,36,37,38,39,40,41,22,42,43,44,45,46,47,
-181,181,181,181,181,181,194,0,0,0,0,0,0,0,125,126,50,51,52,49,50,51,52,23,50,51,52,49,50,51,
-181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,127,128,58,59,60,57,58,59,60,24,58,59,60,57,58,59,
-181,181,181,181,181,181,194,0,0,0,0,603,617,0,129,130,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,131,132,0,744,0,0,531,546,0,0,531,546,0,660,674,0
+181,181,181,181,181,181,194,0,0,0,0,0,0,0,25,26,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,27,28,0,603,617,0,0,0,0,0,0,0,0,660,674,0,
+181,181,181,181,181,181,194,0,0,0,0,0,0,0,29,30,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+181,181,181,181,181,181,1073742018,0,0,0,0,0,0,743,31,32,0,0,743,0,531,546,0,21,531,546,0,758,0,0,
+181,181,181,181,181,181,194,0,0,0,0,0,0,0,33,34,35,36,37,38,39,40,41,22,42,43,44,45,46,47,
+181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,48,49,50,51,52,49,50,51,52,23,50,51,53,54,55,51,
+181,181,181,181,181,181,194,0,0,0,0,0,0,0,56,57,58,59,60,57,58,59,60,24,58,59,61,62,63,59,
+181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,64,65,66,0,
+181,181,181,181,181,181,194,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,67,68,69,744,
+181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,70,71,72,0,
+181,181,181,181,181,181,194,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,375,376,744,73,74,75,0,
+181,181,181,181,181,181,1073742018,0,0,0,0,0,659,673,0,375,376,0,0,0,743,0,0,0,0,0,76,77,78,79,
+181,181,181,181,181,181,194,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,744,80,81,82,83,
+181,181,181,181,181,181,1073742018,0,0,0,0,757,0,0,0,0,0,0,0,603,617,0,757,0,0,0,84,85,86,87,
+181,181,181,181,181,181,194,0,0,0,0,0,0,0,744,0,0,0,0,0,0,0,0,0,0,0,88,89,90,91,
+181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,0,0,0,0,0,758,0,0,0,0,716,730,92,93,94,743,
+181,181,181,181,181,181,194,0,0,0,0,744,0,0,0,0,660,674,0,0,0,0,0,0,0,0,95,96,97,0,
+181,181,181,181,181,181,1073742018,0,0,0,0,0,0,0,0,0,0,0,0,0,0,375,376,0,0,0,98,99,100,0,
+181,181,181,181,181,181,194,0,0,0,0,0,101,102,103,104,0,0,757,716,730,0,0,0,603,617,105,106,107,0,
+181,181,181,181,181,181,1073742018,0,0,0,0,0,108,109,110,111,0,0,0,0,0,0,0,0,0,0,112,113,114,0
 </data>
  </layer>
  <layer id="3" name="Foreground" width="30" height="20">
   <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,575,589,0,377,391,0,0,378,392,0,632,646,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,405,419,433,447,406,420,434,448,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,461,475,489,503,462,476,490,504,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,517,532,547,561,518,533,548,562,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,687,701,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,207,221,235,249,632,646,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,575,589,0,263,277,291,305,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,319,333,347,361,0,0,0,0,208,222,236,250,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,687,701,0,0,0,0,0,0,0,264,278,292,306,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,320,334,348,362,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,207,221,235,249,0,0,0,0,0,576,590,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,263,277,291,305,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,319,333,347,361,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,687,701,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,632,646,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,208,222,236,250,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,207,221,235,249,0,0,0,0,264,278,292,306,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,263,277,291,305,0,0,0,0,320,334,348,362,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,631,645,319,333,347,361,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,575,589,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,377,391,0,0,378,392,0,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,575,589,0,0,0,0,0,0,405,419,433,447,406,420,434,448,0,0,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,461,475,489,503,462,476,490,504,632,646,0,
-0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,517,532,547,561,518,533,548,562,0,0,0
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,207,221,235,249,688,702,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,632,646,0,0,263,277,291,305,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,319,333,347,361,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,688,702,0,0,0,575,589,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
  </layer>
  <objectgroup id="6" name="Entities">
-  <object id="39" type="PlayerSpawn" x="380" y="320" width="15" height="24"/>
-  <object id="49" type="Portal" x="416" y="0" width="64" height="16">
+  <object id="39" type="PlayerSpawn" x="380" y="296" width="15" height="24"/>
+  <object id="44" type="NPC" x="743" y="10" width="16" height="24">
    <properties>
-    <property name="targetMap" value="maps/test.tmx"/>
-    <property name="targetSpawnId" value="from_bottom"/>
+    <property name="displayName" value="Barnaby"/>
+    <property name="npcId" value="barnaby"/>
    </properties>
   </object>
-  <object id="50" type="PlayerSpawn" x="440" y="36" width="15" height="24">
+  <object id="45" type="Item" x="524" y="82.5" width="15" height="16">
    <properties>
-    <property name="spawnId" value="from_top"/>
+    <property name="itemId" value="coconut"/>
    </properties>
   </object>
-  <object id="51" type="GuardedItem" x="744" y="580" width="16" height="16">
+  <object id="47" type="Item" x="787.5" y="353.5" width="15" height="16">
    <properties>
-    <property name="guards" value="53, 62, 65"/>
-    <property name="itemId" value="ship_sail"/>
+    <property name="itemId" value="coconut"/>
    </properties>
   </object>
-  <object id="53" type="Monster" x="690" y="600" width="15" height="24">
+  <object id="46" type="Item" x="426" y="134.5" width="16" height="16">
    <properties>
-    <property name="aggroRadius" type="float" value="84"/>
-    <property name="damage" type="int" value="20"/>
-    <property name="hp" type="int" value="60"/>
-    <property name="monsterType" value="skeleton"/>
-    <property name="requiredWeaponId" value="cutlass"/>
-    <property name="speed" type="float" value="70.0"/>
-    <property name="strategy" value="ambush"/>
+    <property name="itemId" value="coconut"/>
    </properties>
   </object>
-  <object id="62" type="Monster" x="745" y="612" width="15" height="24">
+  <object id="49" type="Portal" x="944" y="384" width="16" height="64">
    <properties>
-    <property name="aggroRadius" type="float" value="68"/>
-    <property name="damage" type="int" value="20"/>
-    <property name="hp" type="int" value="60"/>
-    <property name="monsterType" value="skeleton"/>
-    <property name="requiredWeaponId" value="cutlass"/>
-    <property name="speed" type="float" value="70.0"/>
-    <property name="strategy" value="ambush"/>
+    <property name="targetMap" value="maps/map_planche.tmx"/>
+    <property name="targetSpawnId" value="from_left"/>
    </properties>
   </object>
-  <object id="65" type="Monster" x="815" y="600" width="15" height="24">
+  <object id="50" type="PlayerSpawn" x="910" y="404" width="15" height="24">
    <properties>
-    <property name="aggroRadius" type="float" value="97"/>
-    <property name="damage" type="int" value="20"/>
-    <property name="hp" type="int" value="60"/>
-    <property name="monsterType" value="skeleton"/>
-    <property name="requiredWeaponId" value="cutlass"/>
-    <property name="speed" type="float" value="70.0"/>
-    <property name="strategy" value="ambush"/>
+    <property name="spawnId" value="from_right"/>
    </properties>
   </object>
-  <object id="63" type="Campfire" x="504" y="36" width="24" height="16"/>
+  <object id="51" type="Portal" x="416" y="624" width="64" height="16">
+   <properties>
+    <property name="targetMap" value="maps/map_voile.tmx"/>
+    <property name="targetSpawnId" value="from_top"/>
+   </properties>
+  </object>
+  <object id="52" type="PlayerSpawn" x="440" y="580" width="15" height="24">
+   <properties>
+    <property name="spawnId" value="from_bottom"/>
+   </properties>
+  </object>
+  <object id="53" type="Door" x="864" y="384" width="32" height="64">
+   <properties>
+    <property name="doorId" value="beach_gate"/>
+    <property name="locked" type="bool" value="true"/>
+    <property name="requiredItemId" value="bone_key"/>
+   </properties>
+  </object>
+  <object id="62" type="Item" x="540" y="356" width="16" height="16">
+   <properties>
+    <property name="itemId" value="coconut"/>
+   </properties>
+  </object>
+  <object id="57" type="Boat" x="156" y="352" width="64" height="32"/>
+  <object id="64" type="Monster" x="264" y="308" width="16" height="24">
+   <properties>
+    <property name="damage" type="int" value="15"/>
+    <property name="hp" type="int" value="30"/>
+    <property name="monsterType" value="giant_crab"/>
+    <property name="patrolRadius" type="float" value="290"/>
+    <property name="speed" type="float" value="50"/>
+    <property name="strategy" value="patrol_vertical"/>
+   </properties>
+  </object>
+  <object id="60" type="Monster" x="340" y="450" width="24" height="16">
+   <properties>
+    <property name="damage" type="int" value="15"/>
+    <property name="hp" type="int" value="30"/>
+    <property name="monsterType" value="giant_crab"/>
+    <property name="patrolRadius" type="float" value="80"/>
+    <property name="speed" type="float" value="50"/>
+    <property name="strategy" value="patrol"/>
+   </properties>
+  </object>
  </objectgroup>
  <objectgroup id="7" name="Collisions">
-  <object id="28" x="448" y="480" width="32" height="160"/>
+  <object id="28" x="448" y="0" width="32" height="192"/>
   <object id="30" x="0" y="0" width="224" height="640"/>
-  <object id="31" x="536.667" y="227.333" width="16" height="28.6667"/>
-  <object id="34" x="480" y="480" width="256" height="64"/>
-  <object id="36" x="768" y="480" width="192" height="64"/>
-  <object id="40" x="793.5" y="290.5" width="15" height="29.5"/>
-  <object id="41" x="792.5" y="609.5" width="16" height="29.5"/>
-  <object id="42" x="665.5" y="609.5" width="14.5" height="30"/>
-  <object id="64" x="632.5" y="387" width="15" height="29"/>
+  <object id="31" x="504.667" y="355.333" width="16" height="28.6667"/>
+  <object id="34" x="480" y="128" width="256" height="64"/>
+  <object id="36" x="768" y="128" width="192" height="64"/>
+  <object id="40" x="761.5" y="322.5" width="15" height="29.5"/>
+  <object id="41" x="792.5" y="97.5" width="16" height="29.5"/>
+  <object id="42" x="665.5" y="97.5" width="14.5" height="30"/>
+  <object id="65" x="853" y="192" width="53" height="16"/>
+  <object id="66" x="854" y="208" width="52" height="16"/>
+  <object id="67" x="864" y="224" width="49" height="16"/>
+  <object id="68" x="851" y="240" width="62" height="16"/>
+  <object id="69" x="852" y="256" width="51" height="16"/>
+  <object id="70" x="855" y="272" width="55" height="16"/>
+  <object id="71" x="855" y="288" width="55" height="16"/>
+  <object id="72" x="854" y="304" width="53" height="16"/>
+  <object id="73" x="852" y="320" width="58" height="16"/>
+  <object id="74" x="854" y="336" width="57" height="16"/>
+  <object id="75" x="848" y="352" width="61" height="16"/>
+  <object id="76" x="847" y="368" width="59" height="16"/>
+  <object id="77" x="854" y="384" width="51" height="4"/>
+  <object id="78" x="855" y="448" width="50" height="16"/>
+  <object id="79" x="849" y="464" width="58" height="16"/>
+  <object id="80" x="851" y="480" width="59" height="16"/>
+  <object id="81" x="861" y="496" width="52" height="16"/>
+  <object id="82" x="852" y="512" width="61" height="16"/>
+  <object id="83" x="851" y="528" width="52" height="16"/>
+  <object id="84" x="853" y="544" width="59" height="16"/>
+  <object id="85" x="859" y="560" width="54" height="16"/>
+  <object id="86" x="853" y="576" width="59" height="16"/>
+  <object id="87" x="853" y="592" width="58" height="16"/>
+  <object id="88" x="858" y="608" width="54" height="16"/>
+  <object id="89" x="849" y="624" width="63" height="16"/>
+  <object id="90" x="696.5" y="547" width="15" height="29"/>
+ </objectgroup>
+ <objectgroup id="8" name="Cutscene">
+  <object id="58" name="barnaby" x="751" y="34">
+   <polyline points="0,0 0,216 -511,216 -511,330 -579,330"/>
+  </object>
+  <object id="59" name="boat" x="188" y="384">
+   <polyline points="0,0 -230,0"/>
+  </object>
  </objectgroup>
 </map>

@@ -74,7 +74,7 @@ public class InteractionControllerTest {
 
     @Test
     public void automaticPortalWorksOnContactOnly() {
-        Portal portal = new Portal("p1", 20, 0, 16, 24, "cave.tmx", "start", false);
+        Portal portal = new Portal("p1", 20, 0, 16, 24, "grotte.tmx", "start", false);
         InteractionController controller = controllerFor(portal);
         controller.update(player, true); // à portée, mais pas dessus
         assertNull(controller.getUsedPortal());
@@ -86,7 +86,7 @@ public class InteractionControllerTest {
 
     @Test
     public void manualPortalWaitsForTheKey() {
-        Portal portal = new Portal("p1", 0, 0, 16, 24, "cave.tmx", "start", true);
+        Portal portal = new Portal("p1", 0, 0, 16, 24, "grotte.tmx", "start", true);
         InteractionController controller = controllerFor(portal);
         controller.update(player, false);
         assertNull(controller.getUsedPortal());
