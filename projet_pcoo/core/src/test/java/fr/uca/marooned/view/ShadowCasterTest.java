@@ -73,6 +73,14 @@ public class ShadowCasterTest {
 	}
 
 	@Test
+	public void monsterIsHiddenOnlyWhenEntirelyBehindTheWall() {
+		List<float[]> shadows = new ShadowCaster(List.of(wall)).shadowsFrom(eye);
+		assertTrue(ShadowCaster.covers(shadows, new Rectangle(130, 40, 16, 24)));
+		assertFalse(ShadowCaster.covers(shadows, new Rectangle(130, 110, 16, 24))); // il dépasse du mur
+		assertFalse(ShadowCaster.covers(shadows, new Rectangle(60, 40, 16, 24))); // devant
+	}
+
+	@Test
 	public void movingAroundTheWallRevealsWhatItHid() {
 		eye.set(150, 200);
 		assertFalse(isHidden(150, 50));

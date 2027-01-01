@@ -1,5 +1,6 @@
 package fr.uca.marooned.view;
 
+import com.badlogic.gdx.math.Intersector;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
@@ -8,11 +9,12 @@ import java.util.List;
 
 /** Calcule ce que les murs cachent à celui qui regarde.
  * Un mur a deux parties : sa face, tournée vers la caméra, qu'on voit quand on est en dessous, et son dessus, toujours
- * caché. L'ombre part donc du côté du mur le plus proche. Des murs collés forment un seul bloc. */
+ * dans l'ombre. L'ombre part donc du côté du mur le plus proche. Des murs collés forment un seul bloc. */
 public class ShadowCaster {
 	private static final float FACE_HEIGHT = 46; // hauteur de la face dans cave_walls.png
 	private static final float STRETCH = 50; // l'ombre s'étire bien au-delà de l'écran
 	private static final float OUTSIDE = 0.5f; // pour regarder juste à côté d'un mur, en pixels
+	private static final float INSIDE = 1; // les coins d'une zone sont testés un peu à l'intérieur
 
 	/** Un morceau du contour : ses deux bouts, et la direction qui sort du mur. */
 	private record Edge(Vector2 start, Vector2 end, Vector2 outward) {
@@ -49,6 +51,19 @@ public class ShadowCaster {
 			}
 		}
 		return shadows;
+	}
+
+	/** Vrai si ces ombres couvrent toute la zone : on regarde ses quatre coins et son milieu. */
+	public static boolean covers(List<float[]> shadows, Rectangle zone) {
+		float right = zone.x + zone.width - INSIDE;
+		float up = zone.y + zone.height - INSIDE;
+		return isInShadow(shadows, zone.x + INSIDE, zone.y + INSIDE) && isInShadow(shadows, right, zone.y + INSIDE)
+			&& isInShadow(shadows, zone.x + INSIDE, up) && isInShadow(shadows, right, up)
+			&& isInShadow(shadows, zone.x + zone.width / 2, zone.y + zone.height / 2);
+	}
+
+	private static boolean isInShadow(List<float[]> shadows, float x, float y) {
+		return shadows.stream().anyMatch(shadow -> Intersector.isPointInPolygon(shadow, 0, shadow.length, x, y));
 	}
 
 	/** Sépare un mur en faces et en dessus. Il n'y a une face que là où rien n'est collé sous le mur. */

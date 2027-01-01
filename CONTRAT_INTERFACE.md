@@ -32,7 +32,7 @@ Chaque carte Tiled doit respecter exactement la nomenclature de calques suivante
 
 | Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
 | :--- | :--- | :---: | :--- | :--- |
-| `dark` | `bool` | Non | `false` | `true` = carte sombre (ex. la grotte) : ce qui est derrière un mur du calque `Collisions` est caché, et Edward voit mal au loin tant qu'il n'a pas l'objet `torch`. Lue par `view`. |
+| `dark` | `bool` | Non | `false` | `true` = carte sombre (ex. la grotte) : ce qui est derrière un mur du calque `Collisions` est assombri, ses monstres et objets ne sont pas affichés, et Edward voit mal au loin tant qu'il n'a pas l'objet `torch`. Lue par `view`. |
 
 ### Règles générales sur les objets Tiled (`Entities`)
 - Les coordonnées `x`, `y`, `width` et `height` définissent la position et la boîte de collision initiale de l'entité.

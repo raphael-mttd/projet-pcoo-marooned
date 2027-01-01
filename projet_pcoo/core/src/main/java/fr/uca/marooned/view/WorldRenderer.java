@@ -7,6 +7,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.ScreenUtils;
+import fr.uca.marooned.physics.CollisionSystem;
 import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.EndingController;
 import fr.uca.marooned.controller.FleeMoveStrategy;
@@ -81,6 +82,9 @@ public class WorldRenderer implements Disposable {
 			float delta, boolean withPlayer) {
 		ScreenUtils.clear(0, 0, 0, 1);
 		waveTime += delta;
+		if (mapRenderer.isDark()) {
+			lookAround(player, delta);
+		}
 		mapRenderer.renderBackground(camera);
 		drawObjects(camera);
 		drawCharacters(camera, player, delta, true); // ceux qui sont derrière Edward
@@ -94,7 +98,7 @@ public class WorldRenderer implements Disposable {
 		// Dessiné après les personnages : ils passent sous le feuillage
 		mapRenderer.renderForeground(camera);
 		if (mapRenderer.isDark()) {
-			drawDarkness(camera, player, delta);
+			sight.render(camera.combined);
 		}
 		Monster damaged = attacks.getDamagedMonster();
 		if (damaged != null) {
@@ -107,17 +111,25 @@ public class WorldRenderer implements Disposable {
 		}
 	}
 
-	/** Cache ce qu'Edward ne voit pas. Il voit plus loin avec la torche, et toute la pièce dans une salle éclairée. */
-	private void drawDarkness(OrthographicCamera camera, Player player, float delta) {
+	/** Met à jour ce qu'Edward voit. Il voit plus loin avec la torche, et toute la pièce dans une salle éclairée. */
+	private void lookAround(Player player, float delta) {
 		Vector2 eye = new Vector2(player.getX() + player.getWidth() / 2, player.getY() + player.getHeight() / 2);
 		boolean inLitRoom = mapRenderer.getLitRooms().stream().anyMatch(room -> room.contains(eye));
 		sight.update(player.hasItem(TORCH), inLitRoom, delta);
-		sight.render(eye, camera.combined);
+		sight.lookFrom(eye);
+	}
+
+	/** Faux pour un monstre ou un objet caché par les murs d'une grotte. Une grille se voit toujours, comme les murs. */
+	private boolean isInSight(Entity entity) {
+		return !mapRenderer.isDark() || entity instanceof PuzzleGate || !sight.isHidden(CollisionSystem.boxOf(entity));
 	}
 
 	/** Portes, dalles, terre brûlée, corde, bateau et objets pas encore ramassés. */
 	private void drawObjects(OrthographicCamera camera) {
 		for (Entity entity : entities) {
+			if (!isInSight(entity)) {
+				continue;
+			}
 			if (entity instanceof Door door) {
 				entityRenderer.drawDoor(door, openings.getProgress(door, door.isOpen()), camera.combined);
 			} else if (entity instanceof Campfire campfire) {
@@ -152,8 +164,8 @@ public class WorldRenderer implements Disposable {
 	/** PNJ, feux de camp, grilles, panneaux et monstres vivants (ou tout juste vaincus), soit derrière Edward, soit devant lui. */
 	private void drawCharacters(OrthographicCamera camera, Player player, float delta, boolean behind) {
 		for (Entity entity : entities) {
-			if (entity.getY() > player.getY() != behind) {
-				continue; // sera dessiné à l'autre passage
+			if (entity.getY() > player.getY() != behind || !isInSight(entity)) {
+				continue; // sera dessiné à l'autre passage, ou caché
 			}
 			if (entity instanceof NPC npc) {
 				entityRenderer.drawNpc(npc, ending.getDirectionOf(npc), delta, boatProjection(camera));
