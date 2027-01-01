@@ -125,6 +125,8 @@ responsabilité unique (le « S » de SOLID).
 | `controller` | `Cutscene` | Déplace une entité et ses passagers le long d'un trajet. |
 | `controller` | `GameState` | Photo de la partie prise à un feu de camp (patron *Memento*). |
 | `controller` | `WorldState` | Photo de ce que le joueur a changé sur une carte. |
+| `controller` | `MaroonedEntityFactory` | La fabrique du moteur, avec les types et les stratégies propres au jeu. |
+| `controller` | `GameDataLoader` | Charge les cartes, les objets et les dialogues. |
 | `physics` | `CollisionSystem` | Empêche de traverser les murs et de sortir de la carte. Donne aussi la place et le centre d'une entité. |
 | `view` | `GameScreen` | Coordonne tous ces objets, à chaque image. |
 | `view` | `WorldRenderer` | Dessine la carte et son contenu, dans le bon ordre. |
@@ -165,5 +167,6 @@ dessin est maintenant dans `WorldRenderer` et la scène de fin dans `EndingContr
 on sait ainsi où chercher un problème, et on peut modifier la fin du jeu sans toucher à
 l'affichage.
 
-`GameScreen` garde encore le chargement des cartes et des fichiers JSON, qui pourrait
-être sorti à son tour.
+Le chargement des cartes et des fichiers JSON est dans `GameDataLoader`, et les types
+d'entités propres au jeu dans `MaroonedEntityFactory`. Comme ces deux classes n'affichent
+rien, on peut les tester avec les vraies cartes.

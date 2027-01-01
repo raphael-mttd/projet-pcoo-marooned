@@ -11,13 +11,11 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import fr.uca.marooned.controller.AmbushMoveStrategy;
-import fr.uca.marooned.controller.BossMoveStrategy;
 import fr.uca.marooned.controller.AttackController;
 import fr.uca.marooned.controller.DialogueController;
 import fr.uca.marooned.controller.EndingController;
 import fr.uca.marooned.controller.FadeController;
-import fr.uca.marooned.controller.FleeMoveStrategy;
+import fr.uca.marooned.controller.GameDataLoader;
 import fr.uca.marooned.controller.GameState;
 import fr.uca.marooned.controller.HealController;
 import fr.uca.marooned.controller.InteractionController;
@@ -27,29 +25,17 @@ import fr.uca.marooned.controller.PauseController;
 import fr.uca.marooned.controller.PlayerController;
 import fr.uca.marooned.controller.PuzzleController;
 import fr.uca.marooned.controller.RewardController;
-import fr.uca.marooned.controller.SpawnPatrolStrategy;
 import fr.uca.marooned.controller.WorldState;
-import fr.uca.marooned.engine.exception.DataParsingException;
-import fr.uca.marooned.engine.exception.MapLoadingException;
-import fr.uca.marooned.engine.factory.EntityFactory;
 import fr.uca.marooned.engine.io.ItemDefinition;
-import fr.uca.marooned.engine.io.JsonDataLoader;
-import fr.uca.marooned.engine.io.NpcDialogue;
-import fr.uca.marooned.engine.io.TiledMapParser;
 import fr.uca.marooned.engine.world.CollisionZone;
 import fr.uca.marooned.engine.world.GameWorldData;
 import fr.uca.marooned.engine.world.PlayerSpawn;
-import fr.uca.marooned.model.Boat;
 import fr.uca.marooned.model.Campfire;
-import fr.uca.marooned.model.ChaseMoveStrategy;
 import fr.uca.marooned.model.Door;
 import fr.uca.marooned.model.Entity;
-import fr.uca.marooned.model.EscapeRope;
-import fr.uca.marooned.model.GuardedItem;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.NPC;
 import fr.uca.marooned.model.Player;
-import fr.uca.marooned.model.PressurePlate;
 import fr.uca.marooned.model.PuzzleGate;
 import fr.uca.marooned.model.Sign;
 import fr.uca.marooned.model.Portal;
@@ -63,7 +49,6 @@ import fr.uca.marooned.ui.ScreenFade;
 import fr.uca.marooned.ui.ScreenManager;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -100,7 +85,8 @@ public class GameScreen extends ScreenAdapter {
 	private Hud hud;
 	private ScreenFade fade; // dessine le voile noir
 	private FadeController spawnFade; // le fondu quand Edward apparaît ou meurt
-	private Map<String, ItemDefinition> items; // le contenu de items.json
+	private final GameDataLoader loader = new GameDataLoader(); // lit les cartes, les objets et les dialogues
+	private Map<String, ItemDefinition> items; // tous les objets du jeu
 	private final Map<String, GameWorldData> visitedWorlds = new HashMap<>(); // cartes déjà chargées
 	private final ScreenShake shake = new ScreenShake(); // l'écran tremble quand la grille s'ouvre
 	private CollisionSystem collisionSystem;
@@ -123,8 +109,8 @@ public class GameScreen extends ScreenAdapter {
 		pauseMenu = new PauseMenu();
 		keyHelp = new KeyHelp();
 		bossBar = new BossBar();
-		dialogues = new DialogueController(loadDialogues(), dialogBox);
-		items = loadItems();
+		dialogues = new DialogueController(loader.loadDialogues(), dialogBox);
+		items = loader.loadItems();
 		hud = new Hud(items);
 		ending = new EndingController(dialogues);
 		monsters = new MonsterController();
@@ -147,7 +133,7 @@ public class GameScreen extends ScreenAdapter {
 	/** Charge une carte et place Edward sur le point d'arrivée demandé. */
 	private void enterMap(String path, String spawnId) {
 		// Une carte déjà visitée est réutilisée : les objets ramassés le restent
-		world = visitedWorlds.computeIfAbsent(path, this::loadWorld);
+		world = visitedWorlds.computeIfAbsent(path, loader::loadWorld);
 
 		PlayerSpawn spawn = findSpawn(path, spawnId);
 		if (player == null) {
@@ -182,7 +168,7 @@ public class GameScreen extends ScreenAdapter {
 	/** Remet une partie neuve dans l'état de la photo. Edward revient avec toute sa vie. */
 	private void restore(GameState state) {
 		state.worlds().forEach((path, saved) -> {
-			GameWorldData fresh = loadWorld(path);
+			GameWorldData fresh = loader.loadWorld(path);
 			saved.applyTo(fresh.getEntities());
 			visitedWorlds.put(path, fresh);
 		});
@@ -461,50 +447,6 @@ public class GameScreen extends ScreenAdapter {
 		camera.update();
 	}
 
-	/** La fabrique de base, avec en plus les types Tiled « Boat » et « Campfire », et les stratégies « patrol », « patrol_vertical », « chase », « ambush », « boss » et « flee ». */
-	private EntityFactory createEntityFactory() {
-		EntityFactory factory = new EntityFactory();
-		factory.registerCreator("Boat", data -> new Boat(
-			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
-		factory.registerCreator("Campfire", data -> new Campfire(
-			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
-		factory.registerCreator("PressurePlate", data -> new PressurePlate(
-			data.getId(), PressurePlate.Symbol.valueOf(data.getRequiredString("symbol").toUpperCase()), data.getRequiredInt("order"),
-			data.getX(), data.getY(), data.getWidth(), data.getHeight()));
-		factory.registerCreator("PuzzleGate", data -> new PuzzleGate(
-			data.getId(), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
-		factory.registerCreator("Sign", data -> new Sign(
-			data.getId(), data.getRequiredString("text"), data.getX(), data.getY(), data.getWidth(), data.getHeight()));
-		// « guards » : identifiants Tiled des gardiens, séparés par des virgules
-		factory.registerCreator("GuardedItem", data -> new GuardedItem(
-			data.getId(), data.getRequiredString("itemId"), List.of(data.getRequiredString("guards").trim().split("\\s*,\\s*")),
-			data.getOptionalBoolean("dropped", false),
-			data.getX(), data.getY(), data.getWidth(), data.getHeight()));
-		factory.registerCreator("EscapeRope", data -> new EscapeRope(
-			data.getId(), data.getRequiredString("targetMap"), data.getRequiredString("targetSpawnId"),
-			List.of(data.getRequiredString("guards").trim().split("\\s*,\\s*")),
-			data.getX(), data.getY(), data.getWidth(), data.getHeight()));
-		factory.registerMoveStrategy("patrol", () -> new SpawnPatrolStrategy(false));
-		factory.registerMoveStrategy("patrol_vertical", () -> new SpawnPatrolStrategy(true));
-		// Sans cible au départ : MonsterController lui donne Edward
-		factory.registerMoveStrategy("chase", () -> new ChaseMoveStrategy(0));
-		factory.registerMoveStrategy("ambush", AmbushMoveStrategy::new);
-		factory.registerMoveStrategy("boss", BossMoveStrategy::new);
-		factory.registerMoveStrategy("flee", FleeMoveStrategy::new);
-		return factory;
-	}
-
-	private GameWorldData loadWorld(String path) {
-		try {
-			return new TiledMapParser(createEntityFactory()).parse(path);
-		} catch (MapLoadingException e) {
-			throw new IllegalStateException(
-				"Impossible de charger la carte " + path,
-				e
-			);
-		}
-	}
-
 	private Player createPlayer(PlayerSpawn spawn) {
 		return new Player(
 			"edward",
@@ -530,31 +472,6 @@ public class GameScreen extends ScreenAdapter {
 			);
 		}
 		return walls;
-	}
-
-	private Map<String, NpcDialogue> loadDialogues() {
-		try {
-			JsonDataLoader loader = new JsonDataLoader();
-			Map<String, NpcDialogue> dialogues = new HashMap<>(loader.loadDialogues("data/dialogues.json"));
-			dialogues.putAll(loader.loadDialogues("data/hints.json")); // les indices de Barnaby
-			return dialogues;
-		} catch (DataParsingException e) {
-			throw new IllegalStateException(
-				"Impossible de charger les dialogues",
-				e
-			);
-		}
-	}
-
-	private Map<String, ItemDefinition> loadItems() {
-		try {
-			JsonDataLoader loader = new JsonDataLoader();
-			Map<String, ItemDefinition> items = new LinkedHashMap<>(loader.loadItems("data/items.json"));
-			items.putAll(loader.loadItems("data/grotte_items.json")); // la torche de la grotte
-			return items;
-		} catch (DataParsingException e) {
-			throw new IllegalStateException("Impossible de charger les objets", e);
-		}
 	}
 
 	/** On ne traverse ni les PNJ, ni les feux de camp, ni les portes fermées. */

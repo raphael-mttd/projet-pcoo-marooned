@@ -46,7 +46,7 @@ L'interface suit la même idée : l'inventaire, les dialogues, le menu pause, l'
 
 Les stratégies qui réagissent à Edward (embuscade, fuite, boss) implémentent `TargetedStrategy`, qui étend `MoveStrategy`. `MonsterController` leur donne la cible, la distance de réaction et les murs avec un seul appel à `setTarget()`, sans savoir de laquelle il s'agit. Avant, il testait chaque classe une par une : il fallait donc le modifier à chaque nouveau monstre de ce genre.
 
-**Factory.** `EntityFactory` crée les entités d'après leur type dans Tiled. `registerCreator("Boat", …)` ajoute un type sans modifier la fabrique : c'est le principe ouvert/fermé.
+**Factory.** `EntityFactory` crée les entités d'après leur type dans Tiled. `registerCreator("Boat", …)` ajoute un type sans modifier la fabrique : c'est le principe ouvert/fermé. `MaroonedEntityFactory` en hérite et y ajoute les types et les stratégies propres au jeu.
 
 **Memento.** Au feu de camp, `GameScreen` crée un `GameState` immuable, conservé par `ScreenManager`. À la mort d'Edward, une partie neuve est remise dans cet état.
 
@@ -69,13 +69,13 @@ Limite : un comportement vraiment nouveau demande toujours une classe Java.
 
 ## 7. Tests
 
-Le projet compte 28 classes de test et 205 tests JUnit 4. Une fausse vue, `FakeDialogView`, permet de tester les dialogues sans affichage. *[Aujourd'hui, 2 tests échouent sous Linux : à mettre à jour après la correction.]*
+Le projet compte 29 classes de test et 209 tests JUnit 4. `GameDataLoaderTest` charge les vraies cartes et vérifie que chaque portail mène quelque part. Une fausse vue, `FakeDialogView`, permet de tester les dialogues sans affichage. *[Aujourd'hui, 2 tests échouent sous Linux : à mettre à jour après la correction.]*
 
 Nous avons aussi joué une partie complète. Tester le `.jar` hors de l'IDE avait révélé un bug de chargement, corrigé ensuite.
 
 ## 8. Difficultés et améliorations
 
-- **`GameScreen` trop gros** : une partie du code est passée dans `WorldRenderer` et `EndingController`. Il reste une classe centrale à découper davantage.
+- **`GameScreen` trop gros** : le dessin est passé dans `WorldRenderer`, la scène de fin dans `EndingController`, et le chargement des fichiers dans `GameDataLoader`. Il reste une classe centrale (483 lignes), à découper davantage.
 - **`instanceof` restants** : quelques-uns subsistent, par exemple pour les portails.
 - **Améliorations possibles** : le son, d'autres régions de l'île et une sauvegarde sur disque (elle est aujourd'hui en mémoire).
 
