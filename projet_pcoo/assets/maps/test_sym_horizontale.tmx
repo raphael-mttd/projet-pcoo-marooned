@@ -96,7 +96,7 @@
   </object>
   <object id="53" type="Monster" x="345" y="330" width="15" height="24">
    <properties>
-    <property name="aggroRadius" type="float" value="80"/>
+    <property name="aggroRadius" type="float" value="100"/>
     <property name="damage" type="int" value="20"/>
     <property name="hp" type="int" value="60"/>
     <property name="monsterType" value="skeleton"/>

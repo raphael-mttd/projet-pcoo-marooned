@@ -113,6 +113,17 @@ Objet caché tant que ses gardiens sont en vie (ex. une pièce du bateau). Il ap
 | `itemId` | `string` | **Oui** | — | Identifiant de l'objet, comme pour `Item`. |
 | `guards` | `string` | **Oui** | — | ID Tiled des monstres qui le gardent, sur la même carte, séparés par des virgules (ex. `"53"` ou `"53, 54"`). |
 
+### 2.10 `PressurePlate`
+Dalle d'une énigme. Le joueur marche sur toutes les dalles de la carte dans le bon ordre pour ouvrir la `PuzzleGate`. Une erreur remet l'énigme à zéro. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+
+| Propriété Tiled | Type Tiled | Obligatoire | Défaut | Description |
+| :--- | :--- | :---: | :--- | :--- |
+| `symbol` | `string` | **Oui** | — | Dessin de la dalle : `"sun"`, `"moon"`, `"star"` ou `"wave"`. |
+| `order` | `int` | **Oui** | — | Place de la dalle dans la solution : 1, 2, 3... sans trou ni doublon. |
+
+### 2.11 `PuzzleGate`
+Grille qui bloque le passage jusqu'à ce que l'énigme de la carte soit résolue. Une seule énigme par carte : une grille, et au moins une `PressurePlate`. Aucune propriété personnalisée : seules sa position et sa taille comptent. Ce type est ajouté à la `Factory` depuis `GameScreen`, comme `Boat`.
+
 ---
 
 ## 3. Signatures minimales du package `fr.uca.marooned.model`

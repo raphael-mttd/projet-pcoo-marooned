@@ -76,7 +76,7 @@ Tout est sur la branche `feat/nico-integration`. Pour l'essayer, suivez `POUR_TE
 | Un crabe qui va de gauche à droite | `Monster` | `strategy` = `patrol`, taille 24x16 |
 | Un crabe qui va de haut en bas | `Monster` | `strategy` = `patrol_vertical`, taille 16x24 |
 | Un squelette qui poursuit | `Monster` | `strategy` = `chase`, `aggroRadius` = distance de détection, `requiredWeaponId` = `cutlass` |
-| Un squelette caché, qui sort du sol | `Monster` | `strategy` = `ambush`, `aggroRadius` = distance à laquelle il sort (80 par exemple), `requiredWeaponId` = `cutlass` |
+| Un squelette caché, qui sort du sol | `Monster` | `strategy` = `ambush`, `aggroRadius` = distance à laquelle il sort (100 par exemple), `requiredWeaponId` = `cutlass` |
 | Un objet caché tant que ses gardiens sont en vie | `GuardedItem` | `itemId` = l'objet, `guards` = les ID Tiled des monstres, séparés par des virgules (`53` ou `53, 54`) |
 | Une dalle d'énigme | `PressurePlate` | `symbol` = `sun`, `moon`, `star` ou `wave`, `order` = sa place dans la solution (1, 2, 3...), taille 32x32 |
 | La grille ouverte par les dalles | `PuzzleGate` | rien, une seule énigme par carte |
