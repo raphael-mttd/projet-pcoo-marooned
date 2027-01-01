@@ -1,5 +1,6 @@
 package fr.uca.marooned.view;
 
+import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 
@@ -11,6 +12,7 @@ public class Gust {
 	static final float SPEED = 320; // en pixels par seconde
 	private static final float STEP = 2; // distance entre deux points de la ligne, en pixels
 	private static final float TRAIL = 180; // longueur de la traînée visible
+	private static final float FADE = 130; // distance sur laquelle la rafale apparaît, puis disparaît
 	private static final float WAVE_LENGTH = 220; // longueur d'une ondulation
 	private static final float WAVE_ANGLE = 16; // pente des ondulations, en degrés
 	private static final float LOOP_RADIUS = 13;
@@ -44,10 +46,18 @@ public class Gust {
 		return path;
 	}
 
-	/** Force de la traînée à ce point de la ligne : 0 (invisible) aux deux bouts, 1 au milieu. */
+	/** Force de la traînée à ce point, de 0 (invisible) à 1. Elle baisse en douceur aux deux bouts de la traînée, et aux
+	 * deux bouts de la ligne : la rafale apparaît et disparaît petit à petit. */
 	public float getStrength(int index) {
 		float behind = time * SPEED - index * STEP; // distance entre la tête de la traînée et ce point
-		return behind < 0 || behind > TRAIL ? 0 : MathUtils.sinDeg(180 * behind / TRAIL);
+		float toTrailEnd = Math.min(behind, TRAIL - behind);
+		float toPathEnd = Math.min(index, path.size() - 1 - index) * STEP;
+		return fade(toTrailEnd / (TRAIL / 2)) * fade(toPathEnd / FADE);
+	}
+
+	/** Passe de 0 à 1 en douceur, sans à-coup au début ni à la fin. */
+	private static float fade(float progress) {
+		return Interpolation.smooth.apply(MathUtils.clamp(progress, 0, 1));
 	}
 
 	/** Un tour complet vers le haut, en partant dans cette direction. */

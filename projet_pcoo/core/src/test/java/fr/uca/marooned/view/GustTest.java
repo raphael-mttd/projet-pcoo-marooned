@@ -20,6 +20,23 @@ public class GustTest {
 	}
 
 	@Test
+	public void appearsAndDisappearsSmoothly() {
+		float[] before = new float[gust.getPath().size()];
+		while (!gust.isOver()) {
+			gust.update(1 / 60f);
+			for (int i = 0; i < before.length; i++) {
+				assertEquals(before[i], gust.getStrength(i), 0.1f); // jamais de saut d'une image à l'autre
+				before[i] = gust.getStrength(i);
+				if (i > 0) {
+					assertEquals(before[i - 1], before[i], 0.05f); // ni d'un point à son voisin
+				}
+			}
+			assertEquals(0, before[0], EPSILON);
+			assertEquals(0, before[before.length - 1], EPSILON);
+		}
+	}
+
+	@Test
 	public void disappearsAtTheEnd() {
 		gust.update(1);
 		assertFalse(gust.isOver());

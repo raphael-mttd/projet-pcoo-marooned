@@ -19,7 +19,6 @@ public class WindRenderer implements Disposable {
 	private static final float MAX_LENGTH = 560;
 	private static final float LOOP_CHANCE = 0.35f; // part des rafales qui font une boucle
 	private static final float OPACITY = 0.65f; // de 0 (invisible) à 1
-	private static final float THICK_PART = 0.6f; // au-delà de cette force, la traînée est plus épaisse
 
 	private final ShapeRenderer shapes = new ShapeRenderer();
 	private final List<Gust> gusts = new ArrayList<>();
@@ -63,8 +62,12 @@ public class WindRenderer implements Disposable {
 			float strength = gust.getStrength(i);
 			if (strength > 0) {
 				Vector2 point = gust.getPath().get(i);
+				float x = MathUtils.floor(point.x);
+				float y = MathUtils.floor(point.y);
 				shapes.setColor(1, 1, 1, OPACITY * strength);
-				shapes.rect(MathUtils.floor(point.x), MathUtils.floor(point.y), 2, strength > THICK_PART ? 2 : 1);
+				shapes.rect(x, y, 2, 1);
+				shapes.setColor(1, 1, 1, OPACITY * strength * strength); // la traînée s'épaissit petit à petit
+				shapes.rect(x, y + 1, 2, 1);
 			}
 		}
 	}
