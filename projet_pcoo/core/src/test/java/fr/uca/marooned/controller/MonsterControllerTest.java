@@ -3,6 +3,7 @@ package fr.uca.marooned.controller;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 import fr.uca.marooned.model.ChaseMoveStrategy;
+import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.Player;
 import fr.uca.marooned.physics.CollisionSystem;
@@ -42,6 +43,37 @@ public class MonsterControllerTest {
         float[] range = patrolRange();
         assertEquals(180, range[0], 0.01f);
         assertEquals(220, range[1], 0.01f);
+    }
+
+    @Test
+    public void anyTargetedStrategyReceivesEdwardDistanceAndWalls() {
+        RecordingStrategy strategy = new RecordingStrategy(); // une stratégie que le contrôleur ne connaît pas
+        Monster monster = new Monster("m2", "ghost", 300, 300, 16, 16, 10, 0, 0, strategy);
+        monster.setAggroRadius(120);
+        CollisionSystem collisions = new CollisionSystem(List.of(), 1000, 1000);
+        monsters.enterMap(List.of(monster), collisions, player);
+        assertSame(player, strategy.target);
+        assertEquals(120, strategy.distance, 0);
+        assertSame(collisions, strategy.collisions);
+    }
+
+    /** Retient seulement ce qu'on lui donne. */
+    private static class RecordingStrategy implements TargetedStrategy {
+        private Entity target;
+        private float distance;
+        private CollisionSystem collisions;
+
+        @Override
+        public void setTarget(Entity target, float distance, CollisionSystem collisions) {
+            this.target = target;
+            this.distance = distance;
+            this.collisions = collisions;
+        }
+
+        @Override
+        public void updatePosition(Entity entity, float delta) {
+            // ne bouge pas
+        }
     }
 
     @Test

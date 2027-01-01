@@ -17,7 +17,7 @@ public class AmbushMoveStrategyTest {
 
     @Before
     public void setUp() {
-        ambush.setTarget(player, 80);
+        ambush.setTarget(player, 80, null);
     }
 
     @Test
@@ -70,7 +70,7 @@ public class AmbushMoveStrategyTest {
     public void staysOutWhenEdwardComesBackToTheMap() {
         player.setPosition(270, 200);
         run(60);
-        ambush.setTarget(player, 80); // rappelée à chaque entrée sur la carte
+        ambush.setTarget(player, 80, null); // rappelée à chaque entrée sur la carte
         assertFalse(AmbushMoveStrategy.isUnderground(skeleton));
     }
 

@@ -109,6 +109,7 @@ responsabilité unique (le « S » de SOLID).
 | `controller` | `AttackController` | Gère les coups d'Edward : choisit le monstre visé et limite la cadence. |
 | `controller` | `HealController` | Fait manger une noix de coco pour se soigner (touche `F`). |
 | `controller` | `MonsterController` | Fait bouger et reculer les monstres, et blesse Edward à leur contact. |
+| `controller` | `TargetedStrategy` | Interface : une stratégie qui réagit à une cible (embuscade, boss, fuite). |
 | `controller` | `SpawnPatrolStrategy` | Patrouille autour du point de départ (crabes). |
 | `controller` | `FleeMoveStrategy` | S'enfuit quand Edward approche (crabe voleur). |
 | `controller` | `AmbushMoveStrategy` | Attend sous terre, puis poursuit Edward (squelettes). |

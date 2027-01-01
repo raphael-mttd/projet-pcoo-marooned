@@ -5,9 +5,10 @@ import fr.uca.marooned.model.ChaseMoveStrategy;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.MoveStrategy;
+import fr.uca.marooned.physics.CollisionSystem;
 
 /** Mini-boss : il marche vers sa cible, se prépare, charge tout droit jusqu'à un mur, puis récupère. */
-public class BossMoveStrategy implements MoveStrategy {
+public class BossMoveStrategy implements TargetedStrategy {
     private static final float CHARGE_SPEED = 320; // en pixels par seconde
     private static final float SLEEP_FACTOR = 2.5f; // il se rendort si la cible est à 2,5 fois la distance de réveil
 
@@ -33,7 +34,8 @@ public class BossMoveStrategy implements MoveStrategy {
     private float step; // longueur de ce pas, 0 s'il n'a pas encore bougé
 
     /** Donne la cible et la distance de réveil. Le combat reprend du début. */
-    public void setTarget(Entity target, float wakeDistance) {
+    @Override
+    public void setTarget(Entity target, float wakeDistance, CollisionSystem collisions) {
         this.target = target;
         this.wakeDistance = wakeDistance;
         this.walk = new ChaseMoveStrategy(target, Float.MAX_VALUE);

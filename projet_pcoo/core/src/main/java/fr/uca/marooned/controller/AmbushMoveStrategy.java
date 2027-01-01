@@ -6,13 +6,14 @@ import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Monster;
 import fr.uca.marooned.model.Movable;
 import fr.uca.marooned.model.MoveStrategy;
+import fr.uca.marooned.physics.CollisionSystem;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** Embuscade : le monstre attend sous terre, sort du sol quand sa cible s'approche, puis la poursuit.
  * Quand il la perd de vue, il revient sur ses pas jusqu'à son point de départ. */
-public class AmbushMoveStrategy implements MoveStrategy {
+public class AmbushMoveStrategy implements TargetedStrategy {
     private static final float RISE = 0.8f; // durée de la sortie du sol, en secondes
     private static final float CHASE_FACTOR = 2.5f; // une fois sorti, il voit plus loin qu'à l'affût
 
@@ -26,7 +27,8 @@ public class AmbushMoveStrategy implements MoveStrategy {
     private float time; // temps écoulé depuis le début de la sortie
 
     /** Donne la cible et la distance de sortie. Un monstre déjà sorti le reste. */
-    public void setTarget(Entity target, float triggerDistance) {
+    @Override
+    public void setTarget(Entity target, float triggerDistance, CollisionSystem collisions) {
         this.target = target;
         this.triggerDistance = triggerDistance;
         this.chase = new ChaseMoveStrategy(target, triggerDistance * CHASE_FACTOR);

@@ -19,7 +19,7 @@ public class BossMoveStrategyTest {
 
     @Before
     public void setUp() {
-        strategy.setTarget(player, 150);
+        strategy.setTarget(player, 150, null);
     }
 
     @Test

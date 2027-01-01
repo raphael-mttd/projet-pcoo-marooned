@@ -40,6 +40,8 @@ Les formats et les signatures communes sont fixés dans `CONTRAT_INTERFACE.md`, 
 
 **Strategy.** Chaque monstre possède une `MoveStrategy` : patrouille, poursuite, embuscade (`AmbushMoveStrategy`), fuite (`FleeMoveStrategy`) ou boss (`BossMoveStrategy`). Un nouveau comportement est une nouvelle classe, sans long `switch`.
 
+Les stratégies qui réagissent à Edward (embuscade, fuite, boss) implémentent `TargetedStrategy`, qui étend `MoveStrategy`. `MonsterController` leur donne la cible, la distance de réaction et les murs avec un seul appel à `setTarget()`, sans savoir de laquelle il s'agit. Avant, il testait chaque classe une par une : il fallait donc le modifier à chaque nouveau monstre de ce genre.
+
 **Factory.** `EntityFactory` crée les entités d'après leur type dans Tiled. `registerCreator("Boat", …)` ajoute un type sans modifier la fabrique : c'est le principe ouvert/fermé.
 
 **Memento.** Au feu de camp, `GameScreen` crée un `GameState` immuable, conservé par `ScreenManager`. À la mort d'Edward, une partie neuve est remise dans cet état.
@@ -63,7 +65,7 @@ Limite : un comportement vraiment nouveau demande toujours une classe Java.
 
 ## 7. Tests
 
-Le projet compte 28 classes de test et 201 tests JUnit 4. Une fausse vue, `FakeDialogView`, permet de tester les dialogues sans affichage. *[Aujourd'hui, 2 tests échouent sous Linux : à mettre à jour après la correction.]*
+Le projet compte 28 classes de test et 204 tests JUnit 4. Une fausse vue, `FakeDialogView`, permet de tester les dialogues sans affichage. *[Aujourd'hui, 2 tests échouent sous Linux : à mettre à jour après la correction.]*
 
 Nous avons aussi joué une partie complète. Tester le `.jar` hors de l'IDE avait révélé un bug de chargement, corrigé ensuite.
 

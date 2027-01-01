@@ -25,7 +25,7 @@ public class MonsterController {
     private final Vector2 pushDirection = new Vector2(); // de longueur 1
     private float pushTime; // temps de recul restant
 
-    /** À appeler à chaque changement de carte. Les monstres qui poursuivent prennent Edward pour cible. */
+    /** À appeler à chaque changement de carte. Les monstres qui réagissent à une cible reçoivent Edward. */
     public void enterMap(List<Entity> entities, CollisionSystem collisions, Player player) {
         this.entities = entities;
         this.collisions = collisions;
@@ -35,12 +35,8 @@ public class MonsterController {
                 // La fabrique ne connaît ni Edward ni la distance de repérage réglée dans Tiled
                 if (monster.getMoveStrategy() instanceof ChaseMoveStrategy) {
                     monster.setMoveStrategy(new ChaseMoveStrategy(player, monster.getAggroRadius()));
-                } else if (monster.getMoveStrategy() instanceof AmbushMoveStrategy ambush) {
-                    ambush.setTarget(player, monster.getAggroRadius());
-                } else if (monster.getMoveStrategy() instanceof BossMoveStrategy boss) {
-                    boss.setTarget(player, monster.getAggroRadius());
-                } else if (monster.getMoveStrategy() instanceof FleeMoveStrategy flee) {
-                    flee.setTarget(player, monster.getAggroRadius(), collisions);
+                } else if (monster.getMoveStrategy() instanceof TargetedStrategy strategy) {
+                    strategy.setTarget(player, monster.getAggroRadius(), collisions);
                 }
             }
         }

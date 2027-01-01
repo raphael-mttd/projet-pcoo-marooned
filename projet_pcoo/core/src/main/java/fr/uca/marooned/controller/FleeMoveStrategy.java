@@ -9,7 +9,7 @@ import fr.uca.marooned.model.MoveStrategy;
 import fr.uca.marooned.physics.CollisionSystem;
 
 /** Voleur : il se promène, s'enfuit quand sa cible approche, puis s'arrête, essoufflé. Un coup le fait repartir. */
-public class FleeMoveStrategy implements MoveStrategy {
+public class FleeMoveStrategy implements TargetedStrategy {
     private static final float RUN_DURATION = 1.6f; // durée d'une course, en secondes
     private static final float REST_DURATION = 1.5f; // durée de l'essoufflement
     private static final float RUN_SPEED = 200; // en pixels par seconde (Edward marche à 150)
@@ -41,6 +41,7 @@ public class FleeMoveStrategy implements MoveStrategy {
     private int lastHp = -1; // sa vie à l'image d'avant, -1 au début
 
     /** Donne celui qu'il fuit, la distance à laquelle il prend peur, et les murs. */
+    @Override
     public void setTarget(Entity target, float fearDistance, CollisionSystem collisions) {
         this.target = target;
         this.fearDistance = fearDistance;
