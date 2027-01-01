@@ -5,13 +5,9 @@ import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.utils.Disposable;
 import fr.uca.marooned.engine.io.ItemDefinition;
 import fr.uca.marooned.model.Player;
 
@@ -22,29 +18,24 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /** Informations affichées en permanence : la vie, les objets et les pièces du bateau. */
-public class Hud implements Disposable {
+public class Hud extends ScreenOverlay {
     private static final float SLOT = 40; // taille d'une case
     private static final float GAP = 6; // espace entre deux cases
     private static final float ICON = 30; // taille de l'objet dans la case
     private static final float LEFT = 10;
     private static final float BAR_WIDTH = 150; // barre de vie
     private static final float BAR_HEIGHT = 18;
-    private static final float BAR_LEFT = (640 - BAR_WIDTH) / 2; // centrée
-    private static final float BAR_BOTTOM = 480 - 10 - BAR_HEIGHT; // en haut de l'écran (y part du bas)
-    private static final float BOTTOM = 480 - 10 - SLOT; // bas des cases, en haut de l'écran
+    private static final float BAR_LEFT = (SCREEN_WIDTH - BAR_WIDTH) / 2; // centrée
+    private static final float BAR_BOTTOM = SCREEN_HEIGHT - 10 - BAR_HEIGHT; // en haut de l'écran (y part du bas)
+    private static final float BOTTOM = SCREEN_HEIGHT - 10 - SLOT; // bas des cases, en haut de l'écran
     private static final String SHIP_PART = "ship_part"; // catégorie des pièces dans items.json
     private static final Color MISSING = new Color(0.4f, 0.4f, 0.45f, 0.8f); // assombrit une pièce manquante
     private static final float FOUND_DURATION = 1; // durée de l'effet quand on trouve une pièce, en secondes
     private static final float RING_SIZE = 16; // de combien l'éclat doré s'agrandit, en pixels
 
-    private final SpriteBatch batch = new SpriteBatch(); // dessine les images et le texte
-    private final ShapeRenderer shapes = new ShapeRenderer(); // dessine les cadres
-    private final BitmapFont font = new BitmapFont(); // police intégrée de LibGDX
     private final Map<String, Float> foundSince = new HashMap<>(); // temps écoulé depuis la découverte de chaque pièce
     private final Map<String, TextureRegion> icons = new HashMap<>(); // images déjà chargées
     private final List<String> shipParts = new ArrayList<>(); // identifiants des pièces à trouver
-    // Repère fixe de 640 x 480 : le HUD ne bouge pas avec la caméra
-    private final Matrix4 screen = new Matrix4().setToOrtho2D(0, 0, 640, 480);
 
     /** Retient les pièces du bateau, d'après leur catégorie dans items.json. */
     public Hud(Map<String, ItemDefinition> items) {
@@ -78,7 +69,6 @@ public class Hud implements Disposable {
         inventory.keySet().removeAll(shipParts);
         drawSlots(LEFT, inventory.size());
 
-        batch.setProjectionMatrix(screen);
         batch.begin();
         float x = LEFT;
         for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
@@ -92,7 +82,7 @@ public class Hud implements Disposable {
 
     /** Une case par pièce à trouver, toujours visible : en sombre tant qu'elle manque. */
     private void drawShipParts(Player player, float delta) {
-        float x = 640 - LEFT + GAP - shipParts.size() * (SLOT + GAP); // aligné à droite
+        float x = SCREEN_WIDTH - LEFT + GAP - shipParts.size() * (SLOT + GAP); // aligné à droite
         drawSlots(x, shipParts.size());
         for (int i = 0; i < shipParts.size(); i++) {
             String part = shipParts.get(i);
@@ -102,7 +92,6 @@ public class Hud implements Disposable {
             }
         }
 
-        batch.setProjectionMatrix(screen);
         batch.begin();
         for (String part : shipParts) {
             if (player.hasItem(part)) {
@@ -126,7 +115,6 @@ public class Hud implements Disposable {
         if (progress >= 1) {
             return;
         }
-        shapes.setProjectionMatrix(screen);
         shapes.begin(ShapeRenderer.ShapeType.Line);
         shapes.setColor(Color.GOLD);
         shapes.rect(x, BOTTOM, SLOT, SLOT);
@@ -155,7 +143,6 @@ public class Hud implements Disposable {
 	private void drawHealthBar(Player player) {
 	    float ratio = (float) player.getHp() / player.getMaxHp(); // entre 0 et 1
 	
-	    shapes.setProjectionMatrix(screen);
 	    shapes.begin(ShapeRenderer.ShapeType.Filled);
 	    shapes.setColor(0.2f, 0.2f, 0.22f, 1);
 	    shapes.rect(BAR_LEFT, BAR_BOTTOM, BAR_WIDTH, BAR_HEIGHT);
@@ -168,7 +155,6 @@ public class Hud implements Disposable {
 	    shapes.rect(BAR_LEFT, BAR_BOTTOM, BAR_WIDTH, BAR_HEIGHT);
 	    shapes.end();
 	
-	    batch.setProjectionMatrix(screen);
 	    batch.begin();
 	    font.draw(batch, player.getHp() + " / " + player.getMaxHp(),
 	            BAR_LEFT, BAR_BOTTOM + 14, BAR_WIDTH, Align.center, false);
@@ -186,7 +172,6 @@ public class Hud implements Disposable {
 
     /** Dessine le fond et le contour des cases, à partir de cette position. */
     private void drawSlots(float left, int count) {
-        shapes.setProjectionMatrix(screen);
         shapes.begin(ShapeRenderer.ShapeType.Filled);
         shapes.setColor(0.2f, 0.2f, 0.22f, 1); // gris foncé
         for (int i = 0; i < count; i++) {
@@ -234,9 +219,7 @@ public class Hud implements Disposable {
     /** Libère la mémoire graphique, appelée par GameScreen. */
     @Override
     public void dispose() {
-        batch.dispose();
-        shapes.dispose();
-        font.dispose();
+        super.dispose();
         for (TextureRegion icon : icons.values()) {
             if (icon != null) {
                 icon.getTexture().dispose();

@@ -125,7 +125,7 @@ responsabilité unique (le « S » de SOLID).
 | `controller` | `Cutscene` | Déplace une entité et ses passagers le long d'un trajet. |
 | `controller` | `GameState` | Photo de la partie prise à un feu de camp (patron *Memento*). |
 | `controller` | `WorldState` | Photo de ce que le joueur a changé sur une carte. |
-| `physics` | `CollisionSystem` | Empêche de traverser les murs et de sortir de la carte. |
+| `physics` | `CollisionSystem` | Empêche de traverser les murs et de sortir de la carte. Donne aussi la place et le centre d'une entité. |
 | `view` | `GameScreen` | Coordonne tous ces objets, à chaque image. |
 | `view` | `WorldRenderer` | Dessine la carte et son contenu, dans le bon ordre. |
 | `view` | `MapRenderer` | Dessine les calques de tuiles et lit les trajets Tiled. |
@@ -141,6 +141,7 @@ responsabilité unique (le « S » de SOLID).
 | `view` | `ScreenShake` | Fait trembler l'écran. |
 | `ui` | `ScreenManager` | Passe d'un écran à l'autre et garde la dernière sauvegarde. |
 | `ui` | `MessageScreen` | Écran simple : un titre, un texte et une action par touche. |
+| `ui` | `ScreenOverlay` | Classe mère de ce qui se dessine par-dessus le jeu : repère fixe et outils de dessin. |
 | `ui` | `Hud` | Affiche la vie, les objets et les pièces du bateau. |
 | `ui` | `BossBar` | Affiche le nom et la vie du boss. |
 | `ui` | `DialogBox` | Affiche les dialogues et l'aide « E : ... ». |

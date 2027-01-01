@@ -1,17 +1,10 @@
 package fr.uca.marooned.ui;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.utils.Disposable;
 
 /** Aide aux touches : une ligne discrète en bas à droite, et un panneau qu'on affiche ou cache. */
-public class KeyHelp implements Disposable {
+public class KeyHelp extends ScreenOverlay {
     /** Chaque touche et ce qu'elle fait. Le menu pause affiche la même liste. */
     static final String[][] KEYS = {
             {"ZQSD ou flèches", "se déplacer"},
@@ -30,11 +23,6 @@ public class KeyHelp implements Disposable {
     private static final float PADDING = 10;
     private static final float KEY_WIDTH = 115; // largeur de la colonne des touches
 
-    private final SpriteBatch batch = new SpriteBatch();
-    private final ShapeRenderer shapes = new ShapeRenderer();
-    private final BitmapFont font = new BitmapFont();
-    // Repère fixe de 640 x 480, comme le HUD
-    private final Matrix4 screen = new Matrix4().setToOrtho2D(0, 0, 640, 480);
     private boolean open; // le panneau est affiché
 
     /** Affiche le panneau, ou le cache. */
@@ -46,7 +34,6 @@ public class KeyHelp implements Disposable {
         if (open) {
             drawPanel();
         }
-        batch.setProjectionMatrix(screen);
         batch.begin();
         font.setColor(1, 1, 1, 0.6f); // discret
         font.draw(batch, open ? "G : cacher l'aide" : "G : aide aux touches", 0, 24, RIGHT, Align.right, false);
@@ -56,16 +43,8 @@ public class KeyHelp implements Disposable {
     private void drawPanel() {
         float height = KEYS.length * LINE + 2 * PADDING - 4;
         float left = RIGHT - WIDTH;
-        Gdx.gl.glEnable(GL20.GL_BLEND); // sans ça, la transparence est ignorée
-        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
-        shapes.setProjectionMatrix(screen);
-        shapes.begin(ShapeRenderer.ShapeType.Filled);
-        shapes.setColor(0, 0, 0, 0.65f);
-        shapes.rect(left, BOTTOM, WIDTH, height);
-        shapes.end();
-        Gdx.gl.glDisable(GL20.GL_BLEND);
+        drawShade(left, BOTTOM, WIDTH, height, 0.65f);
 
-        batch.setProjectionMatrix(screen);
         batch.begin();
         float y = BOTTOM + height - PADDING;
         for (String[] key : KEYS) {
@@ -76,12 +55,5 @@ public class KeyHelp implements Disposable {
             y -= LINE;
         }
         batch.end();
-    }
-
-    @Override
-    public void dispose() {
-        batch.dispose();
-        shapes.dispose();
-        font.dispose();
     }
 }

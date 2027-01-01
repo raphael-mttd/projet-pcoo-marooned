@@ -32,9 +32,13 @@ Les contrôleurs n'importent aucune classe de `view` ni de `ui`. Par exemple, `D
 
 Les formats et les signatures communes sont fixés dans `CONTRAT_INTERFACE.md`, ce qui nous a permis de travailler en parallèle.
 
+**Utilisation d'un LLM (ma partie).** J'ai utilisé un LLM, qui a écrit une grande partie du code et des tests, et m'a aidé à rédiger ce rapport. J'ai dirigé le travail : les idées de jeu, l'ordre des étapes, les essais en jeu et les corrections à faire. Pour l'architecture, j'ai fixé les exigences (respect du MVC et du contrat, patrons de conception, code factorisé), puis choisi parmi les solutions proposées. Par exemple, j'ai refusé une première version de la sauvegarde au feu de camp, mal conçue, ce qui a mené au patron Memento. *[à relire et compléter]*
+
 ## 4. Concepts objet et patrons de conception
 
 **Héritage et interfaces.** Les éléments du jeu héritent de la classe abstraite `Entity`. Les interfaces `Movable`, `Damageable`, `Interactable` et `Guarded` décrivent ce qu'ils savent faire.
+
+L'interface suit la même idée : l'inventaire, les dialogues, le menu pause, l'aide, la barre du boss et le fondu héritent de `ScreenOverlay`. Cette classe abstraite prépare le repère fixe de l'écran et les outils de dessin, puis les libère. Avant, chaque classe recopiait ce code.
 
 **Polymorphisme.** PNJ, portes, objets, panneaux et bateau sont des `Interactable`. `InteractionController` appelle `interact()` sans connaître la classe exacte, et ce contrôleur unique a remplacé du code dupliqué.
 
@@ -57,7 +61,7 @@ Limite : un comportement vraiment nouveau demande toujours une classe Java.
 
 ## 6. Points techniques
 
-**Collisions.** Edward est un rectangle repoussé hors des murs. Il s'accrochait à la jonction de deux murs : on traite maintenant d'abord le mur le plus recouvert.
+**Collisions.** Edward est un rectangle repoussé hors des murs. Il s'accrochait à la jonction de deux murs : on traite maintenant d'abord le mur le plus recouvert. `CollisionSystem` donne aussi le rectangle (`boxOf()`) et le centre (`centerOf()`) d'une entité : ces calculs étaient recopiés dans plusieurs classes.
 
 **Lumière dans la grotte.** `ShadowCaster` calcule les zones cachées par les murs. L'ombre est calculée depuis 16 points proches, ce qui donne un bord flou.
 
@@ -65,7 +69,7 @@ Limite : un comportement vraiment nouveau demande toujours une classe Java.
 
 ## 7. Tests
 
-Le projet compte 28 classes de test et 204 tests JUnit 4. Une fausse vue, `FakeDialogView`, permet de tester les dialogues sans affichage. *[Aujourd'hui, 2 tests échouent sous Linux : à mettre à jour après la correction.]*
+Le projet compte 28 classes de test et 205 tests JUnit 4. Une fausse vue, `FakeDialogView`, permet de tester les dialogues sans affichage. *[Aujourd'hui, 2 tests échouent sous Linux : à mettre à jour après la correction.]*
 
 Nous avons aussi joué une partie complète. Tester le `.jar` hors de l'IDE avait révélé un bug de chargement, corrigé ensuite.
 
