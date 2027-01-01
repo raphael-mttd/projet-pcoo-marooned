@@ -448,7 +448,7 @@ public class GameScreen extends ScreenAdapter {
     }
 
     private Player createPlayer(PlayerSpawn spawn) {
-        return new Player(
+        Player edward = new Player(
             "edward",
             spawn.getX(),
             spawn.getY(),
@@ -457,6 +457,8 @@ public class GameScreen extends ScreenAdapter {
             spawn.getMaxHp(),
             spawn.getSpeed()
         );
+        loader.applyItemEffects(items, edward);
+        return edward;
     }
 
     private List<Rectangle> toRectangles(List<CollisionZone> zones) {

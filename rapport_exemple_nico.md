@@ -32,6 +32,10 @@ Les contrôleurs n'importent aucune classe de `view` ni de `ui`. Par exemple, `D
 
 Les formats et les signatures communes sont fixés dans `CONTRAT_INTERFACE.md`, ce qui nous a permis de travailler en parallèle.
 
+**Modifications faites en l'absence de Bastien et Raphaël.** Ils avaient prévu quelques changements dans leur partie, mais n'étaient pas disponibles. Je les ai donc faits à leur place, en les prévenant :
+- pour Bastien : `Player` utilise les effets des objets écrits dans `items.json` ;
+- pour Raphaël : les répliques de Barnaby sur l'échange, et deux tests qui échouaient sous Linux.
+
 **Utilisation d'un LLM (ma partie).** J'ai utilisé un LLM, qui a écrit une grande partie du code et des tests, et m'a aidé à rédiger ce rapport. J'ai dirigé le travail : les idées de jeu, l'ordre des étapes, les essais en jeu et les corrections à faire. Pour l'architecture, j'ai fixé les exigences (respect du MVC et du contrat, patrons de conception, code factorisé), puis choisi parmi les solutions proposées. Par exemple, j'ai refusé une première version de la sauvegarde au feu de camp, mal conçue, ce qui a mené au patron Memento. *[à relire et compléter]*
 
 ## 4. Concepts objet et patrons de conception
@@ -54,7 +58,7 @@ Les stratégies qui réagissent à Edward (embuscade, fuite, boss) implémentent
 
 - **Cartes** : un `Portal` placé dans Tiled suffit à relier une nouvelle carte.
 - **Monstres** : vie, dégâts, stratégie et arme nécessaire se règlent dans Tiled.
-- **Objets et dialogues** : ils sont décrits dans des fichiers JSON.
+- **Objets et dialogues** : ils sont décrits dans des fichiers JSON. Le soin de la noix de coco, le bonus et la portée du coutelas s'y règlent aussi.
 - **Interface** : l'image d'un objet est trouvée grâce à son identifiant.
 
 Limite : un comportement vraiment nouveau demande toujours une classe Java.
@@ -69,7 +73,7 @@ Limite : un comportement vraiment nouveau demande toujours une classe Java.
 
 ## 7. Tests
 
-Le projet compte 29 classes de test et 209 tests JUnit 4. `GameDataLoaderTest` charge les vraies cartes et vérifie que chaque portail mène quelque part. Une fausse vue, `FakeDialogView`, permet de tester les dialogues sans affichage. Tous passent.
+Le projet compte 29 classes de test et 211 tests JUnit 4. `GameDataLoaderTest` charge les vraies cartes et vérifie que chaque portail mène quelque part. Une fausse vue, `FakeDialogView`, permet de tester les dialogues sans affichage. Tous passent.
 
 Nous avons aussi joué une partie complète. Tester le `.jar` hors de l'IDE avait révélé un bug de chargement, corrigé ensuite.
 

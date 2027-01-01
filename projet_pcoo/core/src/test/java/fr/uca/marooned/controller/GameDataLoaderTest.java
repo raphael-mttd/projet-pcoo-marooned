@@ -1,9 +1,11 @@
 package fr.uca.marooned.controller;
 
+import fr.uca.marooned.engine.io.ItemDefinition;
 import fr.uca.marooned.engine.world.GameWorldData;
 import fr.uca.marooned.model.Entity;
 import fr.uca.marooned.model.Guarded;
 import fr.uca.marooned.model.Monster;
+import fr.uca.marooned.model.Player;
 import fr.uca.marooned.model.Portal;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -53,6 +55,34 @@ public class GameDataLoaderTest {
     public void itemsAndDialoguesComeFromAllTheirFiles() {
         assertTrue(loader.loadItems().keySet().containsAll(Set.of("coconut", "cutlass", "torch")));
         assertTrue(loader.loadDialogues().size() > 1); // ceux de Barnaby, et ses indices
+    }
+
+    @Test
+    public void itemEffectsComeFromTheItemsFile() {
+        Player player = new Player("edward", 0, 0, 15, 24, 100, 150);
+        player.addItem("coconut", 1);
+        player.addItem("cutlass", 1);
+        player.takeDamage(80);
+        loader.applyItemEffects(Map.of(
+                "coconut", item("coconut", Map.of("healAmount", 50)),
+                "cutlass", item("cutlass", Map.of("damageBonus", 30, "range", 60.5))), player);
+        player.useItem("coconut");
+        assertEquals(70, player.getHp());
+        assertEquals(40, player.getAttackDamage()); // 10 à mains nues, plus le coutelas
+        assertEquals(60.5f, player.getAttackRange(), 0);
+    }
+
+    @Test
+    public void missingItemEffectsKeepTheDefaultValues() {
+        Player player = new Player("edward", 0, 0, 15, 24, 100, 150);
+        player.addItem("cutlass", 1);
+        loader.applyItemEffects(Map.of("cutlass", item("cutlass", Map.of())), player);
+        assertEquals(25, player.getAttackDamage());
+        assertEquals(48, player.getAttackRange(), 0);
+    }
+
+    private static ItemDefinition item(String id, Map<String, Object> properties) {
+        return new ItemDefinition(id, id, "test", "", false, 1, properties);
     }
 
     @Test

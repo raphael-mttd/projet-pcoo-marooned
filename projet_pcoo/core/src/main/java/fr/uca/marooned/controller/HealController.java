@@ -59,7 +59,7 @@ public class HealController {
             dialogues.say("Edward", "Je devrais peut-être les garder...");
         } else if (player.useItem(NPC.COCONUT_ITEM_ID)) { // le modèle retire la noix et rend la vie
             eaten++;
-            lastHeal = player.getHp() - hpBefore; // moins de 25 si la vie est presque pleine
+            lastHeal = player.getHp() - hpBefore; // moins que le soin prévu si la vie est presque pleine
             sinceHeal = 0;
         }
     }

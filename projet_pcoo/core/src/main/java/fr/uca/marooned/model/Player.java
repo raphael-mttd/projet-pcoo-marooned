@@ -18,6 +18,10 @@ public class Player extends Entity implements Movable, Damageable {
     private float speed;
     private MoveStrategy moveStrategy;
     private final Map<String, Integer> inventory = new HashMap<>();
+    // Effets des objets : ces valeurs par défaut sont remplacées par celles de items.json
+    private int coconutHealAmount = COCONUT_HEAL_AMOUNT;
+    private int cutlassDamageBonus = CUTLASS_DAMAGE_BONUS;
+    private float attackRange = ATTACK_RANGE;
 
     public Player(String id, float x, float y, float width, float height, int maxHp, float speed) {
         super(id, "PlayerSpawn", x, y, width, height);
@@ -91,10 +95,22 @@ public class Player extends Entity implements Movable, Damageable {
             if (hp >= maxHp || !removeItem(COCONUT_ITEM_ID, 1)) {
                 return false;
             }
-            heal(COCONUT_HEAL_AMOUNT);
+            heal(coconutHealAmount);
             return true;
         }
         return false;
+    }
+
+    /**
+     * Règle les effets des objets, d'après items.json.
+     * @param coconutHealAmount points de vie rendus par une noix de coco
+     * @param cutlassDamageBonus dégâts ajoutés par le coutelas
+     * @param attackRange portée des coups, en pixels
+     */
+    public void setItemEffects(int coconutHealAmount, int cutlassDamageBonus, float attackRange) {
+        this.coconutHealAmount = Math.max(0, coconutHealAmount);
+        this.cutlassDamageBonus = Math.max(0, cutlassDamageBonus);
+        this.attackRange = Math.max(0f, attackRange);
     }
 
     /**
@@ -103,13 +119,13 @@ public class Player extends Entity implements Movable, Damageable {
     public int getAttackDamage() {
         int damage = BASE_ATTACK_DAMAGE;
         if (hasItem(CUTLASS_ITEM_ID)) {
-            damage += CUTLASS_DAMAGE_BONUS;
+            damage += cutlassDamageBonus;
         }
         return damage;
     }
 
     public float getAttackRange() {
-        return ATTACK_RANGE;
+        return attackRange;
     }
 
     /**
@@ -120,7 +136,7 @@ public class Player extends Entity implements Movable, Damageable {
         if (!isAlive() || !(target instanceof Damageable damageable) || !damageable.isAlive()) {
             return 0;
         }
-        if (distanceToCenter(target) > ATTACK_RANGE) {
+        if (distanceToCenter(target) > attackRange) {
             return 0;
         }
         int damage = getAttackDamage();

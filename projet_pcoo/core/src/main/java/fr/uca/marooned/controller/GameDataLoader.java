@@ -7,6 +7,7 @@ import fr.uca.marooned.engine.io.JsonDataLoader;
 import fr.uca.marooned.engine.io.NpcDialogue;
 import fr.uca.marooned.engine.io.TiledMapParser;
 import fr.uca.marooned.engine.world.GameWorldData;
+import fr.uca.marooned.model.Player;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -36,6 +37,19 @@ public class GameDataLoader {
         } catch (DataParsingException e) {
             throw new IllegalStateException("Impossible de charger les objets", e);
         }
+    }
+
+    /** Donne à Edward les effets des objets écrits dans items.json. Une valeur absente garde celle par défaut. */
+    public void applyItemEffects(Map<String, ItemDefinition> items, Player player) {
+        player.setItemEffects(
+                numberOf(items.get(Player.COCONUT_ITEM_ID), "healAmount", Player.COCONUT_HEAL_AMOUNT).intValue(),
+                numberOf(items.get(Player.CUTLASS_ITEM_ID), "damageBonus", Player.CUTLASS_DAMAGE_BONUS).intValue(),
+                numberOf(items.get(Player.CUTLASS_ITEM_ID), "range", Player.ATTACK_RANGE).floatValue());
+    }
+
+    /** Un nombre écrit dans les propriétés d'un objet, ou cette valeur par défaut. */
+    private static Number numberOf(ItemDefinition item, String property, Number defaultValue) {
+        return item != null && item.getProperty(property) instanceof Number number ? number : defaultValue;
     }
 
     /** Tous les dialogues, rangés par identifiant. */

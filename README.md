@@ -156,6 +156,8 @@ responsabilité unique (le « S » de SOLID).
 - **Une carte** : un nouveau fichier `.tmx`, relié par un objet `Portal`.
 - **Un objet à ramasser** : une entrée dans `items.json`, une image
   `sprites/<identifiant>.png` et un objet `Item` dans Tiled.
+- **L'effet d'un objet** : dans `items.json`, `healAmount` pour le soin de la noix de coco,
+  `damageBonus` et `range` pour le coutelas.
 - **Un dialogue** : une séquence dans `dialogues.json`. `requiredItems` la réserve au
   joueur qui possède certains objets.
 - **Un trajet de la scène de fin** : une ligne brisée dans le calque Tiled `Cutscene`.

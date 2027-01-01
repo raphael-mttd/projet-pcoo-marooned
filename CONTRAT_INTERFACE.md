@@ -242,6 +242,9 @@ public class Player extends Entity implements Movable, Damageable {
     public boolean hasItem(String itemId);
     public boolean removeItem(String itemId, int quantity);
     public int getItemQuantity(String itemId);
+
+    // Effets des objets, lus dans items.json (healAmount, damageBonus, range)
+    public void setItemEffects(int coconutHealAmount, int cutlassDamageBonus, float attackRange);
 }
 ```
 
